@@ -135,6 +135,18 @@ jobs:
             if (String(photo.id) === 'community_p_mw0db6l2_ot8wwn') return 'Dog Photo';
             const original = normalizePhotoName(photo.name);
             const lowerOriginal = original.toLowerCase();
+            // Very short labels pass the generic-name check but fail the metadata
+            // validator. Expand known subjects and provide a safe fallback for
+            // other short names so a legitimate photo cannot stop the full sync.
+            const shortNameTitles = {
+              car: 'Car Photo',
+              cat: 'Cat Photo',
+              dog: 'Dog Photo',
+              gta: 'GTA Image'
+            };
+            if (!isGenericPhotoName(original) && original.length < 4) {
+              return shortNameTitles[lowerOriginal] || (original.toUpperCase() + ' Image');
+            }
             if (lowerOriginal.includes('community') && lowerOriginal.includes('upload')) {
               const legacyText = cleanText([photo.caption, photo.tags].filter(Boolean).join(' ')).toLowerCase();
               return /\bdog\b/.test(legacyText) ? 'Dog Photo' : 'Public Gallery Photo';
