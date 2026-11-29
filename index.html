@@ -1854,6 +1854,120 @@ body.light #photoGrid .photo-meta span:nth-child(3){color:#596579!important}
 }
 </style>
 
+
+<style id="pusoai-gallery-glass-metrics">
+/* Engagement counts live on the image; the footer is reserved for title/category. */
+#photoGrid > .photo-card > .thumb{position:relative;isolation:isolate}
+#photoGrid > .photo-card > .photo-info{
+  min-height:64px!important;
+  padding:10px 12px!important;
+  gap:4px!important;
+}
+#photoGrid .photo-category{
+  color:#9aa5b8;
+  font-size:11px;
+  line-height:15px;
+  font-weight:500;
+}
+#photoGrid .photo-metrics{
+  position:absolute;
+  z-index:9;
+  left:10px;
+  bottom:10px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  max-width:calc(100% - 20px);
+  padding:4px;
+  border:1px solid rgba(255,255,255,.23);
+  border-radius:11px;
+  background:rgba(13,18,29,.48);
+  -webkit-backdrop-filter:blur(14px) saturate(145%);
+  backdrop-filter:blur(14px) saturate(145%);
+  box-shadow:0 4px 16px rgba(0,0,0,.2);
+}
+#photoGrid .glass-metric{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-width:38px;
+  min-height:31px;
+  padding:5px 9px;
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:8px;
+  background:rgba(255,255,255,.13);
+  color:#fff;
+  font-size:12px;
+  line-height:1;
+  font-weight:650;
+  font-variant-numeric:tabular-nums;
+  text-shadow:0 1px 3px rgba(0,0,0,.6);
+  box-shadow:inset 0 1px rgba(255,255,255,.12);
+}
+#photoGrid button.glass-metric{
+  cursor:pointer;
+  font-family:inherit;
+}
+#photoGrid button.glass-metric:hover{
+  background:rgba(255,255,255,.22);
+  border-color:rgba(255,255,255,.4);
+}
+#photoGrid .glass-metric .metric-icon{
+  font-size:14px;
+  line-height:1;
+}
+#photoGrid .like-metric .metric-icon{color:#ff8ca8}
+#photoGrid .like-metric.liked{
+  border-color:rgba(255,119,156,.68);
+  background:rgba(128,29,62,.52);
+  color:#fff;
+}
+#photoGrid .view-metric{cursor:default}
+#photoGrid .view-metric .metric-icon{color:#a7d5ff}
+#photoGrid > .photo-card > .card-actions{
+  z-index:10;
+  gap:6px;
+  padding:5px;
+  border:1px solid rgba(255,255,255,.23);
+  border-radius:11px;
+  background:rgba(13,18,29,.48);
+  -webkit-backdrop-filter:blur(14px) saturate(145%);
+  backdrop-filter:blur(14px) saturate(145%);
+}
+#photoGrid > .photo-card > .card-actions button{
+  width:32px;
+  height:32px;
+  min-height:32px;
+  flex-basis:32px;
+  border-radius:8px;
+  border-color:rgba(255,255,255,.2);
+  background:rgba(255,255,255,.13);
+  color:#fff;
+}
+#photoGrid > .photo-card > .card-actions button:hover{
+  background:rgba(255,255,255,.24);
+  border-color:rgba(255,255,255,.4);
+  transform:none;
+}
+body.light #photoGrid .photo-category{color:#596579}
+@media(max-width:820px){
+  #photoGrid > .photo-card > .photo-info{min-height:62px!important;padding:8px 9px!important}
+  #photoGrid .photo-metrics{left:7px;bottom:7px;gap:4px;padding:3px}
+  #photoGrid .glass-metric{min-height:29px;padding:4px 7px;font-size:11px}
+  #photoGrid > .photo-card > .card-actions{top:7px;right:7px;gap:3px;padding:3px}
+  #photoGrid > .photo-card > .card-actions button{width:28px;height:28px;min-height:28px;flex-basis:28px;font-size:13px}
+}
+@media(max-width:380px){
+  #photoGrid .photo-metrics{left:5px;bottom:5px;gap:3px}
+  #photoGrid .glass-metric{min-height:27px;padding:4px 6px;font-size:10px}
+  #photoGrid .glass-metric .metric-icon{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  #photoGrid .glass-metric{transition:none!important}
+}
+</style>
+
 </head>
 <body>
 <div id="aiGenerationOverlay" class="ai-generation-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="aiGenTitle" aria-describedby="aiGenDetail" aria-live="polite">
@@ -2251,9 +2365,12 @@ function updatePhotoMetricsUI(photo){
   document.querySelectorAll('#photoGrid .photo-card').forEach(card=>{
     const likeButton=card.querySelector('button[data-act="like"]');
     if(!likeButton||String(likeButton.dataset.id)!==photoId)return;
-    const metrics=card.querySelectorAll('.photo-meta span');
-    if(metrics[0])metrics[0].textContent='♥ '+(Number(photo.likes)||0);
-    if(metrics[1])metrics[1].textContent='👁 '+(Number(photo.views)||0);
+    const likeCount=card.querySelector('.like-metric .metric-count');
+    const viewCount=card.querySelector('.view-metric .metric-count');
+    if(likeCount)likeCount.textContent=String(Number(photo.likes)||0);
+    if(viewCount)viewCount.textContent=String(Number(photo.views)||0);
+    const viewMetric=card.querySelector('.view-metric');
+    if(viewMetric)viewMetric.setAttribute('aria-label',(Number(photo.views)||0)+' views');
   });
   updatePhotoLikeUI(photo);
 }
@@ -2737,7 +2854,7 @@ function renderGallery(cat='All',q='',mode='latest'){
     const media=p.mediaType==='video'
       ? `<video class="gallery-media" loading="lazy" ${mediaSrc?`src="${esc(mediaSrc)}"`:''} muted playsinline preload="metadata"></video><span class="badge" style="left:auto;right:10px">VIDEO</span>`
       : `<img class="gallery-media" loading="lazy" decoding="async" fetchpriority="low" ${mediaSrc?`src="${esc(mediaSrc)}"`:''} alt="${esc(photoAltText(p))}">`;
-    return `<article class="photo-card" style="--card-delay:${Math.min(i,12)*45}ms"><div class="thumb" data-photo-open="${esc(p.id)}" role="button" tabindex="0" aria-label="Open full-size photo: ${esc(p.name)}">${media}<span class="badge">${esc(p.category)}</span>${p.featured?'<span class="badge" style="left:auto;right:10px">Featured</span>':''}${p.overlay?`<span style="position:absolute;left:50%;bottom:12px;transform:translateX(-50%);color:${esc(p.overlayColor||'#fff')};font-weight:800;background:#0008;padding:6px 12px;border-radius:999px;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis">${esc(p.overlay)}</span>`:''}</div><div class="card-actions" role="group" aria-label="Photo actions"><button type="button" class="${liked?'liked':''}" data-act="like" data-id="${esc(p.id)}" aria-label="${liked?'Unlike':'Like'} photo" aria-pressed="${liked?'true':'false'}" title="${liked?'Unlike':'Like'}">${liked?'♥':'♡'}</button><button type="button" data-act="share" data-id="${esc(p.id)}" aria-label="Share photo" title="Share">↗</button><button type="button" data-act="comment" data-id="${esc(p.id)}" aria-label="Open photo comments" title="Comments">💬</button></div><div class="photo-info"><div class="photo-title"><a class="photo-seo-link" href="${esc(photoPublicUrl(p))}" title="Open ${esc(p.name)} on PusoAI">${esc(p.name)}</a></div><div class="photo-meta"><span>♥ ${p.likes||0}</span><span>👁 ${p.views||0}</span><span>${esc(p.category)}</span></div></div></article>`
+    return `<article class="photo-card" style="--card-delay:${Math.min(i,12)*45}ms"><div class="thumb" data-photo-open="${esc(p.id)}" role="button" tabindex="0" aria-label="Open full-size photo: ${esc(p.name)}">${media}<span class="badge">${esc(p.category)}</span>${p.featured?'<span class="badge" style="left:auto;right:10px">Featured</span>':''}${p.overlay?`<span style="position:absolute;left:50%;bottom:12px;transform:translateX(-50%);color:${esc(p.overlayColor||'#fff')};font-weight:800;background:#0008;padding:6px 12px;border-radius:999px;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis">${esc(p.overlay)}</span>`:''}</div><div class="photo-metrics" role="group" aria-label="Photo engagement"><button type="button" class="glass-metric like-metric ${liked?'liked':''}" data-act="like" data-id="${esc(p.id)}" aria-label="${liked?'Unlike':'Like'} photo, ${Number(p.likes)||0} likes" aria-pressed="${liked?'true':'false'}" title="${liked?'Unlike':'Like'}"><span class="metric-icon" aria-hidden="true">${liked?'♥':'♡'}</span><span class="metric-count">${Number(p.likes)||0}</span></button><span class="glass-metric view-metric" role="img" aria-label="${Number(p.views)||0} views"><span class="metric-icon" aria-hidden="true">👁</span><span class="metric-count">${Number(p.views)||0}</span></span></div><div class="card-actions" role="group" aria-label="Photo actions"><button type="button" data-act="share" data-id="${esc(p.id)}" aria-label="Share photo" title="Share">↗</button><button type="button" data-act="comment" data-id="${esc(p.id)}" aria-label="Open photo comments" title="Comments">💬</button></div><div class="photo-info"><div class="photo-title"><a class="photo-seo-link" href="${esc(photoPublicUrl(p))}" title="Open ${esc(p.name)} on PusoAI">${esc(p.name)}</a></div><div class="photo-category">${esc(p.category)}</div></div></article>`
   }).join(''):(CLOUD_ENABLED&&remotePhotoLoadError&&!photos.length
     ? `<div class="empty cloud-load-error" style="grid-column:1/-1"><b>Photos could not load from cloud.</b><p style="margin:8px 0">${esc(remotePhotoLoadError)}</p><button class="primary" id="retryCloudPhotos">Retry loading photos</button></div>`
     : `<div class="empty" style="grid-column:1/-1">${photos.length===0?'No photos have been published yet. Admin can upload the first photo.':'No photos match this search or category. Try another name, category or hashtag.'}</div>`);
@@ -2817,12 +2934,13 @@ function updatePhotoLikeUI(photo){
     const button=card.querySelector('[data-act="like"]');
     if(!button||String(button.dataset.id)!==photoId)return;
     button.classList.toggle('liked',liked);
-    button.textContent=liked?'♥':'♡';
+    const icon=button.querySelector('.metric-icon');
+    if(icon)icon.textContent=liked?'♥':'♡';
+    const count=button.querySelector('.metric-count');
+    if(count)count.textContent=String(Number(photo.likes)||0);
     button.setAttribute('aria-pressed',liked?'true':'false');
-    button.setAttribute('aria-label',liked?'Unlike photo':'Like photo');
+    button.setAttribute('aria-label',(liked?'Unlike':'Like')+' photo, '+(Number(photo.likes)||0)+' likes');
     button.title=liked?'Unlike':'Like';
-    const count=card.querySelector('.photo-meta span:first-child');
-    if(count)count.textContent='♥ '+(Number(photo.likes)||0);
   });
   const modal=document.getElementById('photoModal');
   const active=currentList[currentIndex];
