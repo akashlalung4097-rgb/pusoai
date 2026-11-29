@@ -4181,15 +4181,54 @@ async function login(){
   }
 }
 
+let pusoaiAdminCssPromise=null;
+let adminOpenAttempt=0;
+function ensurePusoaiAdminCss(){
+  const existing=document.getElementById('pusoai-admin-ui-css');
+  if(existing?.dataset.loaded==='true')return Promise.resolve();
+  if(pusoaiAdminCssPromise)return pusoaiAdminCssPromise;
+  pusoaiAdminCssPromise=new Promise((resolve,reject)=>{
+    const link=document.createElement('link');
+    link.id='pusoai-admin-ui-css';
+    link.rel='stylesheet';
+    link.href='/admin-ui.css?v=20261128-ui-audit-v1';
+    link.onload=()=>{link.dataset.loaded='true';resolve()};
+    link.onerror=()=>{
+      link.remove();
+      reject(new Error('The admin stylesheet could not be loaded.'));
+    };
+    document.head.appendChild(link);
+  }).catch(error=>{
+    pusoaiAdminCssPromise=null;
+    throw error;
+  });
+  return pusoaiAdminCssPromise;
+}
 function openAdmin(){
   if(!requireAdmin())return document.getElementById('login').classList.add('open');
-  document.getElementById('adminPanel').classList.add('open');
-  startAnalyticsTrafficLiveUpdates();
-  populateAdmin();
-  void fetchTrafficAnalytics(true);
+  const attempt=++adminOpenAttempt;
+  const panel=document.getElementById('adminPanel');
+  panel.setAttribute('aria-busy','true');
+  void ensurePusoaiAdminCss().then(()=>{
+    if(attempt!==adminOpenAttempt)return;
+    panel.removeAttribute('aria-busy');
+    if(!requireAdmin())return;
+    panel.classList.add('open');
+    startAnalyticsTrafficLiveUpdates();
+    populateAdmin();
+    void fetchTrafficAnalytics(true);
+  }).catch(error=>{
+    if(attempt!==adminOpenAttempt)return;
+    panel.removeAttribute('aria-busy');
+    console.error('Admin stylesheet load failed:',error);
+    toast('Admin panel could not load its styles. Please refresh and try again.');
+  });
 }
 function closeAdmin(){
-  document.getElementById('adminPanel').classList.remove('open');
+  adminOpenAttempt++;
+  const panel=document.getElementById('adminPanel');
+  panel.removeAttribute('aria-busy');
+  panel.classList.remove('open');
   stopAnalyticsTrafficLiveUpdates();
 }
 function clearAdminAutoLogoutTimer(){if(adminAutoLogoutTimer!==null){clearTimeout(adminAutoLogoutTimer);adminAutoLogoutTimer=null;}}
