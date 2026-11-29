@@ -1625,3 +1625,36 @@ body.light #cancelAiGeneration {
     animation:none !important;
   }
 }
+
+
+/* Clear community moderation notice directly below the public submission action. */
+#studio .pg-review-note{
+  display:flex;
+  align-items:flex-start;
+  gap:9px;
+  margin:0;
+  padding:10px 12px;
+  border:1px solid rgba(77,145,235,.28);
+  border-radius:10px;
+  background:rgba(50,112,205,.09);
+  color:#aebfda;
+  font-size:12px;
+  line-height:1.55;
+}
+#studio .pg-review-note::before{
+  content:"ⓘ";
+  flex:0 0 auto;
+  color:#72b6ff;
+  font-size:15px;
+  font-weight:800;
+  line-height:1.35;
+}
+body.light #studio .pg-review-note{
+  border-color:#bfdbfe;
+  background:#eff6ff;
+  color:#334155;
+}
+body.light #studio .pg-review-note::before{color:#2563eb}
+@media(max-width:600px){
+  #studio .pg-review-note{padding:10px 11px;font-size:12px}
+}
