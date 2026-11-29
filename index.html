@@ -1591,7 +1591,8 @@ body.ai-gen-lock{overflow:hidden;}
 </div>
 
 <div class="pg-generate-actions"><button class="pg-generate-btn" id="generateAiImage" type="button">Generate image</button><button class="pg-cancel-generation" id="cancelAiGeneration" type="button" style="display:none">Cancel generation</button></div>
-<div class="pg-secondary-actions"><button class="pg-submit-btn" type="submit" id="submitUserPhoto">Submit to community review</button><button class="pg-clear-btn" type="reset" id="resetUserPhoto">Clear</button><button class="pg-cancel-upload" id="cancelPhotoUpload" type="button" style="display:none">Cancel upload</button></div>
+<div class="pg-secondary-actions"><button class="pg-submit-btn" type="submit" id="submitUserPhoto" aria-describedby="pgReviewNotice">Submit Photo for Review</button><button class="pg-clear-btn" type="reset" id="resetUserPhoto">Clear</button><button class="pg-cancel-upload" id="cancelPhotoUpload" type="button" style="display:none">Cancel upload</button></div>
+<p class="pg-review-note" id="pgReviewNotice">Every photo submitted for community review is checked by the PusoAI team. It will be published in the public gallery only after it is approved.</p>
 <p class="pg-generator-status" id="userPhotoStatus" role="status" aria-live="polite">Your generated image is private until you submit it for review.</p>
 <div id="aiGenerationError" class="ai-gen-error" role="alert" hidden><div class="ai-gen-error-copy"><strong>AI image generation failed</strong><span id="aiGenerationErrorText">Please try again.</span></div><button class="ai-gen-retry" id="retryAiGeneration" type="button">↻ Retry</button></div>
 </form></section>
