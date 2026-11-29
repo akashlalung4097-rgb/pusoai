@@ -1395,7 +1395,7 @@ body.light .pg-live-preview-tools button{
  #pgPreviewStage .pg-preview-empty{min-height:250px}
 }
 </style>
-<script async id="pusoai-adsense-loader" data-publisher="ca-pub-6380411063624039" onload="this.dataset.loaded='true'" onerror="this.dataset.failed='true'" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6380411063624039" crossorigin="anonymous"></script>
+<!-- AdSense is loaded after the initial page render when owner settings enable it. -->
 <style id="pusoai-live-preview-image-fill">
 /* Let the image use the full available Live Preview canvas without cropping. */
 @media(min-width:1024px){
@@ -5602,15 +5602,19 @@ function loadAdSenseLibrary(publisher){
   }
   adsenseActivePublisher=publisher;
   adsenseLoaderPromise=new Promise((resolve,reject)=>{
-    const script=document.createElement('script');
-    script.id='pusoai-adsense-loader';
-    script.async=true;
-    script.crossOrigin='anonymous';
-    script.dataset.publisher=publisher;
-    script.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(publisher);
-    script.onload=()=>{script.dataset.loaded='true';adsenseLoadFailed=false;resolve()};
-    script.onerror=()=>{script.dataset.failed='true';adsenseLoadFailed=true;reject(new Error('Google AdSense script failed to load. Check connection, browser extensions, and account status.'))};
-    document.head.appendChild(script);
+    // Let the first viewport paint before third-party advertising JavaScript runs.
+    // Ads remain enabled; only their library startup is moved out of the critical path.
+    window.setTimeout(()=>{
+      const script=document.createElement('script');
+      script.id='pusoai-adsense-loader';
+      script.async=true;
+      script.crossOrigin='anonymous';
+      script.dataset.publisher=publisher;
+      script.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(publisher);
+      script.onload=()=>{script.dataset.loaded='true';adsenseLoadFailed=false;resolve()};
+      script.onerror=()=>{script.dataset.failed='true';adsenseLoadFailed=true;reject(new Error('Google AdSense script failed to load. Check connection, browser extensions, and account status.'))};
+      document.head.appendChild(script);
+    },1200);
   }).finally(()=>{if(adsenseLoadFailed)adsenseLoaderPromise=null});
   return adsenseLoaderPromise;
 }
