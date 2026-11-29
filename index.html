@@ -1807,6 +1807,53 @@ body.light #photoModal #commentInput::placeholder{color:#748096!important;opacit
 </style>
 <link rel="stylesheet" href="/admin-ui.css?v=20261128-ui-audit-v1">
 <link rel="stylesheet" href="/ai-controls.css?v=20261128-unslop-v1">
+
+<style id="pusoai-gallery-meta-visibility">
+/* Make gallery metadata clearly visible beneath every community image. */
+#photoGrid > .photo-card > .photo-info{
+  background:#080808!important;
+  border-top:1px solid #292929!important;
+}
+#photoGrid .photo-title{
+  color:#f7f8fb!important;
+  font-size:13px!important;
+  line-height:18px!important;
+}
+#photoGrid .photo-meta{
+  height:auto!important;
+  min-height:18px!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.2fr)!important;
+  align-items:center!important;
+  gap:7px!important;
+  margin:0!important;
+  color:#d1d5df!important;
+  font-size:12px!important;
+  font-weight:600!important;
+  line-height:18px!important;
+}
+#photoGrid .photo-meta span{overflow:visible!important;text-overflow:clip!important}
+#photoGrid .photo-meta span:first-child{color:#ff789b!important}
+#photoGrid .photo-meta span:nth-child(2){color:#8fc8ff!important}
+#photoGrid .photo-meta span:nth-child(3){color:#c3cad6!important}
+body.light #photoGrid > .photo-card > .photo-info{
+  background:#fff!important;
+  border-top:1px solid #e5e7eb!important;
+}
+body.light #photoGrid .photo-title{color:#171717!important}
+body.light #photoGrid .photo-meta{color:#374151!important}
+body.light #photoGrid .photo-meta span:first-child{color:#c92d60!important}
+body.light #photoGrid .photo-meta span:nth-child(2){color:#185eb5!important}
+body.light #photoGrid .photo-meta span:nth-child(3){color:#596579!important}
+@media(max-width:820px){
+  #photoGrid .photo-meta{font-size:11px!important;gap:5px!important}
+}
+@media(max-width:380px){
+  #photoGrid .photo-meta{font-size:10px!important;gap:3px!important}
+  #photoGrid > .photo-card > .photo-info{min-height:70px!important}
+}
+</style>
+
 </head>
 <body>
 <div id="aiGenerationOverlay" class="ai-generation-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="aiGenTitle" aria-describedby="aiGenDetail" aria-live="polite">
