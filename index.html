@@ -1329,484 +1329,11 @@ body.ai-gen-lock{overflow:hidden;}
 }
 </style>
 
-<link rel="stylesheet" href="/studio.css?v=20261128-unslop-v2">
+<link rel="stylesheet" href="/studio-bundle.css?v=20261129-css-bundle-v1">
   <meta name="google-adsense-account" content="ca-pub-6380411063624039">
-<style id="pusoai-light-generated-download">
-/* Keep the generated-image download action clearly blue in Light Mode only. */
-body.light #downloadGeneratedAiImage{
-  background:#2563eb!important;
-  color:#fff!important;
-  border:1px solid #1d4ed8!important;
-  box-shadow:0 6px 18px rgba(37,99,235,.22);
-}
-body.light #downloadGeneratedAiImage:hover,
-body.light #downloadGeneratedAiImage:focus-visible{
-  background:#1d4ed8!important;
-  border-color:#1e40af!important;
-  color:#fff!important;
-}
-
-</style>
-
-<style id="pusoai-live-preview-clear-button">
-.pg-preview-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.pg-preview-header-actions{display:flex;align-items:center;gap:10px}
-.pg-preview-clear[hidden]{display:none!important}
-.pg-preview-clear{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--panel2);color:var(--text);font-size:25px;line-height:1;cursor:pointer;transition:background .18s ease,transform .18s ease}
-.pg-preview-clear:hover{background:var(--panel);transform:scale(1.06)}
-.pg-preview-clear:focus-visible{outline:3px solid #8b7cff;outline-offset:3px}
-@media(max-width:380px){.pg-preview-header-actions{gap:6px}.pg-preview-clear{width:32px;height:32px;flex-basis:32px}}
-</style>
-<style id="pusoai-live-preview-light-fix">
-/* Make the AI Live Preview a real, spacious canvas in both themes. */
-.pg-preview-panel{min-width:0;overflow:hidden}
-.pg-preview-stage{
-  position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;
-  width:100%!important;min-width:0!important;min-height:clamp(360px,42vw,560px)!important;
-  max-height:none!important;margin:0!important;padding:18px!important;overflow:hidden!important;
-  border:1px solid var(--line)!important;border-radius:18px!important;
-  background:linear-gradient(145deg,var(--panel2),var(--panel))!important;
-}
-#pgPreviewStage #userPhotoPreview.user-upload-preview{
-  display:block;position:relative!important;inset:auto!important;
-  width:auto!important;height:auto!important;
-  max-width:100%!important;max-height:min(70vh,720px)!important;min-width:0!important;
-  margin:auto!important;object-fit:contain!important;object-position:center!important;
-  border:0!important;border-radius:12px!important;background:transparent!important;
-  box-shadow:0 10px 35px rgba(20,25,45,.10)!important;
-}
-#pgPreviewStage #userPhotoPreview[style*="display: none"]{display:none!important}
-#pgPreviewStage .pg-preview-empty{
-  position:relative!important;inset:auto!important;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  width:100%;min-height:280px;padding:30px 18px;text-align:center;color:var(--text);
-}
-body.light #pgPreviewStage{background:#eef1f8!important;border-color:#dce1ed!important}
-body.light #pgPreviewStage #userPhotoPreview{background:#fff!important;box-shadow:0 12px 36px rgba(35,45,75,.12)!important}
-body.light .pg-live-preview-tools button{
-  background:rgba(22,27,45,.88)!important;color:#fff!important;border:1px solid rgba(255,255,255,.28)!important;
-  box-shadow:0 4px 18px rgba(15,20,40,.24)!important
-}
-.pg-preview-panel .pg-preview-toolbar,.pg-preview-panel .pg-preview-actions,.pg-preview-panel .pg-preview-foot{min-width:0}
-#pgPreviewStage.preview-fullscreen-fallback{position:fixed!important;inset:0!important;z-index:99999!important;width:100vw!important;height:100vh!important;max-height:none!important;border-radius:0!important}
-#pgPreviewStage.preview-fullscreen-fallback #userPhotoPreview{max-height:calc(100vh - 36px)!important}
-@media(max-width:700px){
- .pg-preview-stage{min-height:clamp(300px,72vw,460px)!important;padding:12px!important}
- #pgPreviewStage #userPhotoPreview.user-upload-preview{max-height:58vh!important}
- #pgPreviewStage .pg-preview-empty{min-height:250px}
-}
-</style>
 <!-- AdSense is loaded after the initial page render when owner settings enable it. -->
-<style id="pusoai-live-preview-image-fill">
-/* Let the image use the full available Live Preview canvas without cropping. */
-@media(min-width:1024px){
-  #pgPreviewStage{display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important}
-  #pgPreviewStage #userPhotoPreview.user-upload-preview{
-    display:block; width:100%!important;height:100%!important;
-    max-width:100%!important;max-height:100%!important;
-    object-fit:contain!important;object-position:center!important;
-    margin:0!important;flex:1 1 auto!important;min-width:0!important;min-height:0!important;
-  }
-}
-</style>
+<!-- Admin-only CSS is loaded on demand when the owner opens the dashboard. -->
 
-<style id="pusoai-desktop-preview-match-image">
-/* Laptop/desktop: image fills the full preview canvas; frame follows image ratio. */
-@media (min-width:1024px){
-  #pgPreviewStage.pg-has-image{
-    position:relative!important;display:block!important;box-sizing:border-box!important;
-    width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
-    aspect-ratio:var(--pg-preview-ratio)!important;padding:0!important;overflow:hidden!important;
-  }
-  #pgPreviewStage.pg-has-image #userPhotoPreview.user-upload-preview{
-    position:absolute!important;inset:0!important;display:block!important;
-    width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
-    object-fit:cover!important;object-position:center!important;margin:0!important;
-  }
-}
-</style>
-
-<style id="pusoai-glass-preview-actions">
-/* Four circular glass action buttons, overlaid at the bottom-right of Create Live Preview. */
-#pgPreviewStage{position:relative!important;overflow:hidden!important}
-#pgPreviewStage .pg-live-preview-tools[hidden]{display:none!important}
-#pgPreviewStage .pg-live-preview-tools{position:absolute!important;z-index:30!important;right:16px!important;bottom:16px!important;left:auto!important;top:auto!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-end!important;gap:10px!important;width:auto!important;max-width:calc(100% - 28px)!important;padding:0!important;margin:0!important}
-#pgPreviewStage .pg-live-preview-tools button{width:48px!important;height:48px!important;min-width:48px!important;flex:0 0 48px!important;display:grid!important;place-items:center!important;padding:0!important;border:1px solid rgba(255,255,255,.48)!important;border-radius:50%!important;background:rgba(17,28,55,.38)!important;color:#fff!important;box-shadow:0 8px 24px rgba(5,12,32,.24),inset 0 1px 1px rgba(255,255,255,.28)!important;backdrop-filter:blur(16px) saturate(155%)!important;-webkit-backdrop-filter:blur(16px) saturate(155%)!important;cursor:pointer!important;transition:transform .18s ease,background .18s ease,box-shadow .18s ease!important}
-#pgPreviewStage .pg-live-preview-tools button:hover{background:rgba(76,91,190,.62)!important;box-shadow:0 10px 28px rgba(31,79,190,.35),inset 0 1px 1px rgba(255,255,255,.4)!important;transform:translateY(-3px)!important}
-#pgPreviewStage .pg-live-preview-tools button:active{transform:scale(.93)!important}
-#pgPreviewStage .pg-live-preview-tools button svg{display:block;width:21px!important;height:21px!important;fill:none!important;stroke:currentColor!important;stroke-width:2!important;stroke-linecap:round!important;stroke-linejoin:round!important}
-#pgPreviewStage .pg-live-preview-tools button:focus-visible{outline:3px solid #a9a1ff!important;outline-offset:3px!important}
-@media(max-width:700px){#pgPreviewStage .pg-live-preview-tools{right:10px!important;bottom:10px!important;gap:7px!important}#pgPreviewStage .pg-live-preview-tools button{width:42px!important;height:42px!important;min-width:42px!important;flex-basis:42px!important}#pgPreviewStage .pg-live-preview-tools button svg{width:19px!important;height:19px!important}}
-</style>
-
-<style id="pusoai-click-image-zoom">
-#pgPreviewStage{position:relative!important;overflow:hidden!important}
-#pgPreviewStage #userPhotoPreview{cursor:zoom-in!important;pointer-events:auto!important;transform-origin:center center!important;transition:transform .22s ease!important;will-change:transform}
-#pgPreviewStage #userPhotoPreview.preview-zoomed{cursor:zoom-out!important;transform:scale(2)!important;position:relative!important;z-index:20!important;max-width:100%!important}
-#pgPreviewStage .pg-live-preview-tools{z-index:30!important}
-</style>
-
-<style id="pusoai-full-image-open">
-.pg-preview-image-modal[hidden]{display:none!important}
-.pg-preview-image-modal{position:fixed!important;inset:0!important;z-index:2147483000!important;display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;padding:clamp(12px,3vw,32px)!important;background:rgba(3,6,18,.97)!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;overflow:auto!important;overscroll-behavior:contain!important}
-.pg-preview-image-modal img{display:block!important;max-width:100%!important;max-height:calc(100dvh - 64px)!important;width:auto!important;height:auto!important;object-fit:contain!important;margin:auto!important;box-shadow:0 20px 80px rgba(0,0,0,.45)!important}
-.pg-preview-image-modal-close{position:fixed!important;top:max(12px,env(safe-area-inset-top))!important;right:max(12px,env(safe-area-inset-right))!important;z-index:2147483001!important;display:grid!important;place-items:center!important;width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;padding:0!important;border:1px solid rgba(255,255,255,.55)!important;border-radius:50%!important;background:rgba(25,35,60,.92)!important;color:#fff!important;font-family:Arial,sans-serif!important;font-size:32px!important;line-height:1!important;cursor:pointer!important;pointer-events:auto!important;touch-action:manipulation!important;box-shadow:0 4px 20px rgba(0,0,0,.4)!important}
-.pg-preview-image-modal-close:hover,.pg-preview-image-modal-close:focus-visible{background:#5146c8!important;outline:2px solid #fff!important;outline-offset:2px!important}
-body.pg-preview-modal-open{overflow:hidden!important;touch-action:none!important}
-#pgPreviewStage #userPhotoPreview{cursor:zoom-in!important}
-@media(max-width:700px){
-.pg-preview-image-modal{
- position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;
- padding:calc(env(safe-area-inset-top) + 70px) 12px calc(env(safe-area-inset-bottom) + 16px)!important;
- display:flex!important;align-items:center!important;justify-content:center!important;
- overflow:hidden!important;overscroll-behavior:none!important;touch-action:pan-y!important;
-}
-.pg-preview-image-modal img{
- display:block!important;width:auto!important;height:auto!important;
- max-width:100%!important;max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 100px)!important;
- object-fit:contain!important;object-position:center!important;margin:auto!important;
-}
-.pg-preview-image-modal-close{
- position:fixed!important;top:calc(env(safe-area-inset-top) + 10px)!important;right:calc(env(safe-area-inset-right) + 10px)!important;
- width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;
- z-index:2147483647!important;display:grid!important;place-items:center!important;
- pointer-events:auto!important;touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;font-size:32px!important;
-}
-}
-</style>
-
-<style id="pusoai-mobile-preview-close-button-fix">
-/* Keep the full-screen preview close control visible and tappable on phones/tablets. */
-#pgPreviewImageModal #pgPreviewImageModalClose{
-  display:grid!important;
-  visibility:visible!important;
-  opacity:1!important;
-  pointer-events:auto!important;
-  position:fixed!important;
-  top:max(12px,env(safe-area-inset-top))!important;
-  right:max(12px,env(safe-area-inset-right))!important;
-  z-index:2147483647!important;
-  width:48px!important;height:48px!important;
-  min-width:48px!important;min-height:48px!important;
-  padding:0!important;
-  align-items:center!important;justify-content:center!important;
-  border:2px solid #fff!important;border-radius:50%!important;
-  background:#29245f!important;color:#fff!important;
-  font-size:32px!important;line-height:1!important;
-  -webkit-appearance:none!important;appearance:none!important;
-  touch-action:manipulation!important;
-  -webkit-tap-highlight-color:transparent!important;
-}
-@media(max-width:700px){
-  #pgPreviewImageModal #pgPreviewImageModalClose{
-    top:calc(env(safe-area-inset-top) + 12px)!important;
-    right:calc(env(safe-area-inset-right) + 12px)!important;
-    width:52px!important;height:52px!important;
-    min-width:52px!important;min-height:52px!important;
-  }
-}
-</style>
-
-<style id="pusoai-mobile-hide-preview-zoom">
-/* Mobile only: remove both zoom controls from the Create Live Preview.
-   Keep fullscreen, download, share, and tap-to-open-full-image behavior. */
-@media (max-width:700px){
-  #pgPreviewStage #pgPreviewZoom,
-  #pgPreviewStage .zoom-controls,
-  #pgPreviewStage [aria-label*="zoom" i],
-  #pgPreviewStage [title*="zoom" i]{
-    display:none!important;
-  }
-}
-</style>
-
-<style id="pusoai-mobile-live-preview-larger">
-/* Mobile: let the preview stage follow the uploaded image's natural ratio.
-   This makes the photo fill the full available width without cropping or distortion. */
-@media (max-width:700px){
-  .pg-preview-panel{width:100%!important;max-width:none!important;min-width:0!important}
-  #pgPreviewStage.pg-has-image{
-    display:block!important;box-sizing:border-box!important;width:100%!important;
-    height:auto!important;min-height:0!important;max-height:none!important;
-    aspect-ratio:auto!important;padding:0!important;overflow:visible!important;
-  }
-  #pgPreviewStage.pg-has-image #userPhotoPreview.user-upload-preview{
-    display:block!important;position:static!important;
-    width:100%!important;height:auto!important;
-    max-width:100%!important;max-height:none!important;
-    object-fit:contain!important;object-position:center!important;
-    margin:0!important;flex:none!important;
-  }
-}
-</style>
-<style id="pusoai-desktop-footer-social">
-.footer-desktop-social{display:none}
-@media(min-width:701px){
-  .footer-desktop-social{display:flex;align-items:center;gap:14px;margin-top:14px}
-  .footer-desktop-social .gmail-icon,.footer-desktop-social .instagram-icon{width:32px;height:32px}
-  .footer-desktop-social a{display:inline-flex;align-items:center;justify-content:center}
-  footer .footer-grid>div:first-child>.footer-small,
-  footer .footer-grid>div:first-child>#footerInstagramLink{display:none!important}
-}
-</style>
-
-<style id="pusoai-notification-center">
-.pg-notification-wrap{position:relative;display:inline-flex;align-items:center;z-index:250;pointer-events:auto}
-#pgNotifications{position:relative;display:grid;place-items:center;font-size:20px;line-height:1;cursor:pointer;pointer-events:auto;z-index:250;touch-action:manipulation}
-#pgNotifications svg{width:20px;height:20px;display:block}
-.pg-notification-count{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:#ef476f;color:#fff;font:700 10px/17px Inter,system-ui,sans-serif;text-align:center;border:2px solid var(--panel);display:none}
-.pg-notification-count.visible{display:block}
-.pg-notification-popover{position:absolute;z-index:12000;pointer-events:auto;top:calc(100% + 14px);right:0;width:min(390px,calc(100vw - 24px));max-height:min(580px,75vh);overflow:hidden;border:1px solid var(--line);border-radius:18px;background:var(--panel);box-shadow:0 22px 70px #0005;color:var(--text);display:flex;flex-direction:column}#pgNotificationPanel{position:fixed!important;top:82px!important;right:24px!important;left:auto!important;z-index:10000!important;width:min(390px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;max-height:min(580px,75vh)!important;pointer-events:auto!important}
-.pg-notification-popover[hidden],.pg-notification-popover[hidden=""]{display:none!important;visibility:hidden!important;pointer-events:none!important}
-.pg-notification-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 17px;border-bottom:1px solid var(--line)}
-.pg-notification-head b{font-size:15px}.pg-notification-head-actions{display:flex;gap:8px;align-items:center}
-.pg-notification-head button,.pg-notification-empty button{border:0;background:transparent;color:var(--accent);font-size:12px;font-weight:700;padding:5px}
-.pg-notification-list{overflow:auto;padding:7px;overscroll-behavior:contain}
-.pg-notification-item{display:flex;align-items:flex-start;gap:11px;padding:12px 10px;border-radius:12px;cursor:pointer}
-.pg-notification-item:hover{background:var(--panel2)}
-.pg-notification-item.unread{background:color-mix(in srgb,var(--accent) 9%,transparent)}
-.pg-notification-symbol{flex:0 0 35px;width:35px;height:35px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 16%,transparent);font-size:17px}
-.pg-notification-copy{min-width:0;flex:1}.pg-notification-copy b{display:block;font-size:12px;margin:0 0 3px}.pg-notification-copy span{display:block;color:var(--muted);font-size:12px;line-height:1.45;overflow-wrap:anywhere}.pg-notification-copy time{display:block;color:var(--muted);font-size:10px;margin-top:5px}
-.pg-notification-empty{padding:35px 18px;text-align:center;color:var(--muted);font-size:13px}
-.pg-notification-foot{padding:10px 15px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
-@media(max-width:800px){#pgNotificationPanel{top:72px!important;right:12px!important;left:auto!important;max-height:65vh!important}.pg-notification-wrap{position:static}}@media(max-width:380px){#pgNotificationPanel{top:70px!important;right:8px!important;width:calc(100vw - 16px)!important;max-width:calc(100vw - 16px)!important}}
-@media(prefers-reduced-motion:no-preference){.pg-notification-popover{animation:pgNoticeIn .16s ease-out}@keyframes pgNoticeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}}
-</style>
-
-<style id="pusoai-community-submission-review">
-.submission-review-summary{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}
-.submission-review-stat{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:9px 13px;min-width:100px}
-.submission-review-stat b{display:block;font-size:18px}.submission-review-stat span{display:block;color:var(--muted);font-size:11px;margin-top:2px}
-.submission-review-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;margin-top:14px}
-.community-submission-card{min-width:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel);box-shadow:var(--shadow)}
-.community-submission-preview{display:grid;place-items:center;width:100%;height:230px;background:var(--panel2);overflow:hidden}
-.community-submission-preview img{width:100%;height:100%;object-fit:contain}
-.community-submission-no-preview{padding:20px;color:var(--muted);font-size:12px;text-align:center}
-.community-submission-body{padding:14px}
-.community-submission-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:9px}
-.community-submission-state{display:inline-flex;align-items:center;border-radius:99px;padding:4px 9px;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:var(--panel2);color:var(--muted)}
-.community-submission-state.pending{background:rgba(245,158,11,.14);color:#d99519}
-.community-submission-state.approved{background:rgba(34,197,94,.14);color:#16a34a}
-.community-submission-state.rejected{background:rgba(239,68,68,.13);color:#ef4444}
-.community-submission-prompt{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;font-size:13px;margin:8px 0 10px}
-.community-submission-meta{color:var(--muted);font-size:11px;line-height:1.6}
-.community-submission-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
-.community-submission-actions button{flex:1 1 110px}
-.community-submission-actions button:disabled{opacity:.55;cursor:not-allowed}
-@media(max-width:600px){.submission-review-grid{grid-template-columns:minmax(0,1fr)}.community-submission-preview{height:210px}.submission-review-stat{flex:1}}
-</style>
-
-<style id="pusoai-reference-camera">
-#userPhotoFile[hidden]{display:none!important}
-.pg-reference-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
-.pg-reference-action{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-width:0;min-height:68px;padding:12px 14px;border:1px solid rgba(116,134,255,.35);border-radius:14px;background:linear-gradient(135deg,rgba(20,184,255,.13),rgba(108,99,255,.18));color:var(--text);text-align:left;cursor:pointer;transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease}
-.pg-reference-action:hover{border-color:#7d75ff;box-shadow:0 8px 24px rgba(94,83,255,.16);transform:translateY(-1px)}
-.pg-reference-action:focus-visible{outline:3px solid #8da8ff;outline-offset:3px}
-.pg-reference-action svg{width:25px;height:25px;flex:0 0 25px;fill:none;stroke:#8adfff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.pg-reference-action span{display:grid;gap:3px;min-width:0}
-.pg-reference-action b{font-size:14px;line-height:1.25}
-.pg-reference-action small{font-size:11px;color:var(--muted);line-height:1.35}
-body.light .pg-reference-action{background:linear-gradient(135deg,#eefaff,#f3f0ff);border-color:#cbd5ff;color:#17152d}
-body.light .pg-reference-action small{color:#5b5d70}
-.pg-camera-dialog[hidden]{display:none!important}
-.pg-camera-dialog{position:fixed;inset:0;z-index:2147483100;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(2,5,14,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.pg-camera-card{width:min(680px,100%);max-height:calc(100dvh - 36px);overflow:auto;border:1px solid rgba(142,151,255,.35);border-radius:20px;padding:18px;background:#0c1020;color:#fff;box-shadow:0 24px 90px #0009}
-.pg-camera-header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px}
-.pg-camera-header h3{margin:0;font-size:20px}
-.pg-camera-header p{margin:6px 0 0;color:#b8bfd5;font-size:13px;line-height:1.5}
-.pg-camera-close{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:1px solid #414963;border-radius:50%;background:#192039;color:#fff;font-size:29px;line-height:1;cursor:pointer}
-.pg-camera-view{display:grid;place-items:center;width:100%;min-height:220px;max-height:62dvh;overflow:hidden;border-radius:14px;background:#03050a}
-.pg-camera-view video,.pg-camera-view canvas{display:block;width:100%;max-height:62dvh;object-fit:contain}
-.pg-camera-view video[hidden],.pg-camera-view canvas[hidden]{display:none!important}
-.pg-camera-status{min-height:22px;margin:12px 0;color:#d2d8ed;font-size:13px;line-height:1.5}
-.pg-camera-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:9px}
-.pg-camera-actions button{min-height:44px;padding:10px 16px;border-radius:12px}
-.pg-camera-actions button[hidden]{display:none!important}
-body.pg-camera-open{overflow:hidden;touch-action:none}
-@media(max-width:520px){
- .pg-reference-actions{gap:8px}
- .pg-reference-action{min-height:64px;padding:10px;gap:8px}
- .pg-reference-action svg{width:22px;height:22px;flex-basis:22px}
- .pg-reference-action b{font-size:12px}
- .pg-reference-action small{font-size:10px}
- .pg-camera-dialog{padding:10px}
- .pg-camera-card{max-height:calc(100dvh - 20px);padding:13px;border-radius:16px}
- .pg-camera-view{min-height:180px;max-height:58dvh}
- .pg-camera-view video,.pg-camera-view canvas{max-height:58dvh}
- .pg-camera-actions{display:grid;grid-template-columns:1fr 1fr}
- .pg-camera-actions button{width:100%;padding:10px 8px;font-size:13px}
- .pg-camera-actions #pgCameraUse{grid-column:1/-1}
-}
-
-/* Live Camera is enabled for mobile phones and tablets only.
-   The JS adds .pg-mobile-tablet for Android/iOS/iPadOS, including large iPads. */
-#pgOpenCamera{display:none!important}
-.pg-reference-actions{grid-template-columns:minmax(0,1fr)}
-html.pg-mobile-tablet #pgOpenCamera{display:flex!important}
-html.pg-mobile-tablet .pg-reference-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
-
-.pg-camera-switch{display:flex;justify-content:center;margin:0 0 12px}
-.pg-camera-switch[hidden]{display:none!important}
-.pg-camera-switch-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:min(220px,100%);min-height:42px;padding:9px 18px;border:1px solid #6d71c9;border-radius:999px;background:linear-gradient(110deg,#5144c8,#276e9f);color:#fff;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 4px 18px rgba(96,89,255,.2)}
-.pg-camera-switch-btn span[aria-hidden="true"]{font-size:19px;line-height:1}
-.pg-camera-switch-btn:focus-visible{outline:3px solid #9acaff;outline-offset:2px}
-.pg-camera-switch-btn:disabled{opacity:.55;cursor:wait}
-</style>
-<style id="pusoai-light-photo-modal-fix">
-/* Light-mode-only contrast fix for the community photo viewer */
-body.light #photoModal .modalbox{background:#fff!important;border-color:#d7deea!important;color:#182238!important}
-body.light #photoModal .modal-top{background:#fff!important;border-bottom:1px solid #d7deea!important;color:#182238!important}
-body.light #photoModal .modal-top b,
-body.light #photoModal #commentsBox h3{color:#182238!important}
-body.light #photoModal #closePhoto{background:#fff!important;color:#25324a!important;border:1px solid #cbd5e1!important;box-shadow:0 2px 8px rgba(15,23,42,.08)}
-body.light #photoModal .modal-info{background:#fff!important;color:#25324a!important}
-body.light #photoModal .modal-info p,
-body.light #photoModal #modalTags{color:#596579!important}
-body.light #photoModal .modal-actions button.secondary{background:#fff!important;color:#26344d!important;border:1.5px solid #c5cfdd!important;box-shadow:0 2px 7px rgba(20,35,60,.06)}
-body.light #photoModal .modal-actions button.secondary:hover,
-body.light #photoModal .modal-actions button.secondary:focus-visible{background:#eef2ff!important;color:#3730a3!important;border-color:#7770ed!important;outline:2px solid rgba(99,91,220,.18);outline-offset:1px}
-body.light #photoModal .modal-actions button.primary{background:linear-gradient(105deg,#5145d8,#7651e8)!important;color:#fff!important;border:1px solid #5145d8!important}
-body.light #photoModal .photo-view .zoom-controls button,
-body.light #photoModal .photo-view .side{background:rgba(15,23,42,.92)!important;color:#fff!important;border:1px solid rgba(255,255,255,.5)!important;box-shadow:0 4px 16px rgba(0,0,0,.35)!important}
-body.light #photoModal .photo-view .zoom-controls button{width:48px;height:48px;border-radius:14px;font-size:22px}
-body.light #photoModal .photo-view .side{border-radius:12px;font-weight:800}
-body.light #photoModal .share-menu a{background:#f3f5fb!important;color:#26344d!important;border:1px solid #cbd5e1!important}
-body.light #photoModal #commentName,
-body.light #photoModal #commentInput{background:#fff!important;color:#182238!important;border:1.5px solid #c5cfdd!important}
-body.light #photoModal #commentName::placeholder,
-body.light #photoModal #commentInput::placeholder{color:#748096!important;opacity:1}
-@media(max-width:600px){
- body.light #photoModal .modal{padding:8px}
- body.light #photoModal .modal-actions button{min-height:44px;font-weight:700}
- body.light #photoModal .photo-view .zoom-controls{right:12px;bottom:12px}
-}
-</style>
-
-<style id="pusoai-desktop-photo-fit-fix">
-/* Desktop community photo viewer: fit the viewer to the photo instead of
-   leaving wide empty black gutters around portrait and square images. */
-@media (min-width:701px) {
-  #photoModal .modalbox {
-    width:fit-content;
-    max-width:97vw;
-  }
-  #photoModal .photo-view {
-    width:fit-content;
-    max-width:97vw;
-    min-width:0;
-    min-height:0;
-    margin-inline:auto;
-    background:transparent;
-  }
-  #photoModal .photo-view img#modalImage,
-  #photoModal .photo-view video#modalVideo {
-    width:auto!important;
-    height:auto!important;
-    max-width:min(94vw,1280px)!important;
-    max-height:min(76vh,820px)!important;
-    object-fit:contain;
-    object-position:center;
-  }
-  #photoModal .modal-info {
-    width:100%;
-    min-width:min(420px,94vw);
-    max-width:97vw;
-  }
-  #photoModal .photo-view .side,
-  #photoModal .photo-view .zoom-controls {
-    z-index:2;
-  }
-
-  /* Keep the existing full-screen viewer genuinely full-screen. */
-  #photoModal .photo-view:fullscreen,
-  #photoModal .photo-view:-webkit-full-screen,
-  #photoModal .photo-view.fullscreen-fallback {
-    width:100vw;
-    height:100vh;
-    min-height:100vh;
-    max-height:100vh;
-    max-width:100vw;
-    margin:0;
-  }
-  #photoModal .photo-view:fullscreen img#modalImage,
-  #photoModal .photo-view:-webkit-full-screen img#modalImage,
-  #photoModal .photo-view.fullscreen-fallback img#modalImage,
-  #photoModal .photo-view:fullscreen video#modalVideo,
-  #photoModal .photo-view:-webkit-full-screen video#modalVideo,
-  #photoModal .photo-view.fullscreen-fallback video#modalVideo {
-    max-width:100vw!important;
-    max-height:100vh!important;
-  }
-}
-</style>
-
-
-<style id="pusoai-admin-photo-edit-fix">
-.photo-edit-current{margin:4px 0 14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
-.photo-edit-current[hidden]{display:none!important}
-.photo-edit-current-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-.photo-edit-current-head b{font-size:13px;color:var(--text)}
-.photo-edit-current-head span{font-size:11px;font-weight:750;color:var(--muted);text-transform:uppercase}
-.photo-edit-current-preview{display:grid;place-items:center;min-height:90px;max-height:260px;overflow:hidden;border-radius:10px;background:color-mix(in srgb,var(--bg) 82%,#000)}
-.photo-edit-current-preview img,.photo-edit-current-preview video{display:block;max-width:100%;max-height:250px;width:auto;height:auto;object-fit:contain}
-#photoEditCurrentHint{margin:9px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
-#cancelPhotoEdit[hidden]{display:none!important}
-</style>
-
-<style id="pusoai-admin-individual-settings-save">
-.admin-setting-save{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:8px}
-.admin-setting-save button{min-height:34px;padding:7px 12px;font-size:12px}
-.admin-setting-status{display:block;min-height:16px;margin-top:5px;color:var(--muted);font-size:11px;line-height:1.4}
-.admin-setting-status.error{color:var(--danger)}
-@media(max-width:700px){.admin-setting-save button{min-height:38px}}
-</style>
-<style id="pusoai-admin-premium-tools">
-.admin-quick-actions{margin:16px 0 20px;padding:20px;border:1px solid var(--adm-line);border-radius:18px;background:linear-gradient(135deg,#171f36,#121a2d 65%,#191b39);box-shadow:0 8px 24px #00000018}
-.admin-quick-actions-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
-.admin-quick-actions-head h3{margin:0;font-size:17px;color:#f5f7ff}
-.admin-quick-actions-head p{margin:4px 0 0;color:#9eacc8;font-size:12px}
-.admin-quick-actions-head>span{padding:6px 9px;border:1px solid #ffffff1c;border-radius:999px;color:#b9c2df;font-size:9px;font-weight:800;letter-spacing:.1em}
-.admin-quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.admin-quick-grid>button{display:flex;align-items:center;gap:10px;min-width:0;padding:13px 12px;border:1px solid #ffffff19;border-radius:13px;background:#ffffff09;color:#eef3ff;text-align:left;transition:background .18s ease,border-color .18s ease,transform .18s ease}
-.admin-quick-grid>button:hover{background:#ffffff12;border-color:#8c82ff88;transform:translateY(-2px)}
-.admin-quick-grid>button>i{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:10px;background:#7667ff26;color:#beb5ff;font-size:19px;font-style:normal}
-.admin-quick-grid>button>span{display:block;min-width:0;flex:1}
-.admin-quick-grid>button b,.admin-quick-grid>button small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.admin-quick-grid>button b{font-size:12px}
-.admin-quick-grid>button small{margin-top:3px;color:#9eacc8;font-size:10px}
-.admin-quick-grid>button>strong{color:#a99fff;font-size:15px}
-.admin-photo-toolbar{display:grid;grid-template-columns:minmax(220px,1.5fr) repeat(3,minmax(130px,.8fr));gap:12px;align-items:end}
-.admin-photo-toolbar .field{margin:0;min-width:0}
-.admin-photo-toolbar label{display:block;margin-bottom:6px;color:var(--adm-sub);font-size:11px;font-weight:750}
-.admin-photo-toolbar input,.admin-photo-toolbar select{min-height:42px}
-.admin-photo-toolbar-actions{display:flex;grid-column:1/-1;justify-content:flex-end;gap:8px;flex-wrap:wrap}
-.admin-photo-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(130px,1.3fr);gap:9px;margin:18px 0 12px}
-.admin-photo-summary>div{padding:12px 14px;border:1px solid var(--adm-line);border-radius:12px;background:var(--adm-bg)}
-.admin-photo-summary span,.admin-photo-summary b{display:block}
-.admin-photo-summary span{color:var(--adm-sub);font-size:10px;font-weight:700}
-.admin-photo-summary b{margin-top:4px;color:var(--adm-ink);font-size:21px;font-variant-numeric:tabular-nums}
-.admin-photo-summary p{align-self:center;margin:0;color:var(--adm-sub);font-size:11px;text-align:right}
-.admin-photo-list{display:grid;gap:9px}
-.admin-photo-card{display:grid;grid-template-columns:90px minmax(0,1fr) auto;align-items:center;gap:14px;min-width:0;padding:12px;border:1px solid var(--adm-line);border-radius:14px;background:var(--adm-bg);transition:border-color .18s ease,background .18s ease}
-.admin-photo-card:hover{border-color:#7063e7a3;background:#121b30}
-.admin-photo-thumb{display:grid;place-items:center;width:90px;height:72px;overflow:hidden;border-radius:10px;background:#060b16}
-.admin-photo-thumb img,.admin-photo-thumb video{display:block;width:100%;height:100%;object-fit:contain}
-.admin-photo-copy{min-width:0}
-.admin-photo-title-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-.admin-photo-title{min-width:0;overflow:hidden;color:var(--adm-ink);font-size:13px;font-weight:800;text-overflow:ellipsis;white-space:nowrap}
-.admin-photo-badge{padding:3px 7px;border:1px solid #7a6df344;border-radius:999px;background:#796aff15;color:#b9afff;font-size:9px;font-weight:800;text-transform:uppercase}
-.admin-photo-meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:5px;color:var(--adm-sub);font-size:10px}
-.admin-photo-date{margin-top:4px;color:#7f91b0;font-size:10px}
-.admin-photo-card-actions{display:flex;justify-content:flex-end;gap:7px;flex-wrap:wrap}
-.admin-photo-card-actions button{min-height:35px;padding:7px 11px;font-size:11px}
-.admin-photo-empty{padding:36px 18px;text-align:center;border:1px dashed var(--adm-line);border-radius:14px;color:var(--adm-sub)}
-.admin-photo-empty b{display:block;margin-bottom:5px;color:var(--adm-ink);font-size:14px}
-.admin-photo-empty p{margin:0 0 13px;font-size:12px}
-@media(max-width:1100px){.admin-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-photo-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-photo-toolbar .admin-photo-search{grid-column:1/-1}.admin-photo-summary{grid-template-columns:repeat(4,minmax(0,1fr))}.admin-photo-summary p{grid-column:1/-1;text-align:left}}
-@media(max-width:700px){.admin-quick-actions{padding:15px}.admin-quick-grid{grid-template-columns:1fr 1fr}.admin-quick-grid>button{padding:10px 8px;gap:7px}.admin-quick-grid>button>i{flex-basis:30px;height:30px}.admin-photo-toolbar{grid-template-columns:1fr 1fr}.admin-photo-toolbar .admin-photo-search,.admin-photo-toolbar-actions{grid-column:1/-1}.admin-photo-toolbar-actions{justify-content:stretch}.admin-photo-toolbar-actions button{flex:1}.admin-photo-summary{gap:6px}.admin-photo-summary>div{padding:10px}.admin-photo-summary b{font-size:18px}.admin-photo-card{grid-template-columns:64px minmax(0,1fr);gap:10px;padding:10px}.admin-photo-thumb{width:64px;height:58px}.admin-photo-card-actions{grid-column:1/-1;justify-content:flex-end}.admin-photo-card-actions button{flex:1}}
-@media(max-width:390px){.admin-quick-grid{grid-template-columns:1fr}.admin-photo-toolbar{grid-template-columns:1fr}.admin-photo-toolbar .admin-photo-search,.admin-photo-toolbar-actions{grid-column:auto}}
-</style>
-<link rel="stylesheet" href="/admin-ui.css?v=20261128-ui-audit-v1">
-<link rel="stylesheet" href="/ai-controls.css?v=20261128-unslop-v1">
 
 
 
@@ -4654,15 +4181,54 @@ async function login(){
   }
 }
 
+let pusoaiAdminCssPromise=null;
+let adminOpenAttempt=0;
+function ensurePusoaiAdminCss(){
+  const existing=document.getElementById('pusoai-admin-ui-css');
+  if(existing?.dataset.loaded==='true')return Promise.resolve();
+  if(pusoaiAdminCssPromise)return pusoaiAdminCssPromise;
+  pusoaiAdminCssPromise=new Promise((resolve,reject)=>{
+    const link=document.createElement('link');
+    link.id='pusoai-admin-ui-css';
+    link.rel='stylesheet';
+    link.href='/admin-bundle.css?v=20261129-admin-bundle-v1';
+    link.onload=()=>{link.dataset.loaded='true';resolve()};
+    link.onerror=()=>{
+      link.remove();
+      reject(new Error('The admin stylesheet could not be loaded.'));
+    };
+    document.head.appendChild(link);
+  }).catch(error=>{
+    pusoaiAdminCssPromise=null;
+    throw error;
+  });
+  return pusoaiAdminCssPromise;
+}
 function openAdmin(){
   if(!requireAdmin())return document.getElementById('login').classList.add('open');
-  document.getElementById('adminPanel').classList.add('open');
-  startAnalyticsTrafficLiveUpdates();
-  populateAdmin();
-  void fetchTrafficAnalytics(true);
+  const attempt=++adminOpenAttempt;
+  const panel=document.getElementById('adminPanel');
+  panel.setAttribute('aria-busy','true');
+  void ensurePusoaiAdminCss().then(()=>{
+    if(attempt!==adminOpenAttempt)return;
+    panel.removeAttribute('aria-busy');
+    if(!requireAdmin())return;
+    panel.classList.add('open');
+    startAnalyticsTrafficLiveUpdates();
+    populateAdmin();
+    void fetchTrafficAnalytics(true);
+  }).catch(error=>{
+    if(attempt!==adminOpenAttempt)return;
+    panel.removeAttribute('aria-busy');
+    console.error('Admin stylesheet load failed:',error);
+    toast('Admin panel could not load its styles. Please refresh and try again.');
+  });
 }
 function closeAdmin(){
-  document.getElementById('adminPanel').classList.remove('open');
+  adminOpenAttempt++;
+  const panel=document.getElementById('adminPanel');
+  panel.removeAttribute('aria-busy');
+  panel.classList.remove('open');
   stopAnalyticsTrafficLiveUpdates();
 }
 function clearAdminAutoLogoutTimer(){if(adminAutoLogoutTimer!==null){clearTimeout(adminAutoLogoutTimer);adminAutoLogoutTimer=null;}}
