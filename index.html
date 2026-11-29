@@ -4191,7 +4191,7 @@ function ensurePusoaiAdminCss(){
     const link=document.createElement('link');
     link.id='pusoai-admin-ui-css';
     link.rel='stylesheet';
-    link.href='/admin-ui.css?v=20261128-ui-audit-v1';
+    link.href='/admin-bundle.css?v=20261129-admin-bundle-v1';
     link.onload=()=>{link.dataset.loaded='true';resolve()};
     link.onerror=()=>{
       link.remove();
