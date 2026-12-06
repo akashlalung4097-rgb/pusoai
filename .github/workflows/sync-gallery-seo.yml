@@ -348,7 +348,18 @@ jobs:
             }
 
             const baseUrl = `${site}/`;
-            const allSitemapUrls = [{ loc: baseUrl, lastmod: new Date().toISOString().slice(0,10) }, ...sitemapUrls];
+            const staticPageUrls = [
+              '/about-us.html',
+              '/contact.html',
+              '/privacy-policy.html',
+              '/terms.html',
+              '/ai-prompt-guide.html'
+            ].map(pathname => ({ loc: `${site}${pathname}` }));
+            const allSitemapUrls = [
+              { loc: baseUrl, lastmod: new Date().toISOString().slice(0,10) },
+              ...staticPageUrls,
+              ...sitemapUrls
+            ];
             const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${allSitemapUrls.map(item => `  <url>\n    <loc>${xmlEscape(item.loc)}</loc>${item.lastmod ? `\n    <lastmod>${item.lastmod}</lastmod>` : ''}\n  </url>`).join('\n')}\n</urlset>\n`;
             fs.writeFileSync('sitemap.xml', sitemap);
 
