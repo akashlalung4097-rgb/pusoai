@@ -483,7 +483,7 @@ jobs:
 
           const sitemap = fs.readFileSync('sitemap.xml', 'utf8');
           const imageSitemap = fs.readFileSync('image-sitemap.xml', 'utf8');
-          const sitemapPhotoCount = Math.max(0, (sitemap.match(/<loc>/g) || []).length - 1);
+          const sitemapPhotoCount = (sitemap.match(/<loc>https:\/\/pusoai\.online\/photos\//g) || []).length;
           const imageEntryCount = (imageSitemap.match(/<image:image>/g) || []).length;
           if (sitemapPhotoCount !== pages.length) {
             errors.push('sitemap.xml photo URL count does not match generated page count.');
