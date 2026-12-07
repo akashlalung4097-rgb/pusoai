@@ -130,6 +130,25 @@ jobs:
             return candidates.find(value => !/^(?:add|create|upload|edit)\s+[\w ]{1,24}$/i.test(value)) || candidates[0] || '';
           }
 
+          function trimSeoTitle(value, maxLength = 58) {
+            const text = cleanText(value);
+            if (text.length <= maxLength) return text;
+            return text.slice(0, maxLength + 1)
+              .replace(/\s+\S*$/, '')
+              .replace(/[\s,;:.-]+$/, '')
+              .trim();
+          }
+
+          function toIsoDate(value) {
+            if (value === null || value === undefined || value === '') return '';
+            const raw = String(value).trim();
+            const numeric = Number(raw);
+            const date = Number.isFinite(numeric) && raw !== ''
+              ? new Date(Math.abs(numeric) < 1e12 ? numeric * 1000 : numeric)
+              : new Date(raw);
+            return Number.isNaN(date.getTime()) ? '' : date.toISOString();
+          }
+
           function buildSeoTitle(photo) {
             // Legacy dog upload was imported with a placeholder name; keep its URL stable but give it a useful SEO title.
             if (String(photo.id) === 'community_p_mw0db6l2_ot8wwn') return 'Dog Photo';
@@ -151,7 +170,7 @@ jobs:
               const legacyText = cleanText([photo.caption, photo.tags].filter(Boolean).join(' ')).toLowerCase();
               return /\bdog\b/.test(legacyText) ? 'Dog Photo' : 'Public Gallery Photo';
             }
-            if (!isGenericPhotoName(original)) return original.slice(0, 58);
+            if (!isGenericPhotoName(original)) return trimSeoTitle(original, 58);
             const raw = getPhotoText(photo);
             const lower = raw.toLowerCase();
             if (lower.includes('community') && lower.includes('upload')) return 'Public Gallery Photo';
@@ -184,7 +203,7 @@ jobs:
               const category = isGenericCategory(photo.category) ? 'Creative' : cleanText(photo.category);
               subject = category + ' Photo';
             }
-            return subject.length > 58 ? subject.slice(0, 55).replace(/\s+\S*$/, '') : subject;
+            return trimSeoTitle(subject, 58);
           }
 
           function trimDescription(value, maxLength = 160) {
@@ -197,9 +216,6 @@ jobs:
             const title = buildSeoTitle(photo);
             if (title === 'Dog Photo') {
               return 'A clear dog photo from the PusoAI public gallery. Discover more animal photos and creative photography.';
-            }
-            if (title === 'Dog Photo') {
-              return 'A dog photo from the PusoAI public gallery. Explore more animal images and creative photography.';
             }
             const raw = getPhotoText(photo);
             const lower = raw.toLowerCase();
@@ -235,7 +251,7 @@ jobs:
             const title = `${name} | PusoAI`.slice(0, 70);
             const categoryAlt = isGenericCategory(category) ? '' : ` — ${category}`;
             const imageAlt = `${name}${categoryAlt}. ${description}`;
-            const created = photo.created ? new Date(Number(photo.created)).toISOString() : '';
+            const created = toIsoDate(photo.created);
             const jsonLd = {
               '@context': 'https://schema.org',
               '@type': 'ImageObject',
@@ -330,7 +346,7 @@ jobs:
                 changedUrls.push(pageUrl);
               }
               desiredPaths.add(relative);
-              sitemapUrls.push({ loc: pageUrl, lastmod: photo.created ? new Date(Number(photo.created)).toISOString().slice(0,10) : '' });
+              sitemapUrls.push({ loc: pageUrl, lastmod: toIsoDate(photo.created).slice(0,10) });
               imageUrls.push({ pageUrl, imageUrl, title: buildSeoTitle(photo), caption: buildDescription(photo) });
             }
 
