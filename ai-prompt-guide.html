@@ -1260,34 +1260,73 @@ body.light .section.container p{color:#555f75!important}
 </head><body>
 <header class="standalone-top"><a class="brand" href="/">PusoAI</a> <span>·</span> <a href="/">Home</a></header>
 <section class="section container" id="prompt-guide">
-  <div class="section-head"><div><h1 class="semantic-page-title">AI Image Prompt Guide</h1><p>Practical ways to describe an image clearly and create more intentional results.</p></div></div>
+  <div class="section-head"><div><h1 class="semantic-page-title">AI Image Prompt Guide</h1><p>A practical method for planning, writing, checking and improving an image prompt.</p></div></div>
   <div class="panel legal-copy">
-    <h3>1. Describe the main subject</h3>
-    <p>Start with the person, animal, object, or place you want to show. Add details that matter, such as color, materials, pose, or setting.</p>
-    <h3>2. Add scene, light, and composition</h3>
-    <p>Explain where the subject is, the time of day, the lighting, and how the frame should look. Terms such as close-up, wide shot, eye-level view, soft window light, or backlighting can make your direction more specific.</p>
-    <h3>3. Choose a visual style</h3>
-    <p>Use clear style words such as editorial photography, watercolor illustration, 3D render, anime-inspired artwork, or cinematic landscape. Avoid asking for a confusing mix of styles if you want a consistent result.</p>
-    <h3>Example prompt</h3>
-    <p><strong>“A small orange cat resting on a sunlit windowsill, soft morning light, leafy garden in the background, eye-level close-up, natural colors, detailed editorial pet photography.”</strong></p>
-    <h3>4. Refine one detail at a time</h3>
-    <p>If the first result is close, keep the parts you like and adjust one element—for example, the background, camera angle, color palette, or mood. AI results can vary, so review each image before using it.</p>
-    <h3>Use reference images responsibly</h3>
-    <p>Only upload a reference photo you created or have permission to use. Avoid private or confidential images and do not upload another person’s likeness without the rights and permissions required. A reference image used for generation is not automatically published.</p>
-    <h3>Before sharing or submitting</h3>
-    <p>Check the generated image for errors, unintended details, and possible rights or privacy concerns. Submit only work you are authorized to share. Community submissions are reviewed and are not public unless approved; published gallery items may be viewed, shared, and downloaded by visitors.</p>
-  
-    <h3>5. A reusable prompt structure</h3>
-    <p>Try this order: subject + action or pose + setting + lighting + composition + visual style + important details. You do not need to include every part; choose the details that matter most.</p>
-    <h3>More example prompts</h3>
-    <p><strong>Landscape:</strong> “A quiet mountain lake at sunrise, mist above the water, pine forest, wide composition, soft golden light, realistic landscape photography.”</p>
-    <p><strong>Product:</strong> “A minimal white ceramic coffee cup on a warm wooden table, soft studio lighting, clean neutral background, close-up product photography.”</p>
-    <p><strong>Illustration:</strong> “A tiny treehouse in a giant old oak, glowing windows, fireflies at dusk, whimsical storybook illustration, rich detail.”</p>
-    <h3>Describe what to avoid</h3>
-    <p>If an unwanted element matters, state it plainly at the end of your prompt—for example, “no text, no watermark, uncluttered background.” Results can still vary, so inspect the generated image.</p>
-    <h3>Prompt checklist</h3>
-    <p>Before generating, check that your prompt identifies one clear subject, gives a setting, describes the lighting or mood, and specifies a composition or style. Change one or two details at a time when refining a result.</p>
-</div>
+    <p>A useful image prompt is a short creative brief. It tells the image model what must be visible, how the scene is arranged and what visual treatment to aim for. More words do not automatically produce a better image. Clear, compatible instructions are usually easier to follow than a long list of unrelated adjectives.</p>
+    <h2>1. Build a prompt from six parts</h2>
+    <ol>
+      <li><strong>Subject:</strong> identify the main person, animal, object or place. Prefer a specific subject over a broad label.</li>
+      <li><strong>Action or state:</strong> say what the subject is doing or how it is positioned.</li>
+      <li><strong>Setting:</strong> describe the location, background and a few meaningful environmental details.</li>
+      <li><strong>Light and mood:</strong> specify the light source, direction, time of day and atmosphere.</li>
+      <li><strong>Composition:</strong> explain close-up, wide shot, eye-level view, overhead view, subject placement or depth of field.</li>
+      <li><strong>Visual treatment:</strong> choose a coherent direction such as natural editorial photography, watercolor illustration or a clean 3D product render.</li>
+    </ol>
+    <p><strong>Reusable structure:</strong> [subject] + [action] + [setting] + [lighting and mood] + [composition] + [visual style] + [important details]. Treat this as a checklist, not a mandatory formula. Leave out parts that do not help the image.</p>
+    <h2>2. Turn a vague idea into a visual brief</h2>
+    <p>Consider the request “a mountain”. It does not say which season, weather, viewpoint or mood is intended. A more useful brief might be: “A snow-covered mountain above a still alpine lake, early morning mist between pine trees, pale sunrise light, wide landscape composition, natural colors, realistic outdoor photography.” The second prompt gives the model concrete visual relationships to work with.</p>
+    <h2>3. Examples by task</h2>
+    <h3>Landscape and travel concept</h3>
+    <p><strong>Prompt:</strong> “A quiet mountain lake at sunrise, a line of dark pine trees reflected in still water, thin mist above the surface, distant snow peaks, wide horizontal composition, soft golden light, realistic landscape photography.”</p>
+    <p><strong>Why these details help:</strong> the subject and setting are clear, the reflection gives the scene a visual anchor, and the wide composition supports the landscape. If the result looks too busy, remove secondary details rather than adding more.</p>
+    <h3>Product-style image</h3>
+    <p><strong>Prompt:</strong> “One matte white ceramic cup on a warm oak table, plain beige studio background, soft light from the left, gentle shadow, three-quarter close-up, clean commercial product photography, no extra objects.”</p>
+    <p><strong>Why these details help:</strong> “one” and “no extra objects” make the intended subject count clear. The background, light direction and camera view describe a consistent studio setup. AI image models may still produce imperfect lettering, logos or product geometry; inspect the result carefully.</p>
+    <h3>Animal portrait</h3>
+    <p><strong>Prompt:</strong> “A small orange cat sitting beside a bright window, looking toward the garden, soft morning daylight, eye-level close-up, natural fur detail, calm editorial pet photography.”</p>
+    <p><strong>Why these details help:</strong> the pose, gaze direction and camera level help establish the portrait. If the animal's anatomy looks incorrect, simplify the scene and try again.</p>
+    <h3>Illustration and storytelling</h3>
+    <p><strong>Prompt:</strong> “A tiny wooden treehouse built into the branches of an old oak, warm glowing windows, fireflies in the dusk, whimsical storybook illustration, layered foliage, gentle purple-blue evening palette.”</p>
+    <p><strong>Why these details help:</strong> the subject has a clear focal point and the color palette supports the intended storybook mood.</p>
+    <h2>4. Choose an aspect ratio for the destination</h2>
+    <p>Think about where the image will be used before generating. A square composition can suit profile tiles and balanced thumbnails. A portrait ratio gives more vertical room for a person or a mobile feed. A wide ratio gives landscapes, banners and presentation scenes more horizontal space. The selected ratio is a framing instruction, not a guarantee that every subject will fit perfectly. Keep important subjects away from the extreme edges if the image may be cropped later.</p>
+    <h2>5. Improve a result with controlled iterations</h2>
+    <ol>
+      <li>Write one clear first prompt and generate a result.</li>
+      <li>Identify the most important mismatch: subject, background, lighting, framing or style.</li>
+      <li>Change only one or two related instructions.</li>
+      <li>Generate again and compare the result with the previous version.</li>
+      <li>Keep a copy of prompts that produce a useful direction so you can reuse the structure.</li>
+    </ol>
+    <p>For example, if a product image has the right object but a cluttered background, keep the subject and lighting instructions and simplify only the background. Rewriting every part of the prompt at once makes it harder to understand which instruction helped.</p>
+    <h2>6. Common prompt problems and practical fixes</h2>
+    <ul>
+      <li><strong>Too many subjects:</strong> state the main subject first and reduce competing objects.</li>
+      <li><strong>Conflicting styles:</strong> choose one main visual style instead of mixing several unrelated treatments.</li>
+      <li><strong>Unclear camera view:</strong> add a simple framing phrase such as “eye-level medium shot” or “overhead flat lay”.</li>
+      <li><strong>Messy background:</strong> describe a plain or uncluttered background and remove unnecessary scene details.</li>
+      <li><strong>Unwanted lettering:</strong> avoid asking for exact small text unless the tool is designed for typography; add text later in a design editor when accuracy matters.</li>
+      <li><strong>Inconsistent results:</strong> keep the core subject and style stable, then adjust one variable per attempt.</li>
+      <li><strong>Unexpected anatomy or object details:</strong> simplify the pose or object arrangement and inspect each result before use.</li>
+    </ul>
+    <h2>7. Use reference images carefully</h2>
+    <p>A reference image can help communicate composition, color or a visual direction when the feature is available. Use only an image you created or have permission to use. Do not upload confidential documents, private photographs or another person's likeness without the required permission. A reference image selected for generation is separate from a community gallery submission and is not automatically published.</p>
+    <h2>8. Review before publishing or using an image</h2>
+    <p>Check the whole image at full size. Look for distorted hands, faces, repeated objects, broken text, inconsistent shadows, accidental logos and details that could mislead viewers. Consider whether the result resembles a real person, protected artwork or a branded product. AI output is not guaranteed to be unique or cleared for commercial use. Check the rights and rules that apply to your intended use.</p>
+    <p>If you submit an image to the PusoAI community gallery, submit only material you are authorized to share. Submissions are reviewed before publication. Once approved and public, an image may be viewed, shared or downloaded by visitors.</p>
+    <h2>9. A final prompt checklist</h2>
+    <ul>
+      <li>Is the main subject obvious?</li>
+      <li>Have I described the action or pose?</li>
+      <li>Does the setting support the subject instead of competing with it?</li>
+      <li>Are the lighting, composition and style compatible?</li>
+      <li>Have I selected a ratio suitable for the intended placement?</li>
+      <li>Have I avoided unnecessary instructions and contradictory details?</li>
+      <li>Will I inspect the result for errors, rights and privacy before sharing?</li>
+    </ul>
+    <p>Use the <a class="legal-link" href="/">PusoAI image studio</a> to experiment with a prompt, and read the <a class="legal-link" href="/ai-image-creation-workflow.html">AI Image Creation Workflow</a> for a step-by-step planning process.</p>
+    <p><small>Last reviewed: 10 December 2026. Examples on this page are illustrative prompt-writing examples, not claims of guaranteed model output.</small></p>
+  </div>
 </section>
-<footer class="standalone-footer"><a href="/about-us.html">About Us</a><a href="/contact.html">Contact Us</a><a href="/privacy-policy.html">Privacy Policy</a><a href="/terms.html">Terms of Service</a><a href="/ai-prompt-guide.html">AI Prompt Guide</a></footer>
+<footer class="standalone-footer"><a href="/">Home</a><a href="/about-us.html">About Us</a><a href="/contact.html">Contact Us</a><a href="/privacy-policy.html">Privacy Policy</a><a href="/terms.html">Terms of Service</a><a href="/ai-prompt-guide.html">AI Prompt Guide</a><a href="/ai-image-creation-workflow.html">Creation Workflow</a></footer>
 </body></html>
