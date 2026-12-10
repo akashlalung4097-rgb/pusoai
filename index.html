@@ -35,11 +35,81 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "WebSite",
-  "name": "PusoAI",
-  "url": "https://pusoai.online/",
-  "description": "Create AI images from text prompts, explore public photography, and discover creative inspiration in the PusoAI gallery.",
-  "inLanguage": "en"
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://pusoai.online/#organization",
+      "name": "PusoAI",
+      "url": "https://pusoai.online/",
+      "email": "pusoai001@gmail.com",
+      "sameAs": [
+        "https://www.instagram.com/akashlost47/"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://pusoai.online/#website",
+      "url": "https://pusoai.online/",
+      "name": "PusoAI",
+      "description": "Create AI images from text prompts, explore public photography, and discover creative inspiration in the PusoAI gallery.",
+      "publisher": {
+        "@id": "https://pusoai.online/#organization"
+      },
+      "inLanguage": "en"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://pusoai.online/#webpage",
+      "url": "https://pusoai.online/",
+      "name": "PusoAI | AI Image Generator & Creative Photo Gallery",
+      "description": "Create AI images from text prompts, explore public photography, and discover creative inspiration in the PusoAI gallery. Browse, share, and download published works.",
+      "isPartOf": {
+        "@id": "https://pusoai.online/#website"
+      },
+      "publisher": {
+        "@id": "https://pusoai.online/#organization"
+      },
+      "inLanguage": "en"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://pusoai.online/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can I browse without registering?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Browsing the public gallery does not require an account."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does generating an image publish it automatically?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. A generated result is private by default in the creation workflow. It becomes part of the public gallery only if you separately submit it and it is approved for publication."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why might image generation not work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Generation relies on the AI service configured for the website. Temporary provider issues, usage limits or network problems can prevent a request from completing. Try again later if the service is unavailable."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I reuse an image from the gallery?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Do not assume that a public image is free of copyright or other restrictions. Obtain permission from the relevant rights holder and check the terms that apply before reusing it."
+          }
+        }
+      ]
+    }
+  ]
 }
 </script>
 <title>PusoAI | AI Image Generator &amp; Creative Photo Gallery</title>
