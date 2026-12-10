@@ -244,10 +244,21 @@ jobs:
             const category = isGenericCategory(photo.category) ? 'creative' : cleanText(photo.category).toLowerCase();
             return trimDescription(title + ' is a ' + category + ' image in the PusoAI public gallery. Explore more visual creations on PusoAI.');
           }
+          // Index a community image page only when its title and caption provide
+          // substantial, specific context. Generic or thin pages remain accessible
+          // to visitors but are excluded from search indexing and XML sitemaps.
+          function isIndexablePhoto(photo) {
+            const name = normalizePhotoName(photo.name);
+            const caption = getPhotoText(photo);
+            const promptLike = /^(?:please\s+)?(?:create|generate|make|design|edit|add|change)\b|^(?:instagram\s+prompt|ai\s+image\s+prompt|image\s+prompt|photo\s+prompt|prompt)\b/i.test(caption);
+            return !isGenericPhotoName(name) && name.length >= 8 && caption.length >= 120 && !promptLike;
+          }
+
           function pageHtml(photo, imageUrl, pageUrl) {
             const name = buildSeoTitle(photo);
             const category = cleanText(photo.category) || 'Other';
             const description = buildDescription(photo);
+            const indexable = isIndexablePhoto(photo);
             const title = `${name} | PusoAI`.slice(0, 70);
             const categoryAlt = isGenericCategory(category) ? '' : ` — ${category}`;
             const imageAlt = `${name}${categoryAlt}. ${description}`;
@@ -270,7 +281,7 @@ jobs:
           <head>
           <meta charset="utf-8">
           <meta name="viewport" content="width=device-width,initial-scale=1">
-          <meta name="robots" content="index,follow,max-image-preview:large">
+          <meta name="robots" content="${indexable ? 'index,follow,max-image-preview:large' : 'noindex,follow'}">
           <title>${escapeHtml(title)}</title>
           <meta name="description" content="${escapeHtml(description)}">
           <link rel="canonical" href="${escapeHtml(pageUrl)}">
@@ -346,8 +357,10 @@ jobs:
                 changedUrls.push(pageUrl);
               }
               desiredPaths.add(relative);
-              sitemapUrls.push({ loc: pageUrl, lastmod: toIsoDate(photo.created).slice(0,10) });
-              imageUrls.push({ pageUrl, imageUrl, title: buildSeoTitle(photo), caption: buildDescription(photo) });
+              if (isIndexablePhoto(photo)) {
+                sitemapUrls.push({ loc: pageUrl, lastmod: toIsoDate(photo.created).slice(0,10) });
+                imageUrls.push({ pageUrl, imageUrl, title: buildSeoTitle(photo), caption: buildDescription(photo) });
+              }
             }
 
             // Remove only generated photo landing pages that no longer have a public photos row.
@@ -369,7 +382,9 @@ jobs:
               '/contact.html',
               '/privacy-policy.html',
               '/terms.html',
-              '/ai-prompt-guide.html'
+              '/disclaimer.html',
+              '/ai-prompt-guide.html',
+              '/ai-image-creation-workflow.html'
             ].map(pathname => ({ loc: `${site}${pathname}` }));
             const allSitemapUrls = [
               { loc: baseUrl, lastmod: new Date().toISOString().slice(0,10) },
@@ -439,9 +454,14 @@ jobs:
           if (pages.length === 0) errors.push('No generated photo pages were found.');
 
           const canonicalUrls = new Set();
+          const indexedPages = [];
           for (const file of pages) {
             const html = fs.readFileSync(file, 'utf8');
             const relative = path.relative(process.cwd(), file).split(path.sep).join('/');
+            const robots = getMeta(html, 'robots');
+            if (/\bnoindex\b/i.test(robots)) continue;
+            if (!/\bindex\b/i.test(robots)) errors.push(relative + ': robots directive must explicitly allow indexing or noindex the page');
+            indexedPages.push(file);
             const title = (html.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || '';
             const description = getMeta(html, 'description');
             const canonical = (html.match(/<link\b[^>]*rel="canonical"[^>]*href="([^"]+)"/i) || [])[1] || '';
@@ -501,11 +521,11 @@ jobs:
           const imageSitemap = fs.readFileSync('image-sitemap.xml', 'utf8');
           const sitemapPhotoCount = (sitemap.match(/<loc>https:\/\/pusoai\.online\/photos\//g) || []).length;
           const imageEntryCount = (imageSitemap.match(/<image:image>/g) || []).length;
-          if (sitemapPhotoCount !== pages.length) {
-            errors.push('sitemap.xml photo URL count does not match generated page count.');
+          if (sitemapPhotoCount !== indexedPages.length) {
+            errors.push('sitemap.xml photo URL count does not match indexable generated page count.');
           }
-          if (imageEntryCount !== pages.length) {
-            errors.push('image-sitemap.xml image entry count does not match generated page count.');
+          if (imageEntryCount !== indexedPages.length) {
+            errors.push('image-sitemap.xml image entry count does not match indexable generated page count.');
           }
 
           if (errors.length) {
@@ -514,8 +534,10 @@ jobs:
             process.exit(1);
           }
           console.log('Photo SEO validation passed.');
-          console.log('Validated photo pages: ' + pages.length);
-          console.log('Open Graph and Twitter preview metadata: complete');
+          console.log('Generated photo pages: ' + pages.length);
+          console.log('Indexable photo pages: ' + indexedPages.length);
+          console.log('Thin or generic photo pages: ' + (pages.length - indexedPages.length) + ' set to noindex and excluded from sitemaps.');
+          console.log('Open Graph and Twitter preview metadata: complete for indexable pages.');
           console.log('JSON-LD ImageObject structured data: valid JSON and required fields present');
           console.log('Sitemap photo URLs and image entries: matched');
           NODE
