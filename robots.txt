@@ -42,3 +42,4 @@ User-agent: Applebot-Extended
 Disallow: /
 
 Sitemap: https://pusoai.online/sitemap.xml
+Sitemap: https://pusoai.online/image-sitemap.xml
