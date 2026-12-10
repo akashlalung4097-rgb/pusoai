@@ -244,6 +244,26 @@ jobs:
             const category = isGenericCategory(photo.category) ? 'creative' : cleanText(photo.category).toLowerCase();
             return trimDescription(title + ' is a ' + category + ' image in the PusoAI public gallery. Explore more visual creations on PusoAI.');
           }
+          // Build a small, subject-specific keyword set from verified photo fields.
+          // These describe the image; they are not stuffed into visible copy or meta keywords.
+          function buildPhotoKeywords(photo) {
+            const source = [buildSeoTitle(photo), photo.category, photo.caption, photo.tags]
+              .map(value => cleanText(value).toLowerCase())
+              .filter(Boolean)
+              .join(' ');
+            const stopWords = new Set(['the','and','for','with','from','this','that','into','your','you','are','was','were','have','has','had','please','create','generate','make','design','edit','image','photo','picture','using','about','very','more','than','then','their','they','them','its','our','out','not','but','can','will','would','should','could','a','an','of','to','in','on','at','by','as','is','it']);
+            const words = source.match(/[a-z0-9][a-z0-9'-]{2,}/g) || [];
+            const unique = [];
+            for (const word of words) {
+              if (stopWords.has(word) || unique.includes(word)) continue;
+              unique.push(word);
+              if (unique.length >= 10) break;
+            }
+            const category = cleanText(photo.category);
+            if (!isGenericCategory(category) && !unique.includes(category.toLowerCase())) unique.unshift(category.toLowerCase());
+            return unique.slice(0, 10);
+          }
+
           // Index a community image page only when its title and caption provide
           // substantial, specific context. Generic or thin pages remain accessible
           // to visitors but are excluded from search indexing and XML sitemaps.
@@ -258,6 +278,7 @@ jobs:
             const name = buildSeoTitle(photo);
             const category = cleanText(photo.category) || 'Other';
             const description = buildDescription(photo);
+            const keywords = buildPhotoKeywords(photo);
             const indexable = isIndexablePhoto(photo);
             const title = `${name} | PusoAI`.slice(0, 70);
             const categoryAlt = isGenericCategory(category) ? '' : ` — ${category}`;
@@ -268,6 +289,7 @@ jobs:
               '@type': 'ImageObject',
               name,
               caption: description,
+              keywords,
               contentUrl: imageUrl,
               url: pageUrl,
               mainEntityOfPage: { '@type': 'WebPage', '@id': pageUrl },
@@ -320,6 +342,7 @@ jobs:
                 <span class="category">${escapeHtml(category)}</span>
                 <h1>${escapeHtml(name)}</h1>
                 <p>${escapeHtml(description)}</p>
+                <p class="topic-tags" aria-label="Photo topics">Topics: ${escapeHtml(keywords.join(", "))}</p>
                 <a class="cta" href="${site}/#explore">Explore more on PusoAI</a>
               </div>
             </article>
@@ -508,6 +531,7 @@ jobs:
               if (data['@context'] !== 'https://schema.org') errors.push(relative + ': JSON-LD @context is incorrect');
               if (data['@type'] !== 'ImageObject') errors.push(relative + ': JSON-LD @type must be ImageObject');
               if (!data.name || !data.contentUrl || !data.url) errors.push(relative + ': ImageObject is missing name, contentUrl, or url');
+              if (!Array.isArray(data.keywords) || data.keywords.length === 0 || data.keywords.length > 10) errors.push(relative + ': ImageObject keywords must contain 1 to 10 relevant terms');
               if (data.url !== canonical) errors.push(relative + ': JSON-LD URL does not match canonical URL');
               if (!data.mainEntityOfPage || data.mainEntityOfPage['@id'] !== canonical) {
                 errors.push(relative + ': mainEntityOfPage does not match canonical URL');
