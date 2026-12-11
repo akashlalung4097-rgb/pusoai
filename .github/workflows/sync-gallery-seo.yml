@@ -268,10 +268,11 @@ jobs:
           // substantial, specific context. Generic or thin pages remain accessible
           // to visitors but are excluded from search indexing and XML sitemaps.
           function isIndexablePhoto(photo) {
-            const name = normalizePhotoName(photo.name);
-            const caption = getPhotoText(photo);
-            const promptLike = /^(?:please\s+)?(?:create|generate|make|design|edit|add|change)\b|^(?:instagram\s+prompt|ai\s+image\s+prompt|image\s+prompt|photo\s+prompt|prompt)\b/i.test(caption);
-            return !isGenericPhotoName(name) && name.length >= 8 && caption.length >= 120 && !promptLike;
+            // Generated gallery detail pages currently contain only an image,
+            // an automated caption and topic tags. Keep them public for visitors,
+            // but exclude them from Search until human-curated, image-specific
+            // context adds real value beyond the image and its prompt.
+            return false;
           }
 
           function pageHtml(photo, imageUrl, pageUrl) {
