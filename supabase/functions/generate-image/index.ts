@@ -66,6 +66,35 @@ function getSecretKey(): string {
     Deno.env.get("SUPABASE_SECRET_KEY") || "";
 }
 
+function getAllowedPublishableKeys(): Set<string> {
+  const allowed = new Set<string>();
+  const jsonKeys = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS");
+
+  if (jsonKeys) {
+    try {
+      const parsed = JSON.parse(jsonKeys);
+      if (typeof parsed === "string" && parsed.trim()) {
+        allowed.add(parsed.trim());
+      } else if (parsed && typeof parsed === "object") {
+        for (const value of Object.values(parsed)) {
+          if (typeof value === "string" && value.trim()) {
+            allowed.add(value.trim());
+          }
+        }
+      }
+    } catch {
+      // Fall back to the single-key compatibility variables below.
+    }
+  }
+
+  for (const name of ["SUPABASE_PUBLISHABLE_KEY", "SUPABASE_ANON_KEY"]) {
+    const value = Deno.env.get(name)?.trim();
+    if (value) allowed.add(value);
+  }
+
+  return allowed;
+}
+
 function base64ToBytes(value: string): Uint8Array {
   const binary = atob(value);
   const bytes = new Uint8Array(binary.length);
@@ -106,10 +135,18 @@ Deno.serve(async (request: Request) => {
   if (request.method !== "POST") return json({ error: "Only POST requests are supported." }, 405, origin);
   if (!origin || !ALLOWED_ORIGINS.has(origin)) return json({ error: "This website origin is not allowed." }, 403, origin);
 
-  // Supabase publishable keys are public identifiers, not user authentication.
-  // The origin allowlist is a browser boundary, not a substitute for rate limiting.
+  // A publishable key is public, but it must still belong to this project.
+  // verify_jwt is not a substitute for checking API-key ownership, and Origin
+  // can be spoofed by non-browser clients.
   const apikey = request.headers.get("apikey") || "";
-  if (!apikey) return json({ error: "Supabase publishable key is required." }, 401, origin);
+  const allowedPublishableKeys = getAllowedPublishableKeys();
+  if (allowedPublishableKeys.size === 0) {
+    console.error("Supabase publishable-key environment variables are missing.");
+    return json({ error: "Supabase publishable-key configuration is missing." }, 503, origin);
+  }
+  if (!apikey || !allowedPublishableKeys.has(apikey)) {
+    return json({ error: "A valid PusoAI Supabase publishable key is required." }, 401, origin);
+  }
 
   let body: {
     prompt?: string;
@@ -130,8 +167,34 @@ Deno.serve(async (request: Request) => {
   }
 
   const imageB64 = typeof body.image_b64 === "string" ? body.image_b64.trim() : "";
-  if (imageB64.length > Math.ceil(MAX_IMAGE_BYTES * 4 / 3) + 16) {
-    return json({ error: "Reference photo is too large. Choose a smaller image." }, 413, origin);
+  let imageBytes: Uint8Array | null = null;
+  if (imageB64) {
+    if (imageB64.length > Math.ceil(MAX_IMAGE_BYTES * 4 / 3) + 16) {
+      return json({ error: "Reference photo is too large. Choose a smaller image." }, 413, origin);
+    }
+    // Reject malformed/non-JPEG input before consuming the visitor's daily quota.
+    if (
+      imageB64.length % 4 !== 0 ||
+      !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(imageB64)
+    ) {
+      return json({ error: "Reference photo data is invalid. Please choose the image again." }, 400, origin);
+    }
+    try {
+      imageBytes = base64ToBytes(imageB64);
+    } catch {
+      return json({ error: "Reference photo could not be decoded. Please choose the image again." }, 400, origin);
+    }
+    if (imageBytes.byteLength > MAX_IMAGE_BYTES) {
+      return json({ error: "Reference photo is too large. Choose a smaller image." }, 413, origin);
+    }
+    if (
+      imageBytes.byteLength < 3 ||
+      imageBytes[0] !== 0xff ||
+      imageBytes[1] !== 0xd8 ||
+      imageBytes[2] !== 0xff
+    ) {
+      return json({ error: "Reference photo must be a valid JPEG image." }, 400, origin);
+    }
   }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
@@ -232,11 +295,7 @@ Deno.serve(async (request: Request) => {
   try {
     const headers = { Authorization: `Bearer ${credentials.apiToken}` };
 
-    if (imageB64) {
-      const imageBytes = base64ToBytes(imageB64);
-      if (imageBytes.byteLength > MAX_IMAGE_BYTES) {
-        return json({ error: "Reference photo is too large. Choose a smaller image." }, 413, origin);
-      }
+    if (imageBytes) {
       const form = new FormData();
       form.append("prompt", prompt);
       form.append("input_image_0", new Blob([imageBytes], { type: "image/jpeg" }), "reference.jpg");
