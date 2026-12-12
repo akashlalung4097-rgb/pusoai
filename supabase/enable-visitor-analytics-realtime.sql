@@ -24,7 +24,7 @@ begin
       on public.visitor_events
       for select
       to authenticated
-      using ((auth.jwt() ->> 'email') = 'pusoai001@gmail.com');
+      using ((select auth.jwt() ->> 'email') = 'pusoai001@gmail.com');
   end if;
 end
 $policy$;
