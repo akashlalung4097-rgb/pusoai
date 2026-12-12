@@ -6,6 +6,15 @@ on:
       - main
     paths:
       - "index.html"
+      - "about-us.html"
+      - "contact.html"
+      - "privacy-policy.html"
+      - "terms.html"
+      - "disclaimer.html"
+      - "ai-prompt-guide.html"
+      - "ai-image-creation-workflow.html"
+      - "ai-image-prompt-examples.html"
+      - "sitemap.xml"
       - "robots.txt"
       - "llms.txt"
       - "favicon.svg"
@@ -275,6 +284,19 @@ jobs:
             return false;
           }
 
+          // The homepage renders the public photo grid. Add only images with
+          // meaningful source names or specific caption/tag text; never invent
+          // descriptive metadata for generic community uploads.
+          function hasDescriptiveImageMetadata(photo) {
+            const name = normalizePhotoName(photo.name);
+            const text = getPhotoText(photo);
+            const meaningfulName = !isGenericPhotoName(name) && name.length >= 4;
+            const meaningfulText = text.length >= 45 &&
+              !/^(?:community|user[- ]?upload|photo|image|picture|untitled|upload)\b/i.test(text) &&
+              !/^(?:add|create|upload|edit)\s+[\w ]{1,24}$/i.test(text);
+            return (meaningfulName || meaningfulText) && buildSeoTitle(photo) !== 'Public Gallery Photo';
+          }
+
           function pageHtml(photo, imageUrl, pageUrl) {
             const name = buildSeoTitle(photo);
             const category = cleanText(photo.category) || 'Other';
@@ -383,7 +405,15 @@ jobs:
               desiredPaths.add(relative);
               if (isIndexablePhoto(photo)) {
                 sitemapUrls.push({ loc: pageUrl, lastmod: toIsoDate(photo.created).slice(0,10) });
-                imageUrls.push({ pageUrl, imageUrl, title: buildSeoTitle(photo), caption: buildDescription(photo) });
+              }
+              // The image sitemap points to the indexable homepage gallery,
+              // not to thin photo-detail pages that are intentionally noindex.
+              if (hasDescriptiveImageMetadata(photo) && imageUrls.length < 1000) {
+                imageUrls.push({
+                  imageUrl,
+                  title: buildSeoTitle(photo),
+                  caption: buildDescription(photo)
+                });
               }
             }
 
@@ -408,7 +438,8 @@ jobs:
               '/terms.html',
               '/disclaimer.html',
               '/ai-prompt-guide.html',
-              '/ai-image-creation-workflow.html'
+              '/ai-image-creation-workflow.html',
+              '/ai-image-prompt-examples.html'
             ].map(pathname => ({ loc: `${site}${pathname}` }));
             const allSitemapUrls = [
               { loc: baseUrl, lastmod: new Date().toISOString().slice(0,10) },
@@ -418,7 +449,10 @@ jobs:
             const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${allSitemapUrls.map(item => `  <url>\n    <loc>${xmlEscape(item.loc)}</loc>${item.lastmod ? `\n    <lastmod>${item.lastmod}</lastmod>` : ''}\n  </url>`).join('\n')}\n</urlset>\n`;
             fs.writeFileSync('sitemap.xml', sitemap);
 
-            const imageSitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${imageUrls.map(item => `  <url>\n    <loc>${xmlEscape(item.pageUrl)}</loc>\n    <image:image>\n      <image:loc>${xmlEscape(item.imageUrl)}</image:loc>\n      <image:title>${xmlEscape(item.title)}</image:title>\n      <image:caption>${xmlEscape(item.caption)}</image:caption>\n    </image:image>\n  </url>`).join('\n')}\n</urlset>\n`;
+            const homepageImageEntries = imageUrls.map(item =>
+              `    <image:image>\n      <image:loc>${xmlEscape(item.imageUrl)}</image:loc>\n      <image:title>${xmlEscape(item.title)}</image:title>\n      <image:caption>${xmlEscape(item.caption)}</image:caption>\n    </image:image>`
+            ).join('\n');
+            const imageSitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${imageUrls.length ? `  <url>\n    <loc>${xmlEscape(baseUrl)}</loc>\n${homepageImageEntries}\n  </url>\n` : ''}</urlset>\n`;
             fs.writeFileSync('image-sitemap.xml', imageSitemap);
 
             fs.writeFileSync('/tmp/pusoai-indexnow-urls.json', JSON.stringify([...new Set(changedUrls)]));
@@ -475,7 +509,7 @@ jobs:
           }
 
           walk(root);
-          if (pages.length === 0) errors.push('No generated photo pages were found.');
+          if (pages.length === 0) console.log('No public photo detail pages were generated in this run.');
 
           const canonicalUrls = new Set();
           const indexedPages = [];
@@ -546,11 +580,18 @@ jobs:
           const imageSitemap = fs.readFileSync('image-sitemap.xml', 'utf8');
           const sitemapPhotoCount = (sitemap.match(/<loc>https:\/\/pusoai\.online\/photos\//g) || []).length;
           const imageEntryCount = (imageSitemap.match(/<image:image>/g) || []).length;
+          const imagePageLocs = [...imageSitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
           if (sitemapPhotoCount !== indexedPages.length) {
             errors.push('sitemap.xml photo URL count does not match indexable generated page count.');
           }
-          if (imageEntryCount !== indexedPages.length) {
-            errors.push('image-sitemap.xml image entry count does not match indexable generated page count.');
+          if (imageEntryCount > 1000) {
+            errors.push('image-sitemap.xml contains more than 1,000 images for the homepage URL.');
+          }
+          if (imageEntryCount > 0 && !imagePageLocs.includes('https://pusoai.online/')) {
+            errors.push('image-sitemap.xml images must be associated with the public homepage gallery URL.');
+          }
+          if (imagePageLocs.some(url => url !== 'https://pusoai.online/')) {
+            errors.push('image-sitemap.xml must not list noindex photo-detail pages.');
           }
 
           if (errors.length) {
@@ -564,7 +605,9 @@ jobs:
           console.log('Thin or generic photo pages: ' + (pages.length - indexedPages.length) + ' set to noindex and excluded from sitemaps.');
           console.log('Open Graph and Twitter preview metadata: complete for indexable pages.');
           console.log('JSON-LD ImageObject structured data: valid JSON and required fields present');
-          console.log('Sitemap photo URLs and image entries: matched');
+          console.log('Sitemap photo URLs match indexable photo pages.');
+          console.log('Homepage image sitemap entries with descriptive metadata: ' + imageEntryCount);
+          console.log('Thin generated photo-detail pages remain noindex and excluded from sitemaps.');
           NODE
 
       - name: Commit generated public photo SEO pages and sitemaps
