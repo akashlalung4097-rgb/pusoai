@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "index.html"
+      - "app.js"
       - "about-us.html"
       - "contact.html"
       - "privacy-policy.html"
@@ -50,10 +51,12 @@ jobs:
           const path = require('node:path');
 
           const html = fs.readFileSync('index.html', 'utf8');
-          const urlMatch = html.match(/const SUPABASE_URL\s*=\s*['"]([^'"]+)['"]/);
-          const keyMatch = html.match(/const SUPABASE_PUBLISHABLE_KEY\s*=\s*['"]([^'"]+)['"]/);
+          const appSource = fs.existsSync('app.js') ? fs.readFileSync('app.js', 'utf8') : '';
+          const configSource = `${html}\n${appSource}`;
+          const urlMatch = configSource.match(/const SUPABASE_URL\s*=\s*['"]([^'"]+)['"]/);
+          const keyMatch = configSource.match(/const SUPABASE_PUBLISHABLE_KEY\s*=\s*['"]([^'"]+)['"]/);
           if (!urlMatch || !keyMatch) {
-            throw new Error('Could not read the public Supabase URL and publishable key from index.html.');
+            throw new Error('Could not read the public Supabase URL and publishable key from index.html or app.js.');
           }
           const supabaseUrl = urlMatch[1].replace(/\/$/, '');
           const publishableKey = keyMatch[1];
