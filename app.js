@@ -1,3 +1,4 @@
+// Homepage application bundle. Gallery SEO sync reads the public Supabase project config from this file.
 
 'use strict';
 
