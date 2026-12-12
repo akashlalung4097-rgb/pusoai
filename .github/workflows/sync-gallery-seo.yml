@@ -35,12 +35,34 @@ concurrency:
 jobs:
   sync-gallery-seo:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out main
         uses: actions/checkout@v4
         with:
           ref: main
           token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Preflight: verify public Supabase configuration
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const app = fs.existsSync('app.js') ? fs.readFileSync('app.js', 'utf8') : '';
+          const source = html + '\\n' + app;
+          const url = source.match(/const SUPABASE_URL\\s*=\\s*['"]([^'"]+)['"]/);
+          const key = source.match(/const SUPABASE_PUBLISHABLE_KEY\\s*=\\s*['"]([^'"]+)['"]/);
+          if (!url || !key || !url[1].trim() || !key[1].trim()) {
+            throw new Error('SEO sync needs SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in index.html or app.js.');
+          }
+          let parsed;
+          try { parsed = new URL(url[1]); } catch { throw new Error('SUPABASE_URL is not a valid URL.'); }
+          if (parsed.protocol !== 'https:' || !parsed.hostname.endsWith('.supabase.co')) {
+            throw new Error('SUPABASE_URL must be the HTTPS URL of the PusoAI Supabase project.');
+          }
+          console.log('Preflight passed: Supabase project URL and public key were found.');
+          NODE
 
       - name: Generate public photo pages and image sitemap from Supabase
         id: generate
