@@ -17,7 +17,12 @@
 ## Public discovery
 
 - Homepage: https://pusoai.online/
+- AI Image Prompt Guide: https://pusoai.online/ai-prompt-guide.html
+- AI Image Prompt Examples by Category: https://pusoai.online/ai-image-prompt-examples.html
+- AI Image Creation Workflow: https://pusoai.online/ai-image-creation-workflow.html
+- About PusoAI: https://pusoai.online/about-us.html
 - Sitemap: https://pusoai.online/sitemap.xml
+- Image sitemap: https://pusoai.online/image-sitemap.xml
 - Robots policy: https://pusoai.online/robots.txt
 
 ## Content notes
