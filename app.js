@@ -1853,6 +1853,7 @@ function updateAiGenerationOverlay({title,detail,progress=null,indeterminate=fal
   const track=document.getElementById('aiGenProgressTrack');
   const label=document.getElementById('aiGenProgressLabel');
   const footnote=document.getElementById('aiGenFootnote');
+  const progressFootnote=document.getElementById('aiGenProgressFootnote');
   if(!overlay)return;
   if(aiGenerationOverlayHideTimer){clearTimeout(aiGenerationOverlayHideTimer);aiGenerationOverlayHideTimer=null;}
   overlay.classList.remove('hidden');
@@ -1868,7 +1869,9 @@ function updateAiGenerationOverlay({title,detail,progress=null,indeterminate=fal
   if(bar)bar.style.width=indeterminate?'42%':`${Math.max(0,Math.min(100,Number(progress)||0))}%`;
   if(percentEl)percentEl.textContent=indeterminate?'—':`${Math.max(0,Math.min(100,Number(progress)||0))}%`;
   if(label)label.textContent=indeterminate?'API STATUS':'Progress';
-  if(footnote)footnote.textContent=indeterminate?'The AI service is working. The current API does not provide real intermediate percentages.':'Progress reaches 100% only after a successful API response.';
+  const progressMessage=indeterminate?'The AI service is working. The current API does not provide real intermediate percentages.':'Progress reaches 100% only after a successful API response.';
+  if(progressFootnote)progressFootnote.textContent=progressMessage;
+  else if(footnote)footnote.textContent=progressMessage;
 }
 function hideAiGenerationOverlay(){
   const overlay=document.getElementById('aiGenerationOverlay');

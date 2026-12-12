@@ -1628,7 +1628,7 @@ body.ai-gen-lock{overflow:hidden;}
     <p class="ai-gen-detail" id="aiGenDetail">Your prompt is being prepared. Please keep this window open.</p>
     <div class="ai-gen-progress-head"><span id="aiGenProgressLabel">Progress</span><span class="ai-gen-percent" id="aiGenPercent">0%</span></div>
     <div class="ai-gen-progress-track" id="aiGenProgressTrack" role="progressbar" aria-label="AI image generation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="ai-gen-progress-bar" id="aiGenProgressBar"></div></div>
-    <p class="ai-gen-footnote" id="aiGenFootnote">Progress reaches 100% only after a successful API response.</p>
+    <p class="ai-gen-footnote" id="aiGenFootnote"><strong>AI can make mistakes.</strong> Review generated images for errors before sharing or using them. <span id="aiGenProgressFootnote">Progress reaches 100% only after a successful API response.</span></p>
     <button class="ai-gen-cancel" id="aiGenCancel" type="button">Cancel generation</button>
   </div>
 </div>
@@ -1659,7 +1659,7 @@ body.ai-gen-lock{overflow:hidden;}
     <button class="pg-ratio-btn" type="button" data-ratio="16:9" aria-pressed="false"><i class="wide" aria-hidden="true"></i><span>16:9</span></button>
   </div>
   <p class="pg-aspect-note">Text generation uses composition guidance. Reference-photo edits also apply the selected output dimensions.</p>
-<p class="pg-aspect-note" role="note">AI can make mistakes. Review generated images for errors before sharing or using them.</p>
+
 </div>
 
 <div class="pg-generate-actions"><button class="pg-generate-btn" id="generateAiImage" type="button">Generate image</button><button class="pg-cancel-generation" id="cancelAiGeneration" type="button" style="display:none">Cancel generation</button></div>
