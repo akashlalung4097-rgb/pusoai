@@ -3773,7 +3773,7 @@ async function generateAiImage(){
       response=await fetch(`${SUPABASE_URL}/functions/v1/generate-image`,{
         method:'POST',
         headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY},
-        body:JSON.stringify({prompt:promptText,clientId,outputWidth:ratioSetting.width,outputHeight:ratioSetting.height,...(reference||{})}),
+        body:JSON.stringify({...(reference||{}),prompt:promptText,clientId,outputWidth:ratioSetting.width,outputHeight:ratioSetting.height}),
         signal:controller.signal
       });
     }catch(fetchError){
