@@ -1900,7 +1900,7 @@ async function generateAiImage(){
     // not incremental progress events. Keep the visual bar indeterminate while
     // that real request is pending instead of inventing percentage milestones.
     updateAiGenerationOverlay({title:'AI is generating your image...',detail:'Your image is taking shape. Please keep this window open.',indeterminate:true});
-    status.textContent='AI service is processing your request. Waiting for the real image response…';
+    status.textContent='Your image is being created. Please wait…';
     // Publishable keys are not JWTs: send them as apikey, never as Bearer tokens.
     // The public Edge Function validates Origin and enforces a server-side quota.
     const clientId=visitor.userId||'anonymous';
