@@ -11,7 +11,7 @@
  window.PusoAIStudioHistory={record(blob,text){if(!(blob instanceof Blob))return;const url=URL.createObjectURL(blob);history.unshift({id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),blob,url,prompt:String(text||'AI image'),time:Date.now()});while(history.length>8)URL.revokeObjectURL(history.pop().url);render();updatePreview()},restorePrevious(){if(history.length<2)return;window.restorePusoAiHistory?.(history[1].blob,history[1].prompt);updatePreview()}};
  list?.addEventListener('click',e=>{const b=e.target.closest('[data-history-id]');if(!b)return;const item=history.find(x=>x.id===b.dataset.historyId);if(item)window.restorePusoAiHistory?.(item.blob,item.prompt);updatePreview()});
  $('pgSuggestPrompt')?.addEventListener('click',()=>{if(!prompt)return;const opts=samples.filter(x=>x!==prompt.value.trim());prompt.value=opts[Math.floor(Math.random()*opts.length)]||samples[0];prompt.dispatchEvent(new Event('input',{bubbles:true}));prompt.focus()});prompt?.addEventListener('input',updateCount);updateCount();
- file?.addEventListener('change',()=>{const m=$('pgActiveModel');if(m)m.textContent='FLUX.2 Klein 9B';updatePreview()});
+ file?.addEventListener('change',updatePreview);
  if(preview){new MutationObserver(updatePreview).observe(preview,{attributes:true,attributeFilter:['src','style']});preview.addEventListener('load',updatePreview);updatePreview()}
  $('pgRegenerate')?.addEventListener('click',()=>window.generateAiImage?.());$('pgUndo')?.addEventListener('click',()=>window.PusoAIStudioHistory?.restorePrevious());
  $('pgViewAllHistory')?.addEventListener('click',()=>{if(history.length<=5&&!expanded)return;expanded=!expanded;list?.classList.toggle('expanded',expanded);render()});
