@@ -3213,7 +3213,7 @@ async function checkCloudflareWorkersAiStatus(){
   button.disabled=true;status.textContent='Checking Cloudflare settings…';
   try{
     const data=await invokeCloudflareWorkersAiKeyManager('status');
-    status.textContent=data.configured?'Cloudflare configured. Text-only prompts use FLUX.1 Schnell; reference-photo edits use FLUX.2 Klein 9B.':'Cloudflare Workers AI is not configured yet. Enter your Account ID and API token above.';
+    status.textContent=data.configured?'Cloudflare configured. AI image generation and reference-photo editing are available.':'Cloudflare Workers AI is not configured yet. Enter your Account ID and API token above.';
   }catch(error){status.textContent='Could not check Cloudflare status: '+(error?.message||'check Supabase Edge Function setup.');}
   finally{button.disabled=false;}
 }
