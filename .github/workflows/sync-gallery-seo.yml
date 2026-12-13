@@ -443,7 +443,8 @@ jobs:
               '/disclaimer.html',
               '/ai-prompt-guide.html',
               '/ai-image-creation-workflow.html',
-              '/ai-image-prompt-examples.html'
+              '/ai-image-prompt-examples.html',
+              '/ai-image-quality-checklist.html'
             ].map(pathname => ({ loc: `${site}${pathname}` }));
             const allSitemapUrls = [
               { loc: baseUrl, lastmod: new Date().toISOString().slice(0,10) },
