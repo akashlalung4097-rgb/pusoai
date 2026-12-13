@@ -1649,7 +1649,7 @@ function setupUserUpload(){
     const reader=new FileReader();
     reader.onload=()=>{preview.src=String(reader.result||'');preview.style.display='block';syncPreviewTools();};
     reader.onerror=()=>{preview.style.display='none';syncPreviewTools();status.textContent='Could not preview this image.';};
-    reader.readAsDataURL(file);if(modeHint)modeHint.textContent='Reference photo selected: AI will edit this image using your prompt (FLUX.2 Klein).';status.textContent='Reference ready. Write an edit prompt and click Generate / Edit With AI.';
+    reader.readAsDataURL(file);if(modeHint)modeHint.textContent='Reference photo selected: AI will use your prompt to edit this image.';status.textContent='Reference ready. Write an edit prompt and click Generate / Edit With AI.';
   });
   form.addEventListener('reset',()=>{
     if(aiGenerationController)aiGenerationController.abort();
@@ -1959,10 +1959,9 @@ async function generateAiImage(){
     generatedImageFile=outputFile;
     window.PusoAIStudioHistory?.record(outputFile,basePromptText);
     fileInput.value='';
-    const activeModelBadge=document.getElementById('pgActiveModel');if(activeModelBadge)activeModelBadge.textContent='FLUX.2 Klein 9B';
     if(downloadBtn)downloadBtn.style.display='inline-flex';
     if(modeHint)modeHint.textContent='AI result ready. You can download it.';
-    status.textContent=reference?'Your uploaded photo was edited with FLUX.2 Klein 9B. Download the result when ready.':'Your image was generated with FLUX.2 Klein 9B. Download it when ready.';
+    status.textContent=reference?'Your reference photo was edited successfully. Download the result when ready.':'Your image was generated successfully. Download it when ready.';
     succeeded=true;
     addPusoaiNotification('ai','AI image ready','Your generated image is ready to view and download.');
     updateAiGenerationOverlay({title:'Your image is ready!',detail:'The AI API returned an image successfully. Your generated image is displayed below.',progress:100,success:true});
@@ -3214,7 +3213,7 @@ async function checkCloudflareWorkersAiStatus(){
   button.disabled=true;status.textContent='Checking Cloudflare settings…';
   try{
     const data=await invokeCloudflareWorkersAiKeyManager('status');
-    status.textContent=data.configured?'Cloudflare configured. PusoAI uses FLUX.2 Klein 9B for text-to-image generation and reference-photo editing.':'Cloudflare Workers AI is not configured yet. Enter your Account ID and API token above.';
+    status.textContent=data.configured?'Cloudflare configured. Text-only prompts use FLUX.1 Schnell; reference-photo edits use FLUX.2 Klein 9B.':'Cloudflare Workers AI is not configured yet. Enter your Account ID and API token above.';
   }catch(error){status.textContent='Could not check Cloudflare status: '+(error?.message||'check Supabase Edge Function setup.');}
   finally{button.disabled=false;}
 }
