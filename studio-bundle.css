@@ -1736,3 +1736,64 @@ body.light #studio .pg-empty-steps span{background:#fff!important;border-color:#
 body.light #studio .pg-empty-steps i{color:#5b64b5!important}
 body.light #studio .pg-empty-tip{background:#f3f7ff!important;border-color:#d9e4fa!important;color:#526a93!important}
 @media(max-width:420px){#studio .pg-preview-empty{padding:20px 12px}#studio .pg-empty-steps{gap:4px}#studio .pg-empty-steps span{font-size:7px;padding:7px 3px}}
+
+
+/* PusoAI generation icon: animated creative pulse, then a crisp success check. */
+#aiGenerationOverlay .ai-gen-icon-wrap{
+  width:112px!important;height:112px!important;border:0!important;border-radius:50%!important;
+  background:radial-gradient(circle,rgba(39,130,255,.2),rgba(126,76,255,.1) 52%,transparent 72%)!important;
+  box-shadow:0 0 34px rgba(64,119,255,.16)!important;
+  animation:pgAiIconAura 2.8s ease-in-out infinite!important;
+}
+#aiGenerationOverlay .ai-gen-ring{
+  display:block!important;inset:3px!important;border:1px solid rgba(84,163,255,.32)!important;
+  border-top-color:#55c8ff!important;border-right-color:#9567ff!important;border-radius:50%!important;
+  box-shadow:0 0 20px rgba(61,153,255,.2),inset 0 0 16px rgba(111,76,255,.12)!important;
+  animation:pgAiIconSpin 4.5s linear infinite!important;
+}
+#aiGenerationOverlay .ai-gen-ring:after{
+  content:"";position:absolute;top:10px;right:12px;width:7px;height:7px;border-radius:50%;
+  background:#8be8ff;box-shadow:0 0 10px #45c7ff,0 0 20px #45c7ff;
+}
+#aiGenerationOverlay .ai-gen-orbit{
+  display:block!important;inset:15px!important;border:1px dashed rgba(171,139,255,.58)!important;
+  border-radius:50%!important;animation:pgAiIconSpin 9s linear infinite reverse!important;
+}
+#aiGenerationOverlay .ai-gen-core{
+  display:grid!important;place-items:center!important;width:68px!important;height:68px!important;
+  border:1px solid rgba(255,255,255,.22)!important;border-radius:22px!important;
+  background:linear-gradient(145deg,#187eff,#7351f7 72%,#a64fff)!important;
+  box-shadow:0 8px 28px rgba(40,111,255,.35),0 0 38px rgba(129,75,255,.24),inset 0 1px rgba(255,255,255,.35)!important;
+  color:#fff!important;animation:pgAiIconFloat 2s ease-in-out infinite!important;
+}
+#aiGenerationOverlay .ai-gen-core svg{width:32px!important;height:32px!important;filter:drop-shadow(0 2px 4px rgba(0,0,0,.22))!important}
+#aiGenerationOverlay .ai-gen-success-icon{display:none!important}
+#aiGenerationOverlay.is-success .ai-gen-icon-wrap{animation:pgAiSuccessAura .9s ease-out both!important}
+#aiGenerationOverlay.is-success .ai-gen-ring{
+  border-color:rgba(67,232,177,.65)!important;border-top-color:#62f0be!important;
+  box-shadow:0 0 26px rgba(53,225,169,.3),inset 0 0 18px rgba(53,225,169,.12)!important;
+  animation:pgAiSuccessRing .85s ease-out both!important;
+}
+#aiGenerationOverlay.is-success .ai-gen-ring:after{background:#76ffd0;box-shadow:0 0 12px #40e9ae,0 0 24px #40e9ae}
+#aiGenerationOverlay.is-success .ai-gen-orbit{border-color:rgba(91,245,191,.48);animation:pgAiSuccessOrbit .85s ease-out both!important}
+#aiGenerationOverlay.is-success .ai-gen-core{
+  border-color:rgba(255,255,255,.34)!important;
+  background:linear-gradient(145deg,#0788d8,#0bbf91)!important;
+  box-shadow:0 0 28px rgba(24,214,164,.4),0 0 55px rgba(24,214,164,.18)!important;
+  animation:pgAiSuccessPop .65s cubic-bezier(.18,.89,.32,1.35) both!important;
+}
+#aiGenerationOverlay.is-success .ai-gen-image-icon{display:none!important}
+#aiGenerationOverlay.is-success .ai-gen-success-icon{display:block!important;animation:pgAiCheckDraw .45s .12s ease-out both!important}
+@keyframes pgAiIconSpin{to{transform:rotate(360deg)}}
+@keyframes pgAiIconFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.045)}}
+@keyframes pgAiIconAura{0%,100%{filter:drop-shadow(0 0 12px rgba(55,139,255,.14))}50%{filter:drop-shadow(0 0 24px rgba(129,84,255,.34))}}
+@keyframes pgAiSuccessAura{0%{transform:scale(.92);filter:drop-shadow(0 0 0 rgba(53,225,169,0))}60%{transform:scale(1.08);filter:drop-shadow(0 0 22px rgba(53,225,169,.4))}100%{transform:scale(1);filter:drop-shadow(0 0 16px rgba(53,225,169,.2))}}
+@keyframes pgAiSuccessRing{0%{transform:rotate(-30deg) scale(.82)}65%{transform:rotate(18deg) scale(1.08)}100%{transform:rotate(0) scale(1)}}
+@keyframes pgAiSuccessOrbit{0%{transform:rotate(0) scale(.84);opacity:.25}100%{transform:rotate(28deg) scale(1);opacity:1}}
+@keyframes pgAiSuccessPop{0%{transform:scale(.72) rotate(-9deg)}70%{transform:scale(1.12) rotate(3deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes pgAiCheckDraw{from{opacity:0;transform:scale(.65)}to{opacity:1;transform:scale(1)}}
+@media(max-width:520px){#aiGenerationOverlay .ai-gen-icon-wrap{width:100px!important;height:100px!important}#aiGenerationOverlay .ai-gen-core{width:62px!important;height:62px!important;border-radius:19px!important}#aiGenerationOverlay .ai-gen-core svg{width:29px!important;height:29px!important}}
+@media(prefers-reduced-motion:reduce){
+  #aiGenerationOverlay .ai-gen-icon-wrap,#aiGenerationOverlay .ai-gen-ring,#aiGenerationOverlay .ai-gen-orbit,
+  #aiGenerationOverlay .ai-gen-core,#aiGenerationOverlay.is-success .ai-gen-success-icon{animation:none!important}
+}
