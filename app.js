@@ -1959,10 +1959,10 @@ async function generateAiImage(){
     generatedImageFile=outputFile;
     window.PusoAIStudioHistory?.record(outputFile,basePromptText);
     fileInput.value='';
-    const activeModelBadge=document.getElementById('pgActiveModel');if(activeModelBadge)activeModelBadge.textContent=selectedReference?'FLUX.2 Klein':'FLUX.1 Schnell';
+    const activeModelBadge=document.getElementById('pgActiveModel');if(activeModelBadge)activeModelBadge.textContent='FLUX.2 Klein 9B';
     if(downloadBtn)downloadBtn.style.display='inline-flex';
     if(modeHint)modeHint.textContent='AI result ready. You can download it.';
-    status.textContent=reference?'Your uploaded photo was used as an AI reference (FLUX.2 Klein). Download the edited image when ready.':'AI image generated from text (FLUX.1 Schnell). Download it when ready.';
+    status.textContent=reference?'Your uploaded photo was edited with FLUX.2 Klein 9B. Download the result when ready.':'Your image was generated with FLUX.2 Klein 9B. Download it when ready.';
     succeeded=true;
     addPusoaiNotification('ai','AI image ready','Your generated image is ready to view and download.');
     updateAiGenerationOverlay({title:'Your image is ready!',detail:'The AI API returned an image successfully. Your generated image is displayed below.',progress:100,success:true});
@@ -3214,7 +3214,7 @@ async function checkCloudflareWorkersAiStatus(){
   button.disabled=true;status.textContent='Checking Cloudflare settings…';
   try{
     const data=await invokeCloudflareWorkersAiKeyManager('status');
-    status.textContent=data.configured?'Cloudflare configured. Deploy the updated generate-image function to use FLUX.1 Schnell (text) and FLUX.2 Klein (photo editing).':'Cloudflare Workers AI is not configured yet. Enter your Account ID and API token above.';
+    status.textContent=data.configured?'Cloudflare configured. PusoAI uses FLUX.2 Klein 9B for text-to-image generation and reference-photo editing.':'Cloudflare Workers AI is not configured yet. Enter your Account ID and API token above.';
   }catch(error){status.textContent='Could not check Cloudflare status: '+(error?.message||'check Supabase Edge Function setup.');}
   finally{button.disabled=false;}
 }
