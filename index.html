@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Google AdSense verification and Auto ads loader. -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="preload" as="script" href="/app.js?v=20261212">
+<link rel="preload" as="script" href="/app.js?v=20261213-no-likes">
 <meta name="theme-color" content="#050505">
 <meta name="author" content="PusoAI">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
@@ -1613,6 +1613,19 @@ body.ai-gen-lock{overflow:hidden;}
 }
 </style>
 
+<style id="pusoai-remove-likes">
+/* Disable Like controls even if a browser temporarily serves an older app.js. */
+#photoGrid .like-metric,
+#photoGrid [data-act="like"],
+#photoGrid .photo-metrics button[aria-label*="Like"],
+#photoModal #modalLike,
+.like-metric,
+#modalLike {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+</style>
 </head>
 <body>
 <div id="aiGenerationOverlay" class="ai-generation-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="aiGenTitle" aria-describedby="aiGenDetail" aria-live="polite">
