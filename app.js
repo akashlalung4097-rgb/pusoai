@@ -250,16 +250,13 @@ function updatePhotoMetricsUI(photo){
   if(!photo)return;
   const photoId=String(photo.id);
   document.querySelectorAll('#photoGrid .photo-card').forEach(card=>{
-    const likeButton=card.querySelector('button[data-act="like"]');
-    if(!likeButton||String(likeButton.dataset.id)!==photoId)return;
-    const likeCount=card.querySelector('.like-metric .metric-count');
+    const thumb=card.querySelector('[data-photo-open]');
+    if(!thumb||String(thumb.dataset.photoOpen)!==photoId)return;
     const viewCount=card.querySelector('.view-metric .metric-count');
-    if(likeCount)likeCount.textContent=String(Number(photo.likes)||0);
     if(viewCount)viewCount.textContent=String(Number(photo.views)||0);
     const viewMetric=card.querySelector('.view-metric');
     if(viewMetric)viewMetric.setAttribute('aria-label',(Number(photo.views)||0)+' views');
   });
-  updatePhotoLikeUI(photo);
 }
 
 function subscribeToPublicPhotos(){
@@ -736,12 +733,11 @@ function renderGallery(cat='All',q='',mode='latest'){
   else arr.sort((a,b)=>(b.created||0)-(a.created||0));
   currentList=arr.slice();
   document.getElementById('photoGrid').innerHTML=arr.length?arr.map((p,i)=>{
-    const liked=visitor.likes.includes(p.id);
     const mediaSrc=typeof p.src==='string'?p.src.trim():'';
     const media=p.mediaType==='video'
       ? `<video class="gallery-media" loading="lazy" ${mediaSrc?`src="${esc(mediaSrc)}"`:''} muted playsinline preload="metadata"></video><span class="badge" style="left:auto;right:10px">VIDEO</span>`
       : `<img class="gallery-media" loading="lazy" decoding="async" fetchpriority="low" ${mediaSrc?`src="${esc(mediaSrc)}"`:''} alt="${esc(photoAltText(p))}">`;
-    return `<article class="photo-card" style="--card-delay:${Math.min(i,12)*45}ms"><div class="thumb" data-photo-open="${esc(p.id)}" role="button" tabindex="0" aria-label="Open full-size photo: ${esc(p.name)}">${media}<span class="badge">${esc(p.category)}</span>${p.featured?'<span class="badge" style="left:auto;right:10px">Featured</span>':''}${p.overlay?`<span style="position:absolute;left:50%;bottom:12px;transform:translateX(-50%);color:${esc(p.overlayColor||'#fff')};font-weight:800;background:#0008;padding:6px 12px;border-radius:999px;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis">${esc(p.overlay)}</span>`:''}</div><div class="photo-metrics" role="group" aria-label="Photo engagement"><button type="button" class="glass-metric like-metric ${liked?'liked':''}" data-act="like" data-id="${esc(p.id)}" aria-label="${liked?'Unlike':'Like'} photo, ${Number(p.likes)||0} likes" aria-pressed="${liked?'true':'false'}" title="${liked?'Unlike':'Like'}"><span class="metric-icon" aria-hidden="true">${liked?'♥':'♡'}</span><span class="metric-count">${Number(p.likes)||0}</span></button><span class="glass-metric view-metric" role="img" aria-label="${Number(p.views)||0} views"><span class="metric-icon" aria-hidden="true">👁</span><span class="metric-count">${Number(p.views)||0}</span></span></div><div class="card-actions" role="group" aria-label="Photo actions"><button type="button" data-act="share" data-id="${esc(p.id)}" aria-label="Share photo" title="Share">↗</button><button type="button" data-act="comment" data-id="${esc(p.id)}" aria-label="Open photo comments" title="Comments">💬</button></div><div class="photo-caption"><a href="${esc(photoPublicUrl(p))}" title="Open ${esc(p.name)} on PusoAI">${esc(p.name)}</a><span>${esc(p.category)}</span></div></article>`
+    return `<article class="photo-card" style="--card-delay:${Math.min(i,12)*45}ms"><div class="thumb" data-photo-open="${esc(p.id)}" role="button" tabindex="0" aria-label="Open full-size photo: ${esc(p.name)}">${media}<span class="badge">${esc(p.category)}</span>${p.featured?'<span class="badge" style="left:auto;right:10px">Featured</span>':''}${p.overlay?`<span style="position:absolute;left:50%;bottom:12px;transform:translateX(-50%);color:${esc(p.overlayColor||'#fff')};font-weight:800;background:#0008;padding:6px 12px;border-radius:999px;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis">${esc(p.overlay)}</span>`:''}</div><div class="photo-metrics" role="group" aria-label="Photo views"><span class="glass-metric view-metric" role="img" aria-label="${Number(p.views)||0} views"><span class="metric-icon" aria-hidden="true">👁</span><span class="metric-count">${Number(p.views)||0}</span></span></div><div class="card-actions" role="group" aria-label="Photo actions"><button type="button" data-act="share" data-id="${esc(p.id)}" aria-label="Share photo" title="Share">↗</button><button type="button" data-act="comment" data-id="${esc(p.id)}" aria-label="Open photo comments" title="Comments">💬</button></div><div class="photo-caption"><a href="${esc(photoPublicUrl(p))}" title="Open ${esc(p.name)} on PusoAI">${esc(p.name)}</a><span>${esc(p.category)}</span></div></article>`
   }).join(''):(CLOUD_ENABLED&&remotePhotoLoadError&&!photos.length
     ? `<div class="empty cloud-load-error" style="grid-column:1/-1"><b>Photos could not load from cloud.</b><p style="margin:8px 0">${esc(remotePhotoLoadError)}</p><button class="primary" id="retryCloudPhotos">Retry loading photos</button></div>`
     : `<div class="empty" style="grid-column:1/-1">${photos.length===0?'No photos have been published yet. Admin can upload the first photo.':'No photos match this search or category. Try another name, category or hashtag.'}</div>`);
@@ -801,14 +797,13 @@ function renderGallery(cat='All',q='',mode='latest'){
       const button=target?.closest('button[data-act]');
       if(!button||!photoGrid.contains(button))return;
       const action=button.dataset.act;
-      if(!['like','share','comment'].includes(action))return;
+      if(!['share','comment'].includes(action))return;
       event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation();
       const photo=photos.find(item=>String(item.id)===String(button.dataset.id));
       if(!photo)return;
-      if(action==='like')void toggleLike(photo);
-      else if(action==='share')void sharePhoto(photo);
+      if(action==='share')void sharePhoto(photo);
       else openPhoto(photo.id);
     },true);
   }
@@ -1079,9 +1074,6 @@ function showModal(){
   document.getElementById('modalCaption').textContent=p.caption||'';
   document.getElementById('modalTags').textContent=p.tags||'';
   renderComments(p);if(CLOUD_ENABLED&&sbClient)loadSharedCommentsForPhoto(p).then(()=>{if(!document.getElementById('photoModal').classList.contains('hidden')&&currentList[currentIndex]?.id===p.id)renderComments(p)});zoom=1;applyZoom();
-  const liked=visitor.likes.includes(p.id);
-  document.getElementById('modalLike').textContent=liked?'♥ Liked':'♡ Like';
-  document.getElementById('modalLike').disabled=!p.like;
   document.getElementById('modalDownload').disabled=!p.download;
   document.getElementById('modalDownload').textContent=p.download?'↓ Download':'Download disabled';
   const u=photoPublicUrl(p);
@@ -2440,7 +2432,7 @@ const submissionPreviewModal=document.getElementById('submissionPreviewModal');
 const closeSubmissionPreview=()=>{submissionPreviewModal?.classList.add('hidden');const image=document.getElementById('submissionPreviewImage');if(image)image.removeAttribute('src')};
 document.getElementById('closeSubmissionPreview')?.addEventListener('click',closeSubmissionPreview);
 submissionPreviewModal?.addEventListener('click',e=>{if(e.target===submissionPreviewModal)closeSubmissionPreview()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&submissionPreviewModal&&!submissionPreviewModal.classList.contains('hidden'))closeSubmissionPreview()});document.getElementById('prevPhoto').onclick=()=>{currentIndex=(currentIndex-1+currentList.length)%currentList.length;showModal()};document.getElementById('nextPhoto').onclick=()=>{currentIndex=(currentIndex+1)%currentList.length;showModal()};const modalLikeButton=document.getElementById('modalLike');if(modalLikeButton&&modalLikeButton.dataset.likeEventsBound!=='1'){modalLikeButton.dataset.likeEventsBound='1';modalLikeButton.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();const active=currentList[currentIndex];if(active)void toggleLike(active);},true);}document.getElementById('modalShare').onclick=()=>document.getElementById('shareMenu').classList.toggle('hidden');document.getElementById('modalCopy').onclick=async()=>{const p=currentList[currentIndex];if(!p)return;const url=location.href.split('#')[0]+'#photo='+encodeURIComponent(p.id);try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(url);else{const a=document.createElement('textarea');a.value=url;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)throw new Error('Clipboard unavailable')}toast('Link copied!')}catch(e){toast('Could not copy link. Check browser permission.')}};document.getElementById('modalCopyText').onclick=copyCurrentPhotoText;document.getElementById('fullscreenPhoto').onclick=togglePhotoFullscreen;document.addEventListener('fullscreenchange',syncFullscreenButton);document.addEventListener('webkitfullscreenchange',syncFullscreenButton);document.getElementById('modalDownload').onclick=downloadPhoto;document.getElementById('modalReport').onclick=reportCurrent;document.getElementById('commentName').value=visitor.userName||'Anonymous';document.getElementById('commentName').onchange=e=>{visitor.userName=e.target.value.trim().slice(0,40)||'Anonymous';saveVisitor()};document.getElementById('commentSend').onclick=addComment;document.getElementById('commentInput').onkeydown=e=>{if(e.key==='Enter')addComment()};const adminBtn=document.getElementById('adminOpen');const updateOwnerAdminVisibility=()=>{const ownerRoute=location.hash.toLowerCase()==='#owner';const owner=isAdmin();adminBtn.style.display=owner&&ownerRoute?'inline-block':'none';const loginModal=document.getElementById('login');if(owner)loginModal.classList.remove('open');else if(ownerRoute)loginModal.classList.add('open');else loginModal.classList.remove('open')};updateOwnerAdminVisibility();window.addEventListener('hashchange',updateOwnerAdminVisibility);adminBtn.onclick=()=>{if(isAdmin())openAdmin();else document.getElementById('login').classList.add('open')};document.getElementById('loginCancel').onclick=()=>{document.getElementById('login').classList.remove('open');if(location.hash.toLowerCase()==='#owner')history.replaceState(history.state,'',location.pathname+location.search);adminBtn.style.display='none'};document.getElementById('loginSubmit').onclick=login;document.getElementById('adminPass').onkeydown=e=>{if(e.key==='Enter')login()};document.getElementById('showPassword').onclick=()=>{const i=document.getElementById('adminPass');const b=document.getElementById('showPassword');const show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'Hide':'Show'};document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePhoto();document.getElementById('login').classList.remove('open')}})}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&submissionPreviewModal&&!submissionPreviewModal.classList.contains('hidden'))closeSubmissionPreview()});document.getElementById('prevPhoto').onclick=()=>{currentIndex=(currentIndex-1+currentList.length)%currentList.length;showModal()};document.getElementById('nextPhoto').onclick=()=>{currentIndex=(currentIndex+1)%currentList.length;showModal()};document.getElementById('modalShare').onclick=()=>document.getElementById('shareMenu').classList.toggle('hidden');document.getElementById('modalCopy').onclick=async()=>{const p=currentList[currentIndex];if(!p)return;const url=location.href.split('#')[0]+'#photo='+encodeURIComponent(p.id);try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(url);else{const a=document.createElement('textarea');a.value=url;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)throw new Error('Clipboard unavailable')}toast('Link copied!')}catch(e){toast('Could not copy link. Check browser permission.')}};document.getElementById('modalCopyText').onclick=copyCurrentPhotoText;document.getElementById('fullscreenPhoto').onclick=togglePhotoFullscreen;document.addEventListener('fullscreenchange',syncFullscreenButton);document.addEventListener('webkitfullscreenchange',syncFullscreenButton);document.getElementById('modalDownload').onclick=downloadPhoto;document.getElementById('modalReport').onclick=reportCurrent;document.getElementById('commentName').value=visitor.userName||'Anonymous';document.getElementById('commentName').onchange=e=>{visitor.userName=e.target.value.trim().slice(0,40)||'Anonymous';saveVisitor()};document.getElementById('commentSend').onclick=addComment;document.getElementById('commentInput').onkeydown=e=>{if(e.key==='Enter')addComment()};const adminBtn=document.getElementById('adminOpen');const updateOwnerAdminVisibility=()=>{const ownerRoute=location.hash.toLowerCase()==='#owner';const owner=isAdmin();adminBtn.style.display=owner&&ownerRoute?'inline-block':'none';const loginModal=document.getElementById('login');if(owner)loginModal.classList.remove('open');else if(ownerRoute)loginModal.classList.add('open');else loginModal.classList.remove('open')};updateOwnerAdminVisibility();window.addEventListener('hashchange',updateOwnerAdminVisibility);adminBtn.onclick=()=>{if(isAdmin())openAdmin();else document.getElementById('login').classList.add('open')};document.getElementById('loginCancel').onclick=()=>{document.getElementById('login').classList.remove('open');if(location.hash.toLowerCase()==='#owner')history.replaceState(history.state,'',location.pathname+location.search);adminBtn.style.display='none'};document.getElementById('loginSubmit').onclick=login;document.getElementById('adminPass').onkeydown=e=>{if(e.key==='Enter')login()};document.getElementById('showPassword').onclick=()=>{const i=document.getElementById('adminPass');const b=document.getElementById('showPassword');const show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'Hide':'Show'};document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePhoto();document.getElementById('login').classList.remove('open')}})}
 async function login(){
   const u=document.getElementById('adminUser').value.trim().toLowerCase();
   const password=document.getElementById('adminPass').value;
@@ -2609,7 +2601,6 @@ function clearForm(){
   const file=document.getElementById('photoFile');if(file)file.value='';
   const category=document.getElementById('photoCategory');if(category&&category.options.length)category.selectedIndex=0;
   document.getElementById('photoDownload').checked=true;
-  document.getElementById('photoLikes').checked=true;
   document.getElementById('photoFeatured').checked=false;
   document.getElementById('savePhoto').textContent='Upload Photo';
   const cancel=document.getElementById('cancelPhotoEdit');if(cancel)cancel.hidden=true;
@@ -2684,7 +2675,7 @@ async function savePhoto(){
     p.overlay=document.getElementById('photoOverlayText').value.trim();
     p.overlayColor=p.overlayColor||'#ffffff';
     p.download=document.getElementById('photoDownload').checked;
-    p.like=document.getElementById('photoLikes').checked;
+    p.like=false;
     const makeFeatured=document.getElementById('photoFeatured').checked;
     // Only one photo should be the main featured hero at a time. Keep a rollback list
     // so a failed database write does not leave the cloud with multiple changed flags.
@@ -2768,7 +2759,6 @@ async function editPhoto(id){
   document.getElementById('photoTags').value=photo.tags||'';
   document.getElementById('photoOverlayText').value=photo.overlay||'';
   document.getElementById('photoDownload').checked=photo.download!==false;
-  document.getElementById('photoLikes').checked=photo.like!==false;
   document.getElementById('photoFeatured').checked=!!photo.featured;
   document.getElementById('savePhoto').textContent='Save Changes';
   document.getElementById('photoFile').value='';
