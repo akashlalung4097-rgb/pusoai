@@ -9,8 +9,7 @@ const ALLOWED_ORIGINS = new Set([
 ]);
 
 const PROVIDER = "cloudflare_workers_ai";
-const TEXT_MODEL = "@cf/black-forest-labs/flux-1-schnell";
-const EDIT_MODEL = "@cf/black-forest-labs/flux-2-klein-9b";
+const MODEL = "@cf/black-forest-labs/flux-2-klein-9b";
 const MAX_PROMPT_LENGTH = 1800;
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 
@@ -288,27 +287,23 @@ Deno.serve(async (request: Request) => {
   }
 
   const dimensions = safeImageDimensions(body.outputWidth, body.outputHeight);
-  const model = imageB64 ? EDIT_MODEL : TEXT_MODEL;
+  const model = MODEL;
   const endpoint = `https://api.cloudflare.com/client/v4/accounts/${credentials.accountId}/ai/run/${model}`;
 
   let cloudflareResponse: Response;
   try {
     const headers = { Authorization: `Bearer ${credentials.apiToken}` };
 
+    // FLUX.2 Klein 9B accepts multipart form data for both text-to-image
+    // and reference-image editing. Keep dimensions consistent in both modes.
+    const form = new FormData();
+    form.append("prompt", prompt);
     if (imageBytes) {
-      const form = new FormData();
-      form.append("prompt", prompt);
       form.append("input_image_0", new Blob([imageBytes], { type: "image/jpeg" }), "reference.jpg");
-      form.append("width", String(dimensions.width));
-      form.append("height", String(dimensions.height));
-      cloudflareResponse = await fetch(endpoint, { method: "POST", headers, body: form });
-    } else {
-      cloudflareResponse = await fetch(endpoint, {
-        method: "POST",
-        headers: { ...headers, "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt, steps: 4 }),
-      });
     }
+    form.append("width", String(dimensions.width));
+    form.append("height", String(dimensions.height));
+    cloudflareResponse = await fetch(endpoint, { method: "POST", headers, body: form });
   } catch (error) {
     console.error("Cloudflare request failed:", error instanceof Error ? error.message : "network error");
     return json({ error: "Could not connect to Cloudflare Workers AI. Please try again." }, 502, origin);
