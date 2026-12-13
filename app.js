@@ -1899,7 +1899,7 @@ async function generateAiImage(){
     // The deployed Edge Function returns one completed image payload (b64_json),
     // not incremental progress events. Keep the visual bar indeterminate while
     // that real request is pending instead of inventing percentage milestones.
-    updateAiGenerationOverlay({title:'AI is generating your image...',detail:'Your request has been sent to the AI generation API. Waiting for the generated image response.',indeterminate:true});
+    updateAiGenerationOverlay({title:'AI is generating your image...',detail:'Your image is taking shape. Please keep this window open.',indeterminate:true});
     status.textContent='AI service is processing your request. Waiting for the real image response…';
     // Publishable keys are not JWTs: send them as apikey, never as Bearer tokens.
     // The public Edge Function validates Origin and enforces a server-side quota.
