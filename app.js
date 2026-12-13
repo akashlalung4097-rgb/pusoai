@@ -1693,7 +1693,7 @@ function setupUserUpload(){
     status.textContent='Canceling upload…';
     communityUploadController.abort();
   });
-  form.addEventListener('submit',submitUserPhoto);
+  form.addEventListener('submit',event=>event.preventDefault());
 }
 function downloadGeneratedAiImage(){
   const status=document.getElementById('userPhotoStatus');
@@ -1714,7 +1714,7 @@ function restorePusoAiHistory(file,prompt){
   preview.src=URL.createObjectURL(restoredFile);preview.style.display='block';preview.classList.remove('preview-zoomed');const tools=document.getElementById('pgLivePreviewTools');if(tools)tools.hidden=false;generatedImageFile=restoredFile;
   const download=document.getElementById('downloadGeneratedAiImage');if(download)download.style.display='inline-flex';
   const promptInput=document.getElementById('userPhotoPrompt');if(promptInput){promptInput.value=String(prompt||'');promptInput.dispatchEvent(new Event('input',{bubbles:true}));}
-  const status=document.getElementById('userPhotoStatus');if(status)status.textContent='Restored a previous result from this browser session. You can download it or submit it for review.';
+  const status=document.getElementById('userPhotoStatus');if(status)status.textContent='Restored a previous result from this browser session. You can download it.';
 }
 window.restorePusoAiHistory=restorePusoAiHistory;
 
@@ -1961,8 +1961,8 @@ async function generateAiImage(){
     fileInput.value='';
     const activeModelBadge=document.getElementById('pgActiveModel');if(activeModelBadge)activeModelBadge.textContent=selectedReference?'FLUX.2 Klein':'FLUX.1 Schnell';
     if(downloadBtn)downloadBtn.style.display='inline-flex';
-    if(modeHint)modeHint.textContent='AI result ready. You can download it or submit it for owner review.';
-    status.textContent=reference?'Your uploaded photo was used as an AI reference (FLUX.2 Klein). Download the edited image or submit it for review.':'AI image generated from text (FLUX.1 Schnell). Download it or submit it for review.';
+    if(modeHint)modeHint.textContent='AI result ready. You can download it.';
+    status.textContent=reference?'Your uploaded photo was used as an AI reference (FLUX.2 Klein). Download the edited image when ready.':'AI image generated from text (FLUX.1 Schnell). Download it when ready.';
     succeeded=true;
     addPusoaiNotification('ai','AI image ready','Your generated image is ready to view and download.');
     updateAiGenerationOverlay({title:'Your image is ready!',detail:'The AI API returned an image successfully. Your generated image is displayed below.',progress:100,success:true});
