@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Google AdSense verification and Auto ads loader. -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="preload" as="script" href="/app.js?v=20261214-gemini-admin">
+<link rel="preload" as="script" href="/app.js?v=20261214-gemini-test-api">
 <meta name="theme-color" content="#050505">
 <meta name="author" content="PusoAI">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
@@ -1804,7 +1804,7 @@ body.ai-gen-lock{overflow:hidden;}
   <div class="panel" style="margin-top:14px;border-color:#4285f455">
     <h3>✦ Google Gemini</h3>
     <div class="field"><label for="geminiApiKey">Google Gemini API Key</label><input id="geminiApiKey" type="password" autocomplete="new-password" spellcheck="false" placeholder="Paste your Google AI Studio API key"></div>
-    <div class="admin-actions" style="margin-top:12px"><button class="primary" id="saveGeminiApiKey" type="button">Save Gemini Key Securely</button><button class="secondary" id="checkGeminiApiKeyStatus" type="button">Check Status</button><button class="danger" id="removeGeminiApiKey" type="button">Remove Gemini Key</button></div>
+    <div class="admin-actions" style="margin-top:12px"><button class="primary" id="saveGeminiApiKey" type="button">Save Gemini Key Securely</button><button class="secondary" id="checkGeminiApiKeyStatus" type="button">Check Status</button><button class="secondary" id="testGeminiApi" type="button" onclick="testGeminiApi()">Test API</button><button class="danger" id="removeGeminiApiKey" type="button">Remove Gemini Key</button></div>
     <p id="geminiApiKeyStatus" role="status" aria-live="polite" style="color:var(--muted);font-size:13px;margin-top:12px">Gemini API key status has not been checked yet.</p>
     <p style="color:var(--muted);font-size:12px">Before saving, make sure <code>AI_KEY_ENCRYPTION_SECRET</code> is configured in Supabase Edge Function Secrets (at least 32 characters). Keep your Gemini key private. Google AI usage limits and any charges depend on your Google AI Studio plan and model.</p>
   </div>
@@ -1812,7 +1812,7 @@ body.ai-gen-lock{overflow:hidden;}
 </section></div>
 <div id="toast" style="position:fixed;right:18px;bottom:18px;z-index:5000;background:var(--panel);border:1px solid var(--line);padding:12px 15px;border-radius:12px;box-shadow:var(--shadow);display:none"></div>
 <div id="pgCameraDialog" class="pg-camera-dialog" hidden role="dialog" aria-modal="true" aria-labelledby="pgCameraTitle"><div class="pg-camera-card"><div class="pg-camera-header"><div><h3 id="pgCameraTitle">Take a reference photo</h3><p>Position your subject in the frame, then take a photo.</p></div><button type="button" id="pgCameraClose" class="pg-camera-close" aria-label="Close camera">×</button></div><div class="pg-camera-switch" role="group" aria-label="Switch between front and back camera"><button type="button" id="pgCameraToggle" class="pg-camera-switch-btn" aria-label="Switch to front camera" title="Switch between front and back cameras"><span aria-hidden="true">↻</span> <span id="pgCameraToggleLabel">Switch Camera</span></button></div><div class="pg-camera-view"><video id="pgCameraVideo" autoplay playsinline muted></video><canvas id="pgCameraCanvas" hidden></canvas></div><p id="pgCameraStatus" class="pg-camera-status" role="status" aria-live="polite">Requesting camera access…</p><div class="pg-camera-actions"><button type="button" id="pgCameraRetake" class="secondary" hidden>Retake</button><button type="button" id="pgCameraCapture" class="primary">Take photo</button><button type="button" id="pgCameraUse" class="primary" hidden>Use photo</button></div></div></div>
-<script src="/app.js?v=20261214-gemini-admin" defer></script>
+<script src="/app.js?v=20261214-gemini-test-api" defer></script>
 <script>
 // Bing-inspired gallery search; searches PusoAI content, not the whole web.
 (function(){
