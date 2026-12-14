@@ -3232,6 +3232,59 @@ async function removeCloudflareWorkersAiKey(){
   finally{button.disabled=false;}
 }
 
+async function invokeGeminiApiKeyManager(action,apiKey){
+  if(!CLOUD_ENABLED||!sbClient)throw new Error('Supabase is not configured.');
+  if(!isAdmin())throw new Error('Only the configured website owner can manage Google Gemini.');
+  const body={action};
+  if(typeof apiKey==='string')body.apiKey=apiKey;
+  const {data,error}=await sbClient.functions.invoke('manage-google-gemini-key',{body});
+  if(error){
+    let message=error.message||'The Gemini key service could not complete the request.';
+    try{const detail=await error.context?.json?.();if(detail?.error)message=detail.error;}catch{}
+    throw new Error(message);
+  }
+  if(data?.error)throw new Error(data.error);
+  return data||{};
+}
+async function saveGeminiApiKey(){
+  const input=document.getElementById('geminiApiKey');
+  const status=document.getElementById('geminiApiKeyStatus');
+  const button=document.getElementById('saveGeminiApiKey');
+  const key=String(input?.value||'').trim();
+  if(key.length<20||key.length>500){status.textContent='Paste a valid Google Gemini API key first.';return;}
+  button.disabled=true;button.textContent='Verifying & saving…';status.textContent='Verifying the key with Google, then encrypting it in Supabase…';
+  try{
+    await invokeGeminiApiKeyManager('save',key);
+    input.value='';
+    status.textContent='Google Gemini API key verified and saved securely. It is available as the backup image provider.';
+    toast('Gemini API key saved securely');
+  }catch(error){status.textContent='Could not save Gemini key: '+(error?.message||'check Supabase Edge Function setup.');}
+  finally{button.disabled=false;button.textContent='Save Gemini Key Securely';}
+}
+async function checkGeminiApiKeyStatus(){
+  const status=document.getElementById('geminiApiKeyStatus');
+  const button=document.getElementById('checkGeminiApiKeyStatus');
+  button.disabled=true;status.textContent='Checking saved Gemini configuration…';
+  try{
+    const data=await invokeGeminiApiKeyManager('status');
+    status.textContent=data.configured?'Google Gemini API key is saved securely on the server.':'No Gemini API key is saved yet. Paste your key above and choose Save Gemini Key Securely.';
+  }catch(error){status.textContent='Could not check Gemini status: '+(error?.message||'check Supabase Edge Function setup.');}
+  finally{button.disabled=false;}
+}
+async function removeGeminiApiKey(){
+  if(!confirm('Remove the saved Google Gemini API key? Gemini backup generation will stop. Cloudflare Workers AI will remain unchanged.'))return;
+  const status=document.getElementById('geminiApiKeyStatus');
+  const button=document.getElementById('removeGeminiApiKey');
+  button.disabled=true;status.textContent='Removing saved Gemini key…';
+  try{
+    await invokeGeminiApiKeyManager('remove');
+    document.getElementById('geminiApiKey').value='';
+    status.textContent='Saved Gemini API key has been removed. Cloudflare Workers AI is unchanged.';
+    toast('Gemini API key removed');
+  }catch(error){status.textContent='Could not remove Gemini key: '+(error?.message||'check Supabase Edge Function setup.');}
+  finally{button.disabled=false;}
+}
+
 async function invokeAiKeyManager(action,apiKey){
   if(!CLOUD_ENABLED||!sbClient)throw new Error('Supabase is not configured.');
   if(!isAdmin())throw new Error('Only the configured website owner can manage the AI API key.');
@@ -3667,6 +3720,9 @@ function bootAdmin(){
   document.getElementById('saveTextAnimation').onclick=()=>void saveAdminSettingField('textAnimation','textAnimation','saveTextAnimation','textAnimationSaveStatus','Text animation');
   document.getElementById('saveOpenAiApiKey').onclick=saveOpenAiApiKey;
   document.getElementById('saveCloudflareWorkersAiKey').onclick=saveCloudflareWorkersAiKey;
+  document.getElementById('saveGeminiApiKey').onclick=saveGeminiApiKey;
+  document.getElementById('checkGeminiApiKeyStatus').onclick=checkGeminiApiKeyStatus;
+  document.getElementById('removeGeminiApiKey').onclick=removeGeminiApiKey;
   document.getElementById('checkCloudflareWorkersAiStatus').onclick=checkCloudflareWorkersAiStatus;
   document.getElementById('removeCloudflareWorkersAiKey').onclick=removeCloudflareWorkersAiKey;
   document.getElementById('checkOpenAiApiKeyStatus').onclick=checkOpenAiApiKeyStatus;
