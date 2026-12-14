@@ -3267,9 +3267,23 @@ async function checkGeminiApiKeyStatus(){
   button.disabled=true;status.textContent='Checking saved Gemini configuration…';
   try{
     const data=await invokeGeminiApiKeyManager('status');
-    status.textContent=data.configured?'Google Gemini API key is saved securely on the server.':'No Gemini API key is saved yet. Paste your key above and choose Save Gemini Key Securely.';
+    status.textContent=data.configured?'Connected · Google Gemini key is saved securely on the server.':'Not connected · No Gemini API key is saved yet.';
   }catch(error){status.textContent='Could not check Gemini status: '+(error?.message||'check Supabase Edge Function setup.');}
   finally{button.disabled=false;}
+}
+async function testGeminiApi(){
+  const status=document.getElementById('geminiApiKeyStatus');
+  const button=document.getElementById('testGeminiApi');
+  button.disabled=true;status.textContent='Testing connection with Google Gemini…';
+  try{
+    const data=await invokeGeminiApiKeyManager('test');
+    status.textContent=data.ok
+      ? 'Connected · Gemini API test successful'+(data.modelCount!=null?' ('+data.modelCount+' models available).':'.')
+      : 'Not connected · Gemini API test did not succeed.';
+    if(data.ok)toast('Google Gemini API connection successful');
+  }catch(error){
+    status.textContent='Gemini API test failed: '+(error?.message||'check the saved API key and Google AI Studio access.');
+  }finally{button.disabled=false;}
 }
 async function removeGeminiApiKey(){
   if(!confirm('Remove the saved Google Gemini API key? Gemini backup generation will stop. Cloudflare Workers AI will remain unchanged.'))return;
