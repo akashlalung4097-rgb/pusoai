@@ -3467,9 +3467,9 @@ async function applyAdSenseSettings(settings=data.settings||{}){
   if(!enabled){
     section?.classList.add('hidden');
     if(host)host.replaceChildren();
-    const message=settings.adsenseEnabled===true
-      ?'AdSense is paused until shared Supabase settings load successfully.'
-      :(!consentAllowsAds?'Optional advertising is paused until the visitor accepts advertising cookies.':'AdSense is disabled. Refresh the public page after saving to stop any previously injected Auto ads.');
+    const message=!consentAllowsAds
+      ?'Optional advertising is paused until the visitor accepts advertising cookies.'
+      :(settings.adsenseEnabled===true?'AdSense is paused until shared Supabase settings load successfully.':'AdSense is disabled. Refresh the public page after saving to stop any previously injected Auto ads.');
     setAdSenseStatus(message);
     return;
   }
