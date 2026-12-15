@@ -2038,6 +2038,21 @@ footer .footer-desktop-social > a:hover {
     display: none !important;
   }
 }
+
+/* Ensure all footer text is black and readable in light mode. */
+body.light footer,
+body.light footer p,
+body.light footer .brand,
+body.light footer .footer-small,
+body.light footer .footer-links a,
+body.light footer .footer-links .footer-cookie-settings {
+  color: #000 !important;
+}
+body.light footer .footer-links a:hover,
+body.light footer .footer-links .footer-cookie-settings:hover {
+  color: #000 !important;
+  text-shadow: 0 0 8px rgba(108,99,255,.16);
+}
 </style>
 
 </head>
