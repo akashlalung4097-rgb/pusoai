@@ -1655,6 +1655,16 @@ body.ai-gen-lock{overflow:hidden;}
     gap: 26px;
   }
 
+
+  /* Remove the entire desktop brand/tagline column and reclaim its space. */
+  footer .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  footer .footer-grid > div:first-child {
+    display: none !important;
+  }
+
   /* Compact desktop footer brand section */
   footer .footer-grid {
     grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr);
