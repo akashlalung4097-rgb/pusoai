@@ -1,0 +1,89 @@
+/* PusoAI cookie consent. Essential browser storage is always enabled; optional advertising requires consent. */
+(function(){
+  'use strict';
+  const KEY='pusoai_cookie_consent_v1';
+  const read=()=>{try{const value=JSON.parse(localStorage.getItem(KEY)||'null');return value&&value.version===1?value:null;}catch(_){return null;}};
+  const write=value=>{try{localStorage.setItem(KEY,JSON.stringify({version:1,essential:true,analytics:!!value.analytics,advertising:!!value.advertising,updatedAt:new Date().toISOString()}));}catch(error){console.warn('Cookie preference could not be saved:',error);}};
+  const api={
+    getPreferences:read,
+    canUseAdvertising:()=>read()?.advertising===true,
+    canUseAnalytics:()=>read()?.analytics===true,
+    open:()=>show(true)
+  };
+  window.PusoAICookieConsent=api;
+  let panel;
+  function show(force){
+    if(!panel)return;
+    const saved=read();
+    if(saved&&!force){panel.hidden=true;return;}
+    panel.hidden=false;
+    panel.querySelector('[data-cookie-view="summary"]').hidden=!!(force&&saved);
+    panel.querySelector('[data-cookie-view="preferences"]').hidden=!(force&&saved);
+    panel.querySelector('#pusoaiCookieAnalytics').checked=!!saved?.analytics;
+    panel.querySelector('#pusoaiCookieAdvertising').checked=!!saved?.advertising;
+  }
+  function closeWith(value){write(value);panel.hidden=true;window.dispatchEvent(new CustomEvent('pusoai:cookie-consent-changed',{detail:read()}));}
+  function build(){
+    if(document.getElementById('pusoaiCookieConsent'))return;
+    panel=document.createElement('section');
+    panel.id='pusoaiCookieConsent';panel.className='pusoai-cookie-backdrop';panel.hidden=true;
+    panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby','pusoaiCookieTitle');
+    panel.innerHTML=`
+      <div class="pusoai-cookie-card">
+        <div class="pusoai-cookie-kicker">PusoAI · Privacy choices</div>
+        <h2 id="pusoaiCookieTitle">Your cookie preferences</h2>
+        <div data-cookie-view="summary">
+          <p>We use essential browser storage to keep the website working. With your permission, optional cookies or similar technologies may be used for analytics and advertising, including Google AdSense.</p>
+          <p>Choose “Accept all” to allow optional categories, or “Reject optional” to keep them off. You can change your choice anytime in Cookie Settings.</p>
+          <div class="pusoai-cookie-actions">
+            <button type="button" class="pusoai-cookie-secondary" data-cookie-action="reject">Reject optional</button>
+            <button type="button" class="pusoai-cookie-secondary" data-cookie-action="preferences">Customize</button>
+            <button type="button" class="pusoai-cookie-primary" data-cookie-action="accept">Accept all</button>
+          </div>
+        </div>
+        <div data-cookie-view="preferences" hidden>
+          <p>Essential storage is always active because it is needed for basic website operation.</p>
+          <label class="pusoai-cookie-choice"><span><b>Essential</b><small>Security, core functionality and remembering your consent.</small></span><input type="checkbox" checked disabled></label>
+          <label class="pusoai-cookie-choice"><span><b>Analytics</b><small>Optional measurement to understand site usage.</small></span><input id="pusoaiCookieAnalytics" type="checkbox"></label>
+          <label class="pusoai-cookie-choice"><span><b>Advertising</b><small>Optional advertising technologies, including Google AdSense.</small></span><input id="pusoaiCookieAdvertising" type="checkbox"></label>
+          <div class="pusoai-cookie-actions">
+            <button type="button" class="pusoai-cookie-secondary" data-cookie-action="reject">Reject optional</button>
+            <button type="button" class="pusoai-cookie-primary" data-cookie-action="save">Save preferences</button>
+          </div>
+        </div>
+        <p class="pusoai-cookie-foot">Read our <a href="/cookie-policy.html">Cookie Policy</a> and <a href="/privacy-policy.html">Privacy Policy</a>.</p>
+      </div>`;
+    document.body.appendChild(panel);
+    panel.addEventListener('click',event=>{
+      const action=event.target.closest('[data-cookie-action]')?.dataset.cookieAction;
+      if(!action)return;
+      if(action==='accept')closeWith({analytics:true,advertising:true});
+      if(action==='reject')closeWith({analytics:false,advertising:false});
+      if(action==='preferences'){panel.querySelector('[data-cookie-view="summary"]').hidden=true;panel.querySelector('[data-cookie-view="preferences"]').hidden=false;}
+      if(action==='save')closeWith({analytics:panel.querySelector('#pusoaiCookieAnalytics').checked,advertising:panel.querySelector('#pusoaiCookieAdvertising').checked});
+    });
+    document.getElementById('pusoaiCookieSettingsLink')?.addEventListener('click',()=>show(true));
+    show(false);
+  }
+  const css=document.createElement('style');
+  css.textContent=`
+    .pusoai-cookie-backdrop{position:fixed;inset:0;z-index:10050;display:grid;place-items:end center;padding:18px;background:rgba(2,5,15,.68);backdrop-filter:blur(8px)}
+    .pusoai-cookie-backdrop[hidden]{display:none}
+    .pusoai-cookie-card{width:min(620px,100%);max-height:min(88vh,760px);overflow:auto;padding:24px;border:1px solid rgba(125,145,220,.32);border-radius:22px;background:linear-gradient(145deg,#171b31,#090f20);color:#edf1ff;box-shadow:0 24px 90px #0009}
+    .pusoai-cookie-kicker{color:#83cfff;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+    .pusoai-cookie-card h2{margin:9px 0 10px;font-size:clamp(22px,5vw,29px);color:#fff}
+    .pusoai-cookie-card p{color:#c1c9dc;line-height:1.65;font-size:14px}
+    .pusoai-cookie-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+    .pusoai-cookie-actions button{flex:1 1 145px;min-height:44px;padding:10px 14px;border-radius:12px;font-weight:750;cursor:pointer}
+    .pusoai-cookie-primary{border:0;color:#fff;background:linear-gradient(100deg,#6857f5,#168edb)}
+    .pusoai-cookie-secondary{border:1px solid #536080;background:#ffffff0a;color:#edf1ff}
+    .pusoai-cookie-choice{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid #ffffff18}
+    .pusoai-cookie-choice span{display:grid;gap:3px}.pusoai-cookie-choice small{color:#aeb8cf;line-height:1.45}
+    .pusoai-cookie-choice input{width:20px;height:20px;accent-color:#7c70ff}
+    .pusoai-cookie-foot{margin-bottom:0!important;font-size:12px!important}.pusoai-cookie-foot a{color:#80d6ff}
+    .footer-cookie-settings{border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0}
+    @media(max-width:560px){.pusoai-cookie-backdrop{padding:10px}.pusoai-cookie-card{padding:20px;border-radius:18px}.pusoai-cookie-actions button{flex-basis:100%}}
+  `;
+  document.head.appendChild(css);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build,{once:true});else build();
+})();
