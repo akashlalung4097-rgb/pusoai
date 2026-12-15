@@ -1,45 +1,83 @@
-# PusoAI crawler guidance
-# Public pages and approved public gallery content may be discovered by search crawlers.
-# Robots rules are crawl preferences, not access control or a security boundary.
+# PusoAI crawler policy
+# All compliant crawlers may access publicly available website pages.
+# robots.txt is a crawl preference, not a security or access-control mechanism.
 
 User-agent: *
 Allow: /
 
-# AI-powered search and answer engines
+# OpenAI: ChatGPT search, page fetches and model-training crawler
 User-agent: OAI-SearchBot
 Allow: /
 
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+# Anthropic: Claude search, user-requested fetches and crawler
 User-agent: Claude-SearchBot
 Allow: /
 
+User-agent: Claude-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+# Perplexity: search and user-requested fetches
 User-agent: PerplexityBot
 Allow: /
 
 User-agent: Perplexity-User
 Allow: /
 
+# Google: Search and generative-AI content-use token
 User-agent: Googlebot
 Allow: /
 
+User-agent: Google-Extended
+Allow: /
+
+User-agent: GoogleOther
+Allow: /
+
+# Microsoft and Apple
 User-agent: Bingbot
 Allow: /
 
 User-agent: Applebot
 Allow: /
 
-# Training crawlers are separate from search crawlers.
-# Keep these disallowed; this does not block the search bots listed above.
-User-agent: GPTBot
-Disallow: /
-
-User-agent: ClaudeBot
-Disallow: /
-
-User-agent: Google-Extended
-Disallow: /
-
 User-agent: Applebot-Extended
-Disallow: /
+Allow: /
 
+# Meta AI search and public-content crawler
+User-agent: meta-webindexer
+Allow: /
+
+User-agent: meta-externalagent
+Allow: /
+
+User-agent: meta-externalfetcher
+Allow: /
+
+# Other widely used AI crawlers
+User-agent: Amazonbot
+Allow: /
+
+User-agent: Amzn-SearchBot
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+User-agent: Bytespider
+Allow: /
+
+User-agent: DuckAssistBot
+Allow: /
+
+# Public site discovery files
 Sitemap: https://pusoai.online/sitemap.xml
 Sitemap: https://pusoai.online/image-sitemap.xml
