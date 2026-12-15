@@ -242,9 +242,10 @@ body:not(.reduce-motion) .panel h3{
 .photo-card .thumb video.gallery-media {
   position: relative;
   z-index: 1;
-  opacity: 0;
-  transform: scale(1.025);
-  transition: opacity .55s ease, transform .8s cubic-bezier(.2,.7,.2,1);
+  /* Media stays visible even if a browser misses a cached load event. */
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity .35s ease, transform .5s ease;
 }
 .photo-card .thumb img.gallery-media.is-loaded,
 .photo-card .thumb video.gallery-media.is-loaded {
@@ -2796,7 +2797,7 @@ body.light #prompt-inspiration .pg-prompt-card textarea{
 <div id="toast" style="position:fixed;right:18px;bottom:18px;z-index:5000;background:var(--panel);border:1px solid var(--line);padding:12px 15px;border-radius:12px;box-shadow:var(--shadow);display:none"></div>
 <div id="pgCameraDialog" class="pg-camera-dialog" hidden role="dialog" aria-modal="true" aria-labelledby="pgCameraTitle"><div class="pg-camera-card"><div class="pg-camera-header"><div><h3 id="pgCameraTitle">Take a reference photo</h3><p>Position your subject in the frame, then take a photo.</p></div><button type="button" id="pgCameraClose" class="pg-camera-close" aria-label="Close camera">×</button></div><div class="pg-camera-switch" role="group" aria-label="Switch between front and back camera"><button type="button" id="pgCameraToggle" class="pg-camera-switch-btn" aria-label="Switch to front camera" title="Switch between front and back cameras"><span aria-hidden="true">↻</span> <span id="pgCameraToggleLabel">Switch Camera</span></button></div><div class="pg-camera-view"><video id="pgCameraVideo" autoplay playsinline muted></video><canvas id="pgCameraCanvas" hidden></canvas></div><p id="pgCameraStatus" class="pg-camera-status" role="status" aria-live="polite">Requesting camera access…</p><div class="pg-camera-actions"><button type="button" id="pgCameraRetake" class="secondary" hidden>Retake</button><button type="button" id="pgCameraCapture" class="primary">Take photo</button><button type="button" id="pgCameraUse" class="primary" hidden>Use photo</button></div></div></div>
 <script src="/cookie-consent.js?v=20261215-light-mode-contrast" defer></script>
-<script src="/app.js?v=20261215-skyline-gallery-restore" defer></script>
+<script src="/app.js?v=20261215-gallery-black-screen-fix" defer></script>
 <script>
 // Bing-inspired gallery search; searches PusoAI content, not the whole web.
 (function(){
