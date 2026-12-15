@@ -3,6 +3,9 @@
   <url>
     <loc>https://pusoai.online/</loc>
     <image:image>
+      <image:loc>https://pusoai.online/assets/skyline-above-clouds.svg</image:loc>
+    </image:image>
+    <image:image>
       <image:loc>https://bgteingwoenkzfublqkr.supabase.co/storage/v1/object/public/photogram/media/thumbs/p_mxlzvg8g_65b6tx-mxmpxk0y.webp</image:loc>
     </image:image>
     <image:image>
