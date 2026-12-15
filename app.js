@@ -1131,12 +1131,14 @@ async function downloadPhoto(){
   }
 }
 function dayKey(){return new Date().toISOString().slice(0,10)}
+function analyticsConsentGranted(){return window.PusoAICookieConsent?.canUseAnalytics?.()===true;}
 function ensureAnalytics(){
   data.traffic=data.traffic||{views:0,days:{},pageViews:0,sessions:0,uniqueVisitors:0,downloadsByDay:{},likesByDay:{},photoViewsByDay:{}};
   Object.assign(data.traffic,{days:data.traffic.days||{},downloadsByDay:data.traffic.downloadsByDay||{},likesByDay:data.traffic.likesByDay||{},photoViewsByDay:data.traffic.photoViewsByDay||{}});
   data.users=data.users||[];
 }
 function trackVisit(){
+  if(!analyticsConsentGranted())return;
   ensureAnalytics();
   const d=dayKey();
   data.traffic.pageViews=(data.traffic.pageViews||0)+1;
@@ -1154,16 +1156,19 @@ function trackVisit(){
   save();
 }
 function trackPhotoView(photoId){
+  if(!analyticsConsentGranted())return;
   recordVisitorEvent('photo_view',photoId);
   ensureAnalytics(); const d=dayKey();
   data.traffic.photoViewsByDay[d]=(data.traffic.photoViewsByDay[d]||0)+1; save();
 }
 function trackDownload(photoId){
+  if(!analyticsConsentGranted())return;
   recordVisitorEvent('download',photoId);
   ensureAnalytics(); const d=dayKey();
   data.traffic.downloadsByDay[d]=(data.traffic.downloadsByDay[d]||0)+1; save();
 }
 function trackLike(photoId){
+  if(!analyticsConsentGranted())return;
   recordVisitorEvent('like',photoId);
   ensureAnalytics(); const d=dayKey();
   data.traffic.likesByDay[d]=(data.traffic.likesByDay[d]||0)+1; save();
@@ -1186,7 +1191,7 @@ function analyticsIdentity(){
   return {visitor_id:id,session_id:session};
 }
 function recordVisitorEvent(type,photoId=null){
-  if(!CLOUD_ENABLED||!sbClient||isAdmin()||!['page_view','photo_view','download','like'].includes(type))return;
+  if(!analyticsConsentGranted()||!CLOUD_ENABLED||!sbClient||isAdmin()||!['page_view','photo_view','download','like'].includes(type))return;
   // Anonymous inserts only; visitor events are never readable to public users (see SQL RLS).
   const identity=analyticsIdentity();
   void sbClient.from('visitor_events').insert({event_type:type,visitor_id:identity.visitor_id,session_id:identity.session_id,photo_id:photoId?String(photoId).slice(0,100):null})
@@ -1194,7 +1199,7 @@ function recordVisitorEvent(type,photoId=null){
     .catch(error=>{if(!recordVisitorEvent.warned){console.warn('Visitor analytics unavailable:',error);recordVisitorEvent.warned=true}});
 }
 async function syncPhotoInteraction(photo,action){
-  if(!CLOUD_ENABLED||!sbClient)return null;
+  if(!analyticsConsentGranted()||!CLOUD_ENABLED||!sbClient)return null;
   const {data:counts,error}=await sbClient.rpc('pg_photo_interaction',{p_photo_id:String(photo.id),p_visitor_id:analyticsIdentity().visitor_id,p_action:action});
   if(error)throw error;
   return counts;
@@ -3521,7 +3526,10 @@ async function applyAdSenseSettings(settings=data.settings||{}){
   }
 }
 
-window.addEventListener('pusoai:cookie-consent-changed',()=>applyAdSenseSettings(data.settings||{}));
+window.addEventListener('pusoai:cookie-consent-changed',event=>{
+  applyAdSenseSettings(data.settings||{});
+  if(event.detail?.analytics===true&&event.detail?.previous?.analytics!==true)trackVisit();
+});
 
 function applySiteSettings(){
   const settings=data.settings||{};
