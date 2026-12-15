@@ -2398,7 +2398,56 @@ const submissionPreviewModal=document.getElementById('submissionPreviewModal');
 const closeSubmissionPreview=()=>{submissionPreviewModal?.classList.add('hidden');const image=document.getElementById('submissionPreviewImage');if(image)image.removeAttribute('src')};
 document.getElementById('closeSubmissionPreview')?.addEventListener('click',closeSubmissionPreview);
 submissionPreviewModal?.addEventListener('click',e=>{if(e.target===submissionPreviewModal)closeSubmissionPreview()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&submissionPreviewModal&&!submissionPreviewModal.classList.contains('hidden'))closeSubmissionPreview()});document.getElementById('prevPhoto').onclick=()=>{currentIndex=(currentIndex-1+currentList.length)%currentList.length;showModal()};document.getElementById('nextPhoto').onclick=()=>{currentIndex=(currentIndex+1)%currentList.length;showModal()};document.getElementById('modalShare').onclick=()=>document.getElementById('shareMenu').classList.toggle('hidden');document.getElementById('modalCopy').onclick=async()=>{const p=currentList[currentIndex];if(!p)return;const url=location.href.split('#')[0]+'#photo='+encodeURIComponent(p.id);try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(url);else{const a=document.createElement('textarea');a.value=url;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)throw new Error('Clipboard unavailable')}toast('Link copied!')}catch(e){toast('Could not copy link. Check browser permission.')}};document.getElementById('modalCopyCaption').onclick=async()=>{const p=currentList[currentIndex];const caption=String(p?.caption||'').trim();if(!caption)return toast('No caption available to copy.');try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(caption);else{const area=document.createElement('textarea');area.value=caption;area.setAttribute('readonly','');area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();const copied=document.execCommand('copy');area.remove();if(!copied)throw new Error('Clipboard unavailable')}toast('Caption copied!')}catch(error){console.warn('Caption copy failed:',error);toast('Could not copy caption. Check browser permission.')}};document.getElementById('fullscreenPhoto').onclick=togglePhotoFullscreen;document.addEventListener('fullscreenchange',syncFullscreenButton);document.addEventListener('webkitfullscreenchange',syncFullscreenButton);document.getElementById('modalDownload').onclick=downloadPhoto;document.getElementById('modalReport').onclick=reportCurrent;document.getElementById('commentName').value=visitor.userName||'Anonymous';document.getElementById('commentName').onchange=e=>{visitor.userName=e.target.value.trim().slice(0,40)||'Anonymous';saveVisitor()};document.getElementById('commentSend').onclick=addComment;document.getElementById('commentInput').onkeydown=e=>{if(e.key==='Enter')addComment()};const adminBtn=document.getElementById('adminOpen');const updateOwnerAdminVisibility=()=>{const ownerRoute=location.hash.toLowerCase()==='#owner';const owner=isAdmin();adminBtn.style.display=owner&&ownerRoute?'inline-block':'none';const loginModal=document.getElementById('login');if(owner)loginModal.classList.remove('open');else if(ownerRoute)loginModal.classList.add('open');else loginModal.classList.remove('open')};updateOwnerAdminVisibility();window.addEventListener('hashchange',updateOwnerAdminVisibility);adminBtn.onclick=()=>{if(isAdmin())openAdmin();else document.getElementById('login').classList.add('open')};document.getElementById('loginCancel').onclick=()=>{document.getElementById('login').classList.remove('open');if(location.hash.toLowerCase()==='#owner')history.replaceState(history.state,'',location.pathname+location.search);adminBtn.style.display='none'};document.getElementById('loginSubmit').onclick=login;document.getElementById('adminPass').onkeydown=e=>{if(e.key==='Enter')login()};document.getElementById('showPassword').onclick=()=>{const i=document.getElementById('adminPass');const b=document.getElementById('showPassword');const show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'Hide':'Show'};document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePhoto();document.getElementById('login').classList.remove('open')}})}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&submissionPreviewModal&&!submissionPreviewModal.classList.contains('hidden'))closeSubmissionPreview()});document.getElementById('prevPhoto').onclick=()=>{currentIndex=(currentIndex-1+currentList.length)%currentList.length;showModal()};document.getElementById('nextPhoto').onclick=()=>{currentIndex=(currentIndex+1)%currentList.length;showModal()};document.getElementById('modalShare').onclick=()=>document.getElementById('shareMenu').classList.toggle('hidden');document.getElementById('modalCopy').onclick=async()=>{const p=currentList[currentIndex];if(!p)return;const url=location.href.split('#')[0]+'#photo='+encodeURIComponent(p.id);try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(url);else{const a=document.createElement('textarea');a.value=url;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)throw new Error('Clipboard unavailable')}toast('Link copied!')}catch(e){toast('Could not copy link. Check browser permission.')}};document.getElementById('modalCopyCaption').onclick=async()=>{
+  const button=document.getElementById('modalCopyCaption');
+  const captionElement=document.getElementById('modalCaption');
+  // Copy the exact full text shown in the caption box, including line breaks.
+  const caption=String(captionElement?.textContent??'').replace(/\r\n/g,'\n');
+  if(!caption.trim())return toast('No caption available to copy.');
+  const originalLabel=button.textContent;
+  button.disabled=true;
+  try{
+    let copied=false;
+    if(navigator.clipboard?.writeText&&window.isSecureContext){
+      try{
+        await navigator.clipboard.writeText(caption);
+        copied=true;
+      }catch(clipboardError){
+        console.warn('Clipboard API failed; trying full-text selection fallback:',clipboardError);
+      }
+    }
+    if(!copied){
+      const area=document.createElement('textarea');
+      area.value=caption;
+      area.readOnly=true;
+      area.setAttribute('aria-hidden','true');
+      area.style.position='fixed';
+      area.style.left='-9999px';
+      area.style.top='0';
+      area.style.width='1px';
+      area.style.height='1px';
+      area.style.opacity='0';
+      try{
+        document.body.appendChild(area);
+        area.focus({preventScroll:true});
+        area.select();
+        area.setSelectionRange(0,area.value.length);
+        copied=document.execCommand('copy');
+      }finally{
+        area.remove();
+      }
+    }
+    if(!copied)throw new Error('Clipboard unavailable');
+    button.textContent='Copied!';
+    toast('Full caption copied ('+caption.length+' characters).');
+  }catch(error){
+    console.warn('Full caption copy failed:',error);
+    toast('Could not copy the full caption. Check browser permission and try again.');
+  }finally{
+    button.disabled=false;
+    window.setTimeout(()=>{button.textContent=originalLabel;},1600);
+  }
+};document.getElementById('fullscreenPhoto').onclick=togglePhotoFullscreen;document.addEventListener('fullscreenchange',syncFullscreenButton);document.addEventListener('webkitfullscreenchange',syncFullscreenButton);document.getElementById('modalDownload').onclick=downloadPhoto;document.getElementById('modalReport').onclick=reportCurrent;document.getElementById('commentName').value=visitor.userName||'Anonymous';document.getElementById('commentName').onchange=e=>{visitor.userName=e.target.value.trim().slice(0,40)||'Anonymous';saveVisitor()};document.getElementById('commentSend').onclick=addComment;document.getElementById('commentInput').onkeydown=e=>{if(e.key==='Enter')addComment()};const adminBtn=document.getElementById('adminOpen');const updateOwnerAdminVisibility=()=>{const ownerRoute=location.hash.toLowerCase()==='#owner';const owner=isAdmin();adminBtn.style.display=owner&&ownerRoute?'inline-block':'none';const loginModal=document.getElementById('login');if(owner)loginModal.classList.remove('open');else if(ownerRoute)loginModal.classList.add('open');else loginModal.classList.remove('open')};updateOwnerAdminVisibility();window.addEventListener('hashchange',updateOwnerAdminVisibility);adminBtn.onclick=()=>{if(isAdmin())openAdmin();else document.getElementById('login').classList.add('open')};document.getElementById('loginCancel').onclick=()=>{document.getElementById('login').classList.remove('open');if(location.hash.toLowerCase()==='#owner')history.replaceState(history.state,'',location.pathname+location.search);adminBtn.style.display='none'};document.getElementById('loginSubmit').onclick=login;document.getElementById('adminPass').onkeydown=e=>{if(e.key==='Enter')login()};document.getElementById('showPassword').onclick=()=>{const i=document.getElementById('adminPass');const b=document.getElementById('showPassword');const show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'Hide':'Show'};document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePhoto();document.getElementById('login').classList.remove('open')}})}
 async function login(){
   const u=document.getElementById('adminUser').value.trim().toLowerCase();
   const password=document.getElementById('adminPass').value;
