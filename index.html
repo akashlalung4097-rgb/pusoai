@@ -1811,6 +1811,52 @@ body.ai-gen-lock{overflow:hidden;}
     background: rgba(255,255,255,.72);
   }
 
+
+  /* Extra-compact desktop footer to prevent clipped navigation */
+  footer {
+    padding: 22px 0 26px;
+  }
+
+  footer .footer-grid {
+    width: min(100% - 24px, 1040px);
+    margin-inline: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    align-items: start;
+  }
+
+  footer .footer-grid > .footer-links {
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 9px;
+    border-radius: 12px;
+  }
+
+  footer .footer-links {
+    min-width: 0;
+    gap: 3px;
+  }
+
+  footer .footer-links a,
+  footer .footer-links .footer-cookie-settings {
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 27px;
+    padding: 4px 6px;
+    font-size: 10px;
+    line-height: 1.25;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  footer .footer-links h3,
+  footer .footer-links h4 {
+    font-size: 12px;
+    line-height: 1.25;
+    margin: 0 0 5px;
+  }
+
 }
 </style>
 
