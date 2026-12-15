@@ -2740,17 +2740,7 @@ body.light #prompt-inspiration .pg-prompt-card textarea{
 </div></div></div></footer>
 <div class="mobile-nav"><button data-nav="home">⌂<br>Home</button><button data-nav="explore">▦<br>Explore</button><button id="mobileSearch">⌕<br>Search</button></div>
 <!-- photo modal -->
-<div class="modal hidden" id="photoModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modalbox"><div class="modal-top"><b id="modalTitle">Photo</b><button class="iconbtn" id="closePhoto" type="button" aria-label="Close photo" title="Close photo">×</button></div><div class="photo-view"><button class="side prev" id="prevPhoto" type="button" aria-label="Previous photo" title="Previous photo">‹</button><img id="modalImage" alt="Full-size photo"><video id="modalVideo" controls playsinline style="display:none;max-width:100%;max-height:76vh;width:auto;height:auto"></video><button class="side next" id="nextPhoto" type="button" aria-label="Next photo" title="Next photo">›</button><div class="zoom-controls"><button id="fullscreenPhoto" title="View full screen" aria-label="View photo full screen">⛶</button></div></div><div class="modal-info"><p id="modalCaption" style="color:var(--muted)"></p><div class="modal-actions"><button class="secondary" id="modalShare">↗ Share</button><button class="secondary" id="modalCopy">⌁ Copy link</button><button class="secondary" id="modalCopyText">▤ Copy photo text</button><button class="secondary" id="modalDownload">↓ Download</button><button class="secondary" id="modalReport">⚑ Report</button></div><section class="photo-text-panel hidden" id="photoTextPanel" aria-labelledby="photoTextHeading">
-  <div class="photo-text-panel-heading">
-    <div><h3 id="photoTextHeading">▤ Full Photo Text</h3><p>Complete photo text in one box</p></div>
-  </div>
-  <label class="photo-text-label" for="photoTextContent">Name · Caption · Tags</label>
-  <textarea id="photoTextContent" rows="6" readonly spellcheck="false" aria-label="Complete photo text"></textarea>
-  <div class="photo-text-panel-footer">
-    <span id="photoTextCopyStatus" role="status" aria-live="polite">Your complete photo text will appear here.</span>
-    <button class="primary" id="photoTextCopyAll" type="button">▤ Copy Full Text</button>
-  </div>
-</section>
+<div class="modal hidden" id="photoModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modalbox"><div class="modal-top"><b id="modalTitle">Photo</b><button class="iconbtn" id="closePhoto" type="button" aria-label="Close photo" title="Close photo">×</button></div><div class="photo-view"><button class="side prev" id="prevPhoto" type="button" aria-label="Previous photo" title="Previous photo">‹</button><img id="modalImage" alt="Full-size photo"><video id="modalVideo" controls playsinline style="display:none;max-width:100%;max-height:76vh;width:auto;height:auto"></video><button class="side next" id="nextPhoto" type="button" aria-label="Next photo" title="Next photo">›</button><div class="zoom-controls"><button id="fullscreenPhoto" title="View full screen" aria-label="View photo full screen">⛶</button></div></div><div class="modal-info"><p id="modalCaption" style="color:var(--muted)"></p><div class="modal-actions"><button class="secondary" id="modalShare">↗ Share</button><button class="secondary" id="modalCopy">⌁ Copy link</button><button class="secondary" id="modalDownload">↓ Download</button><button class="secondary" id="modalReport">⚑ Report</button></div>
 <div class="share-menu hidden" id="shareMenu"><a id="shareWhatsApp" target="_blank" rel="noopener noreferrer">WhatsApp</a><a id="shareFacebook" target="_blank" rel="noopener noreferrer">Facebook</a><a id="shareX" target="_blank" rel="noopener noreferrer">X</a><a id="shareTelegram" target="_blank" rel="noopener noreferrer">Telegram</a></div><div id="modalTags" style="color:var(--muted);font-size:12px;margin-top:12px"></div><div id="commentsBox" style="margin-top:16px"><h3 style="margin:0 0 10px">Comments</h3><div id="commentsList"></div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><input id="commentName" maxlength="40" placeholder="Your name" style="max-width:180px"><input id="commentInput" maxlength="500" placeholder="Write a comment..." style="flex:1;min-width:180px"><button class="primary" id="commentSend">Post</button></div></div></div></div></div>
 <!-- full-size visitor submission preview -->
 <div class="submission-preview-modal hidden" id="submissionPreviewModal" role="dialog" aria-modal="true" aria-label="Full-size submitted photo">
@@ -2872,37 +2862,5 @@ body.light #about-pusoai > .section-head {
 }
 .pg-prompt-art.pg-art-portrait{height:auto;aspect-ratio:1536/530;background:#080d19}.pg-prompt-art.pg-art-portrait:before,.pg-prompt-art.pg-art-portrait:after{display:none}.pg-prompt-art.pg-art-portrait img{object-fit:contain}
 </style>
-<style id="pusoai-photo-text-box-style">
-.photo-text-panel{
-  margin:14px 0 4px;
-  padding:16px;
-  border:1px solid rgba(108,99,255,.34);
-  border-radius:16px;
-  background:linear-gradient(145deg,var(--panel),var(--panel2));
-  box-shadow:0 12px 30px #0002;
-}
-.photo-text-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
-.photo-text-panel-heading h3{margin:0;color:var(--text);font-size:16px;font-weight:800}
-.photo-text-panel-heading p{margin:4px 0 0;color:var(--muted);font-size:12px}
-.photo-text-label{display:block;margin:0 0 7px;color:var(--muted);font-size:11px;font-weight:750;letter-spacing:.06em;text-transform:uppercase}
-#photoTextContent{
-  display:block;width:100%;min-height:150px;max-height:340px;resize:vertical;
-  padding:13px;border:1px solid var(--line);border-radius:12px;
-  background:var(--bg);color:var(--text);font:13px/1.7 Inter,system-ui,Arial,sans-serif;
-  white-space:pre-wrap;overflow-wrap:anywhere;outline:none;
-}
-#photoTextContent:focus{border-color:var(--accent);box-shadow:0 0 0 3px #6c63ff20}
-.photo-text-panel-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px}
-#photoTextCopyStatus{flex:1;min-width:180px;color:var(--muted);font-size:12px;line-height:1.5}
-#photoTextCopyAll{min-height:40px;white-space:nowrap}
-body.light .photo-text-panel{background:linear-gradient(145deg,#fff,#f7f9ff);border-color:#d8dff0;box-shadow:0 10px 26px #18284a10}
-body.light #photoTextContent{background:#f8faff;color:#17213c;border-color:#d8e0ef}
-body.light .photo-text-panel-heading h3{color:#17213c}
-@media(max-width:520px){
-  .photo-text-panel{padding:12px;margin-top:12px}
-  .photo-text-panel-footer{align-items:stretch}
-  #photoTextCopyAll{width:100%}
-  #photoTextContent{min-height:130px;font-size:12px}
-}
-</style>
+
 </body></html>
