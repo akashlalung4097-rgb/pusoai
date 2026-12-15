@@ -97,6 +97,28 @@
     .pusoai-cookie-choice input{width:20px;height:20px;accent-color:#7c70ff}
     .pusoai-cookie-foot{margin-bottom:0!important;font-size:12px!important}.pusoai-cookie-foot a{color:#80d6ff}
     .footer-cookie-settings{border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0}
+
+    /* Light mode: use a bright card and dark, high-contrast text. */
+    body.light .pusoai-cookie-card{
+      background:linear-gradient(145deg,#ffffff,#f4f7ff);
+      color:#172033;
+      border-color:#cbd5e8;
+      box-shadow:0 24px 70px rgba(22,34,66,.22);
+    }
+    body.light .pusoai-cookie-kicker{color:#3154b8}
+    body.light .pusoai-cookie-card h2{color:#111827}
+    body.light .pusoai-cookie-card p{color:#344054}
+    body.light .pusoai-cookie-choice{border-bottom-color:#dce3f0}
+    body.light .pusoai-cookie-choice b{color:#172033}
+    body.light .pusoai-cookie-choice small{color:#4b5870}
+    body.light .pusoai-cookie-secondary{
+      color:#172033;
+      background:#eef2fb;
+      border-color:#bcc8df;
+    }
+    body.light .pusoai-cookie-secondary:hover{background:#e2e9f8;border-color:#8ea1c8}
+    body.light .pusoai-cookie-foot{color:#46536b}
+    body.light .pusoai-cookie-foot a{color:#174fb5;text-decoration:underline}
     @media(max-width:560px){.pusoai-cookie-backdrop{padding:10px}.pusoai-cookie-card{padding:20px;border-radius:18px}.pusoai-cookie-actions button{flex-basis:100%}}
   `;
   document.head.appendChild(css);
