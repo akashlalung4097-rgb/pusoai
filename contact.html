@@ -94,8 +94,43 @@
 
 
 
+<style id="pusoai-contact-form-style">
+.pusoai-page-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
+.pusoai-page-nav a{padding:8px 11px;border:1px solid rgba(130,145,190,.2);border-radius:999px;text-decoration:none!important;font-size:12px!important;color:inherit;white-space:nowrap}
+.pusoai-page-nav a[aria-current=page]{border-color:#8272ff;background:rgba(118,103,255,.14)}
+.pusoai-contact-form{margin:18px 0 26px;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.pusoai-contact-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pusoai-contact-fields label{display:grid;gap:6px;color:var(--text);font-size:13px;font-weight:700}
+.pusoai-contact-fields input,.pusoai-contact-fields textarea{width:100%;min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit}
+.pusoai-contact-wide{grid-column:1/-1}
+.pusoai-contact-submit{margin-top:14px;padding:11px 18px;border:0;border-radius:10px;background:linear-gradient(100deg,#625cf4,#168edb);color:#fff;font-weight:800;cursor:pointer}
+.pusoai-contact-status{font-size:12px!important;line-height:1.6!important}
+@media(max-width:680px){.standalone-top{align-items:flex-start!important;flex-wrap:wrap}.pusoai-page-nav{width:100%;margin-left:0}.pusoai-contact-fields{grid-template-columns:1fr}.pusoai-contact-wide{grid-column:auto}}
+</style>
+<script>
+(function(){
+ const form=document.getElementById('pusoaiContactForm');
+ if(!form)return;
+ form.addEventListener('submit',function(event){
+   event.preventDefault();
+   if(!form.reportValidity())return;
+   const data=new FormData(form);
+   const subject='PusoAI support: '+String(data.get('subject')||'Website enquiry').trim();
+   const body=[
+     'Name: '+String(data.get('name')||'').trim(),
+     'Reply email: '+String(data.get('email')||'').trim(),
+     '',
+     'Message:',
+     String(data.get('message')||'').trim()
+   ].join('\n');
+   const mailto='mailto:support@pusoai.online?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+   document.getElementById('pusoaiContactStatus').textContent='Your email application should open with the message prepared. Review it and press Send. If it does not open, email support@pusoai.online directly or use the backup address shown above.';
+   window.location.href=mailto;
+ });
+})();
+</script>
 </head><body>
-<header class="standalone-top"><a class="brand" href="/">PusoAI</a> <span>·</span> <a href="/">Home</a></header>
+<header class="standalone-top"><a class="brand" href="/">PusoAI</a><nav class="pusoai-page-nav" aria-label="Main navigation"><a href="/">Home</a><a href="/#prompt-inspiration">Prompt Gallery</a><a href="/blog.html">Blog</a><a href="/about-us.html">About</a><a href="/contact.html" aria-current="page">Contact</a></nav></header>
 <section class="section container" id="contact">
   <div class="panel legal-copy">
     <h1 class="semantic-page-title">CONTACT US</h1>
@@ -103,6 +138,17 @@
     <h3>Email support</h3>
     <p>For the quickest route to the site team, email us at <a class="gmail-link legal-link" id="contactEmailLink" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=pusoai001%40gmail.com" target="_blank" rel="noopener noreferrer" aria-label="Compose email to pusoai001@gmail.com"><span id="contactEmailText" class="gmail-address">pusoai001@gmail.com</span></a>.</p>
     <p>To help us understand your request, include the page or image link and a clear description of the issue. For copyright, privacy, or removal requests, explain what content is involved and why it should be reviewed. Please do not email passwords, payment card details, or other sensitive information.</p>
+    <h3>Send a support message</h3>
+    <form id="pusoaiContactForm" class="pusoai-contact-form">
+      <div class="pusoai-contact-fields">
+        <label>Your name<input name="name" type="text" maxlength="80" autocomplete="name" required></label>
+        <label>Your email<input name="email" type="email" maxlength="160" autocomplete="email" required></label>
+        <label class="pusoai-contact-wide">Subject<input name="subject" type="text" maxlength="120" required></label>
+        <label class="pusoai-contact-wide">Message<textarea name="message" rows="6" maxlength="5000" required></textarea></label>
+      </div>
+      <button type="submit" class="pusoai-contact-submit">Prepare email</button>
+      <p id="pusoaiContactStatus" class="pusoai-contact-status" role="status" aria-live="polite">Submitting opens your email application with your message addressed to support@pusoai.online. You will need to press Send in that application.</p>
+    </form>
     <h3>Social media</h3>
     <p>You can also find PusoAI on Instagram: <a class="instagram-link legal-link" id="contactInstagramLink" href="https://www.instagram.com/akashlost47/" target="_blank" rel="noopener noreferrer" aria-label="Open PusoAI Instagram profile"><span class="instagram-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5" stroke="white" stroke-width="2"/><circle cx="12" cy="12" r="4.1" stroke="white" stroke-width="2"/><circle cx="17.6" cy="6.7" r="1.2" fill="white"/></svg></span><b id="contactInstagram">@akashlost47</b></a>.</p>
     <p>We appreciate your interest in PusoAI.</p>
@@ -111,8 +157,9 @@
     <p>For a technical issue, describe what you were doing, what you expected, what happened, and the device or browser you used. Do not include passwords, API keys, payment details, or other sensitive information.</p>
     <h3>Copyright, privacy, and content requests</h3>
     <p>For a copyright concern, privacy question, or request about a published image, include the page URL and enough detail for us to identify the content. Please contact us from an address where we can reply if follow-up is needed.</p>
-    <p>Contact email: <a href="mailto:pusoai001@gmail.com">pusoai001@gmail.com</a>. You can also visit our <a href="/privacy-policy.html">Privacy Policy</a> and <a href="/terms.html">Terms of Service</a>.</p>
+    <p>Primary support address: <a href="mailto:support@pusoai.online">support@pusoai.online</a>. Backup contact: <a href="mailto:pusoai001@gmail.com">pusoai001@gmail.com</a>. The support address must be configured as a mailbox or forwarding alias by the site owner before it can receive messages.</p>
+    <p>You can also visit our <a href="/privacy-policy.html">Privacy Policy</a> and <a href="/terms.html">Terms of Service</a>.</p>
 </div>
 </section>
-<footer class="standalone-footer"><a href="/about-us.html">About Us</a><a href="/contact.html">Contact Us</a><a href="/privacy-policy.html">Privacy Policy</a><a href="/terms.html">Terms of Service</a><a href="/ai-prompt-guide.html">AI Prompt Guide</a><a href="/disclaimer.html">Disclaimer</a></footer>
+<footer class="standalone-footer"><a href="/">Home</a><a href="/#prompt-inspiration">Prompt Gallery</a><a href="/blog.html">Blog</a><a href="/about-us.html">About Us</a><a href="/contact.html">Contact Us</a><a href="/privacy-policy.html">Privacy Policy</a><a href="/terms.html">Terms of Service</a><a href="/cookie-policy.html">Cookie Policy</a><a href="/disclaimer.html">Disclaimer</a></footer>
 </body></html>
