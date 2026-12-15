@@ -2459,6 +2459,107 @@ body.light .pg-learning-card,body.light .pg-prompt-card,body.light .pg-faq-list 
 body.light .pg-learning-card h3,body.light .pg-prompt-card h3,body.light .pg-faq-list summary{color:#17213c}
 body.light .pg-learning-card p,body.light .pg-learning-note,body.light .pg-prompt-style,body.light .pg-faq-list details p{color:#586783}
 body.light .pg-prompt-card textarea{background:#f7f9ff;color:#25334e;border-color:#d4ddec}
+
+/* Prompt Gallery layout repair: prevent oversized full-width cards and keep prompt text readable. */
+#prompt-inspiration.section.container{
+  width:min(calc(100% - 40px),1180px);
+  max-width:1180px;
+  margin-left:auto;
+  margin-right:auto;
+}
+#prompt-inspiration .pg-prompt-card-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:stretch;
+  gap:20px;
+  width:100%;
+}
+#prompt-inspiration .pg-prompt-card{
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  display:flex;
+  flex-direction:column;
+}
+#prompt-inspiration .pg-prompt-art{
+  width:100%;
+  height:150px;
+  min-height:150px;
+  flex:0 0 150px;
+}
+#prompt-inspiration .pg-prompt-art.pg-art-landscape,
+#prompt-inspiration .pg-prompt-art.pg-art-anime{
+  height:150px;
+  min-height:150px;
+  aspect-ratio:auto;
+  background:#080d19;
+}
+#prompt-inspiration .pg-prompt-art img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+#prompt-inspiration .pg-prompt-card-body{
+  display:flex;
+  flex:1 1 auto;
+  flex-direction:column;
+  align-items:stretch;
+  min-width:0;
+  padding:18px;
+}
+#prompt-inspiration .pg-prompt-card h3{
+  font-size:18px;
+  line-height:1.35;
+  overflow-wrap:anywhere;
+}
+#prompt-inspiration .pg-prompt-style{
+  min-height:0;
+  margin:0 0 12px;
+  font-size:14px;
+  line-height:1.65;
+  overflow-wrap:anywhere;
+}
+#prompt-inspiration .pg-prompt-card textarea{
+  box-sizing:border-box;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  min-height:124px;
+  padding:12px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  word-break:normal;
+  font:13px/1.65 system-ui,sans-serif;
+  border:1px solid var(--line);
+  border-radius:12px;
+}
+#prompt-inspiration .pg-copy-prompt-btn{
+  align-self:flex-start;
+  margin-top:12px;
+  min-height:42px;
+  padding:9px 16px;
+}
+@media(max-width:1000px){
+  #prompt-inspiration .pg-prompt-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  #prompt-inspiration.section.container{width:calc(100% - 28px)}
+  #prompt-inspiration .pg-prompt-card-grid{grid-template-columns:minmax(0,1fr);gap:16px}
+  #prompt-inspiration .pg-prompt-art,
+  #prompt-inspiration .pg-prompt-art.pg-art-landscape,
+  #prompt-inspiration .pg-prompt-art.pg-art-anime{height:132px;min-height:132px;flex-basis:132px}
+  #prompt-inspiration .pg-prompt-card-body{padding:15px}
+  #prompt-inspiration .pg-prompt-card h3{font-size:17px}
+  #prompt-inspiration .pg-prompt-style{font-size:13px}
+  #prompt-inspiration .pg-prompt-card textarea{font-size:13px;min-height:118px}
+}
+body.light #prompt-inspiration .pg-prompt-card textarea{
+  background:#f7f9ff;
+  color:#17213c;
+  border-color:#cbd5e5;
+}
+
 </style>
 </head>
 <body>
