@@ -33,7 +33,7 @@
     panel.querySelector('#pusoaiCookieAnalytics').checked=!!saved?.analytics;
     panel.querySelector('#pusoaiCookieAdvertising').checked=!!saved?.advertising;
   }
-  function closeWith(value){write(value);panel.hidden=true;window.dispatchEvent(new CustomEvent('pusoai:cookie-consent-changed',{detail:read()}));}
+  function closeWith(value){const previous=read();write(value);panel.hidden=true;window.dispatchEvent(new CustomEvent('pusoai:cookie-consent-changed',{detail:{...read(),previous}}));}
   function build(){
     if(document.getElementById('pusoaiCookieConsent'))return;
     panel=document.createElement('section');
