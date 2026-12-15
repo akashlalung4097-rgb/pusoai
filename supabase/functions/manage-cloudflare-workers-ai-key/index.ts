@@ -1,11 +1,10 @@
-// PusoAI: owner-only Cloudflare Workers AI credential manager.
-// Secrets are encrypted with AES-256-GCM before being stored in public.ai_provider_secrets.
-// Required Edge Function secret: AI_KEY_ENCRYPTION_SECRET (32+ random characters).
-// Supabase provides SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY.
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+import { createClient } from "npm:@supabase/supabase-js@2";
 
 const OWNER_EMAIL = "pusoai001@gmail.com";
+
 const PROVIDER = "cloudflare_workers_ai";
+
 const ALLOWED_ORIGINS = new Set([
   "https://pusoai.online",
   "https://www.pusoai.online",
@@ -16,122 +15,353 @@ const ALLOWED_ORIGINS = new Set([
 
 function corsHeaders(origin: string | null): Record<string, string> {
   return {
-    "Access-Control-Allow-Origin": origin && ALLOWED_ORIGINS.has(origin) ? origin : "null",
-    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Origin":
+      origin && ALLOWED_ORIGINS.has(origin) ? origin : "null",
+    "Access-Control-Allow-Headers":
+      "authorization, x-client-info, apikey, content-type",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Content-Type": "application/json",
+    "Access-Control-Max-Age": "86400",
     "Vary": "Origin",
   };
 }
 
-function json(status: number, body: Record<string, unknown>, origin: string | null) {
-  return new Response(JSON.stringify(body), { status, headers: corsHeaders(origin) });
+function response(
+  body: unknown,
+  status: number,
+  origin: string | null,
+): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      ...corsHeaders(origin),
+      "Content-Type": "application/json",
+      "Cache-Control": "no-store",
+    },
+  });
 }
 
-function toBase64(bytes: Uint8Array): string {
+function getSupabaseSecretKey(): string {
+  const keysJson = Deno.env.get("SUPABASE_SECRET_KEYS");
+
+  if (keysJson) {
+    try {
+      const parsed = JSON.parse(keysJson);
+
+      if (typeof parsed === "string") return parsed;
+      if (parsed?.default) return String(parsed.default);
+
+      const firstValue = Object.values(parsed ?? {}).find(
+        (value) => typeof value === "string",
+      );
+
+      if (firstValue) return String(firstValue);
+    } catch {
+      // Use legacy environment variable below.
+    }
+  }
+
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ||
+    Deno.env.get("SUPABASE_SECRET_KEY") || "";
+}
+
+function bytesToBase64(bytes: Uint8Array): string {
   let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
+
+  for (const byte of bytes) {
+    binary += String.fromCharCode(byte);
+  }
+
   return btoa(binary);
 }
 
-async function encryptionKey(secret: string): Promise<CryptoKey> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(secret));
-  return crypto.subtle.importKey("raw", digest, { name: "AES-GCM" }, false, ["encrypt"]);
+async function encryptionKey(): Promise<CryptoKey> {
+  const secret = Deno.env.get("AI_KEY_ENCRYPTION_SECRET") || "";
+
+  if (secret.length < 32) {
+    throw new Error(
+      "AI_KEY_ENCRYPTION_SECRET is missing or too short. Add a random secret of at least 32 characters in Supabase Edge Function Secrets.",
+    );
+  }
+
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(secret),
+  );
+
+  return await crypto.subtle.importKey(
+    "raw",
+    digest,
+    { name: "AES-GCM" },
+    false,
+    ["encrypt"],
+  );
 }
 
-async function encryptCredentials(value: unknown, secret: string) {
+async function encryptCredentials(value: string): Promise<{
+  ciphertext: string;
+  iv: string;
+}> {
+  const key = await encryptionKey();
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const key = await encryptionKey(secret);
-  const plaintext = new TextEncoder().encode(JSON.stringify(value));
-  const encrypted = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plaintext);
-  return { iv: toBase64(iv), ciphertext: toBase64(new Uint8Array(encrypted)) };
+
+  const encrypted = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv },
+    key,
+    new TextEncoder().encode(value),
+  );
+
+  return {
+    ciphertext: bytesToBase64(new Uint8Array(encrypted)),
+    iv: bytesToBase64(iv),
+  };
 }
 
-Deno.serve(async (req: Request) => {
-  const origin = req.headers.get("origin");
-  if (req.method === "OPTIONS") {
-    if (!origin || !ALLOWED_ORIGINS.has(origin)) {
-      return new Response("Origin not allowed.", { status: 403, headers: corsHeaders(origin) });
-    }
-    return new Response("ok", { headers: corsHeaders(origin) });
+function setupClient(url: string, secretKey: string) {
+  return createClient(url, secretKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+    },
+  });
+}
+
+Deno.serve(async (request: Request) => {
+  const origin = request.headers.get("origin");
+
+  if (request.method === "OPTIONS") {
+    return new Response("ok", {
+      headers: corsHeaders(origin),
+    });
   }
+
+  if (request.method !== "POST") {
+    return response(
+      { error: "Only POST requests are supported." },
+      405,
+      origin,
+    );
+  }
+
   if (!origin || !ALLOWED_ORIGINS.has(origin)) {
-    return json(403, { error: "This website origin is not allowed." }, origin);
+    return response(
+      { error: "This website origin is not allowed." },
+      403,
+      origin,
+    );
   }
-  if (req.method !== "POST") return json(405, { error: "Method not allowed." }, origin);
+
+  const bearer = request.headers.get("authorization")
+    ?.match(/^Bearer\s+(.+)$/i)?.[1];
+
+  if (!bearer) {
+    return response(
+      { error: "Please sign in as the website owner." },
+      401,
+      origin,
+    );
+  }
+
+  const url = Deno.env.get("SUPABASE_URL") || "";
+  const secretKey = getSupabaseSecretKey();
+
+  if (!url || !secretKey) {
+    return response(
+      { error: "Supabase server configuration is missing." },
+      503,
+      origin,
+    );
+  }
+
+  const admin = setupClient(url, secretKey);
+
+  const { data: userData, error: userError } =
+    await admin.auth.getUser(bearer);
+
+  if (userError || !userData?.user) {
+    return response(
+      { error: "Your session is invalid. Sign in again." },
+      401,
+      origin,
+    );
+  }
+
+  if (
+    String(userData.user.email || "").toLowerCase() !== OWNER_EMAIL
+  ) {
+    return response(
+      { error: "Only the PusoAI website owner can manage Cloudflare Workers AI." },
+      403,
+      origin,
+    );
+  }
+
+  let body: {
+    action?: string;
+    accountId?: string;
+    apiToken?: string;
+  };
 
   try {
-    const supabaseUrl = Deno.env.get("SUPABASE_URL");
-    const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    const encryptionSecret = Deno.env.get("AI_KEY_ENCRYPTION_SECRET");
-    if (!supabaseUrl || !anonKey || !serviceRoleKey || !encryptionSecret || encryptionSecret.length < 32) {
-      return json(500, { error: "Server configuration is incomplete. Check Supabase Edge Function secrets." }, origin);
-    }
-
-    const authorization = req.headers.get("Authorization") || "";
-    const jwt = authorization.replace(/^Bearer\s+/i, "").trim();
-    if (!jwt || jwt === authorization) return json(401, { error: "Please sign in as the PusoAI owner." }, origin);
-
-    const authClient = createClient(supabaseUrl, anonKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
-    const { data: userData, error: userError } = await authClient.auth.getUser(jwt);
-    if (userError || !userData.user || userData.user.email?.toLowerCase() !== OWNER_EMAIL) {
-      return json(403, { error: "Only the configured PusoAI owner can manage Cloudflare credentials." }, origin);
-    }
-
-    const admin = createClient(supabaseUrl, serviceRoleKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
-    const body = await req.json().catch(() => ({}));
-    const action = typeof body.action === "string" ? body.action : "";
-
-    if (action === "status") {
-      const { data, error } = await admin.from("ai_provider_secrets")
-        .select("provider").eq("provider", PROVIDER).maybeSingle();
-      if (error) throw new Error("Could not read the saved Cloudflare configuration.");
-      return json(200, { configured: Boolean(data) }, origin);
-    }
-
-    if (action === "remove") {
-      const { error } = await admin.from("ai_provider_secrets")
-        .delete().eq("provider", PROVIDER);
-      if (error) throw new Error("Could not remove the saved Cloudflare configuration.");
-      return json(200, { success: true, configured: false }, origin);
-    }
-
-    if (action === "save") {
-      const accountId = typeof body.accountId === "string" ? body.accountId.trim() : "";
-      const apiToken = typeof body.apiToken === "string" ? body.apiToken.trim() : "";
-      if (!/^[a-f0-9]{32}$/i.test(accountId)) return json(400, { error: "Enter a valid 32-character Cloudflare Account ID." }, origin);
-      if (apiToken.length < 20 || apiToken.length > 1000) return json(400, { error: "The Cloudflare API token is missing or invalid." }, origin);
-
-      // Verify the token is active without ever logging or returning it.
-      const verifyResponse = await fetch("https://api.cloudflare.com/client/v4/user/tokens/verify", {
-        method: "GET",
-        headers: { Authorization: `Bearer ${apiToken}`, "Content-Type": "application/json" },
-      });
-      const verifyData = await verifyResponse.json().catch(() => ({}));
-      if (!verifyResponse.ok || verifyData?.success !== true) {
-        return json(400, { error: "Cloudflare rejected this API token. Check that it is active and try again." }, origin);
-      }
-
-      const encrypted = await encryptCredentials({ accountId, apiToken }, encryptionSecret);
-      const { error } = await admin.from("ai_provider_secrets").upsert({
-        provider: PROVIDER,
-        ciphertext: encrypted.ciphertext,
-        iv: encrypted.iv,
-        updated_at: new Date().toISOString(),
-      }, { onConflict: "provider" });
-      if (error) throw new Error("Could not save the encrypted Cloudflare credentials.");
-      return json(200, { success: true, configured: true }, origin);
-    }
-
-    return json(400, { error: "Unsupported action. Use save, status, or remove." }, origin);
-  } catch (error) {
-    // Deliberately avoid logging request bodies or secret values.
-    console.error("Cloudflare credential manager error:", error instanceof Error ? error.message : "Unknown error");
-    return json(500, { error: error instanceof Error ? error.message : "Unexpected server error." }, origin);
+    body = await request.json();
+  } catch {
+    return response(
+      { error: "Request body must be valid JSON." },
+      400,
+      origin,
+    );
   }
+
+  const action = body?.action;
+
+  // CHECK SAVED KEY STATUS
+  if (action === "status") {
+    const { data, error } = await admin
+      .from("ai_provider_secrets")
+      .select("provider")
+      .eq("provider", PROVIDER)
+      .maybeSingle();
+
+    if (error) {
+      console.error("Cloudflare status query failed:", error.message);
+
+      return response(
+        { error: "Could not check saved Cloudflare configuration." },
+        503,
+        origin,
+      );
+    }
+
+    return response(
+      {
+        configured: Boolean(data) ||
+          Boolean(
+            Deno.env.get("CLOUDFLARE_ACCOUNT_ID") &&
+            Deno.env.get("CLOUDFLARE_API_TOKEN")
+          ),
+      },
+      200,
+      origin,
+    );
+  }
+
+  // SAVE CLOUDFLARE CREDENTIALS
+  if (action === "save") {
+    const accountId = String(body?.accountId || "").trim();
+    const apiToken = String(body?.apiToken || "").trim();
+
+    if (!/^[a-f0-9]{32}$/i.test(accountId)) {
+      return response(
+        { error: "Enter a valid 32-character Cloudflare Account ID." },
+        400,
+        origin,
+      );
+    }
+
+    if (apiToken.length < 20 || apiToken.length > 1000) {
+      return response(
+        { error: "Enter a valid Cloudflare API token." },
+        400,
+        origin,
+      );
+    }
+
+    // Verify Cloudflare token.
+    const verifyResponse = await fetch(
+      "https://api.cloudflare.com/client/v4/user/tokens/verify",
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${apiToken}`,
+          "Content-Type": "application/json",
+        },
+      },
+    );
+
+    const verifyData = await verifyResponse.json().catch(() => ({}));
+
+    if (!verifyResponse.ok || verifyData?.success !== true) {
+      return response(
+        { error: "Cloudflare rejected this API token. Check that it is active." },
+        400,
+        origin,
+      );
+    }
+
+    let encrypted: {
+      ciphertext: string;
+      iv: string;
+    };
+
+    try {
+      encrypted = await encryptCredentials(
+        JSON.stringify({ accountId, apiToken }),
+      );
+    } catch (error) {
+      return response(
+        {
+          error: error instanceof Error
+            ? error.message
+            : "Encryption setup is missing.",
+        },
+        503,
+        origin,
+      );
+    }
+
+    const { error } = await admin
+      .from("ai_provider_secrets")
+      .upsert(
+        {
+          provider: PROVIDER,
+          ciphertext: encrypted.ciphertext,
+          iv: encrypted.iv,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "provider" },
+      );
+
+    if (error) {
+      console.error("Cloudflare credentials save failed:", error.message);
+
+      return response(
+        { error: "Could not save encrypted Cloudflare credentials." },
+        503,
+        origin,
+      );
+    }
+
+    return response(
+      { saved: true, configured: true },
+      200,
+      origin,
+    );
+  }
+
+  // REMOVE SAVED CREDENTIALS
+  if (action === "remove") {
+    const { error } = await admin
+      .from("ai_provider_secrets")
+      .delete()
+      .eq("provider", PROVIDER);
+
+    if (error) {
+      return response(
+        { error: "Could not remove saved Cloudflare credentials." },
+        503,
+        origin,
+      );
+    }
+
+    return response(
+      { removed: true, configured: false },
+      200,
+      origin,
+    );
+  }
+
+  return response(
+    { error: "Unknown action. Use status, save, or remove." },
+    400,
+    origin,
+  );
 });
