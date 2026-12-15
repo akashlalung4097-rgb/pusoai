@@ -9,6 +9,11 @@ on:
       - "app.js"
       - "about-us.html"
       - "contact.html"
+      - "cookie-policy.html"
+      - "blog.html"
+      - "how-to-write-better-ai-image-prompts.html"
+      - "lighting-camera-styles-ai-portraits.html"
+      - "ai-art-copyright-safe-usage.html"
       - "privacy-policy.html"
       - "terms.html"
       - "disclaimer.html"
@@ -447,7 +452,11 @@ jobs:
               '/ai-prompt-guide.html',
               '/ai-image-creation-workflow.html',
               '/ai-image-prompt-examples.html',
-              '/ai-image-quality-checklist.html'
+              '/ai-image-quality-checklist.html',
+              '/blog.html',
+              '/how-to-write-better-ai-image-prompts.html',
+              '/lighting-camera-styles-ai-portraits.html',
+              '/ai-art-copyright-safe-usage.html'
             ].map(pathname => ({ loc: `${site}${pathname}` }));
             // The homepage is the gallery landing page; its image inventory is
             // represented in the dedicated image sitemap below.
