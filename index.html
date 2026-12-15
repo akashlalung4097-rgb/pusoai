@@ -2295,6 +2295,22 @@ footer .footer-desktop-social > a {
   align-items: center !important;
   justify-content: center !important;
 }
+
+/* Right-align footer navigation text with the contact icons on desktop. */
+@media (min-width: 1024px) {
+  footer .container.footer-grid > .footer-links {
+    align-items: stretch !important;
+    text-align: right !important;
+  }
+  footer .container.footer-grid > .footer-links > a,
+  footer .container.footer-grid > .footer-links > .footer-cookie-settings {
+    width: 100% !important;
+    text-align: right !important;
+    text-align-last: right !important;
+    padding-right: 8px !important;
+    padding-left: 4px !important;
+  }
+}
 </style>
 
 </head>
