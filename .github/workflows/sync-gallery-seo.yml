@@ -456,15 +456,34 @@ jobs:
               ...staticPageUrls,
               ...sitemapUrls
             ];
-            const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n${allSitemapUrls.map(item => `  <url>\\n    <loc>${xmlEscape(item.loc)}</loc>\\n  </url>`).join('\\n')}\\n</urlset>\\n`;
+            const sitemapLines = [
+              '<?xml version="1.0" encoding="UTF-8"?>',
+              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+              ...allSitemapUrls.map(item =>
+                '  <url>\n    <loc>' + xmlEscape(item.loc) + '</loc>\n  </url>'
+              ),
+              '</urlset>'
+            ];
+            const sitemap = sitemapLines.join('\n') + '\n';
             fs.writeFileSync('sitemap.xml', sitemap);
 
             // Google currently documents image:loc as the required image-sitemap
             // field. Older image:title and image:caption tags are deprecated.
             const homepageImageEntries = imageUrls.map(imageUrl =>
-              `    <image:image>\\n      <image:loc>${xmlEscape(imageUrl)}</image:loc>\\n    </image:image>`
-            ).join('\\n');
-            const imageSitemap = `<?xml version="1.0" encoding="UTF-8"?>\\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\\n${imageUrls.length ? `  <url>\\n    <loc>${xmlEscape(baseUrl)}</loc>\\n${homepageImageEntries}\\n  </url>\\n` : ''}</urlset>\\n`;
+              '    <image:image>\n      <image:loc>' + xmlEscape(imageUrl) + '</image:loc>\n    </image:image>'
+            ).join('\n');
+            const imageSitemapLines = [
+              '<?xml version="1.0" encoding="UTF-8"?>',
+              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
+              ...(imageUrls.length ? [
+                '  <url>',
+                '    <loc>' + xmlEscape(baseUrl) + '</loc>',
+                homepageImageEntries,
+                '  </url>'
+              ] : []),
+              '</urlset>'
+            ];
+            const imageSitemap = imageSitemapLines.join('\n') + '\n';
             fs.writeFileSync('image-sitemap.xml', imageSitemap);
             if (imageSitemap !== previousImageSitemap && !changedUrls.includes(baseUrl)) {
               changedUrls.push(baseUrl);
