@@ -1,0 +1,44 @@
+name: PusoAI Technical SEO Audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**.html"
+      - "robots.txt"
+      - "sitemap.xml"
+      - "image-sitemap.xml"
+      - "scripts/seo_audit.py"
+      - ".github/workflows/seo-audit.yml"
+  pull_request:
+    paths:
+      - "**.html"
+      - "robots.txt"
+      - "sitemap.xml"
+      - "image-sitemap.xml"
+      - "scripts/seo_audit.py"
+      - ".github/workflows/seo-audit.yml"
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pusoai-seo-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Check SEO basics
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Run technical SEO audit
+        run: python scripts/seo_audit.py
