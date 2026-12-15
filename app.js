@@ -3529,6 +3529,9 @@ async function applyAdSenseSettings(settings=data.settings||{}){
 window.addEventListener('pusoai:cookie-consent-changed',event=>{
   applyAdSenseSettings(data.settings||{});
   if(event.detail?.analytics===true&&event.detail?.previous?.analytics!==true)trackVisit();
+  // Reload only when a visitor withdraws advertising consent, so previously
+  // loaded AdSense code is not kept active in the current page session.
+  if(event.detail?.previous?.advertising===true&&event.detail?.advertising===false)window.location.reload();
 });
 
 function applySiteSettings(){
