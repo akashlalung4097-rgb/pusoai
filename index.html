@@ -1655,6 +1655,28 @@ body.ai-gen-lock{overflow:hidden;}
     gap: 26px;
   }
 
+  /* Compact desktop footer brand section */
+  footer .footer-grid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 22px;
+  }
+
+  footer .footer-grid > div:first-child {
+    padding: 18px;
+  }
+
+  footer .footer-grid > div:first-child > p {
+    max-width: 30ch;
+    margin: 6px 0;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  footer .footer-grid > div:first-child .brand {
+    font-size: 21px;
+    line-height: 1.2;
+  }
+
   footer .footer-grid > div {
     min-width: 0;
     padding: 22px;
