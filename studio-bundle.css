@@ -1797,3 +1797,32 @@ body.light #studio .pg-empty-tip{background:#f3f7ff!important;border-color:#d9e4
   #aiGenerationOverlay .ai-gen-icon-wrap,#aiGenerationOverlay .ai-gen-ring,#aiGenerationOverlay .ai-gen-orbit,
   #aiGenerationOverlay .ai-gen-core,#aiGenerationOverlay.is-success .ai-gen-success-icon{animation:none!important}
 }
+
+
+/* Reduce the Create image icon/orb on tablet and mobile only. */
+@media (max-width: 1050px) {
+  .pg-generator-orb {
+    width: 36px;
+    height: 36px;
+    font-size: 17px;
+  }
+  .pg-generator-orb svg {
+    width: 19px;
+    height: 19px;
+  }
+  .pg-generator-orb:before { inset: -4px; }
+  .pg-generator-orb:after { inset: -7px; }
+}
+@media (max-width: 600px) {
+  .pg-generator-orb {
+    width: 32px;
+    height: 32px;
+    font-size: 15px;
+  }
+  .pg-generator-orb svg {
+    width: 17px;
+    height: 17px;
+  }
+  .pg-generator-orb:before { inset: -3px; }
+  .pg-generator-orb:after { inset: -5px; }
+}
