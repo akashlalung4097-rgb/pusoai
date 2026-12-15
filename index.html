@@ -1978,6 +1978,58 @@ footer .footer-desktop-social .instagram-icon { width: 26px; height: 26px; }
   }
 
 }
+
+/* Text-only footer: remove dark panels and glass boxes on every screen. */
+footer {
+  background: transparent !important;
+  border-top-color: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+body.light footer { background: transparent !important; }
+footer .footer-grid > div {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  padding: 0 !important;
+}
+footer .footer-links a,
+footer .footer-links .footer-cookie-settings {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  min-height: 0 !important;
+  padding: 5px 0 !important;
+  color: var(--muted) !important;
+  text-shadow: 0 0 10px rgba(108,99,255,.18);
+}
+footer .footer-links a:hover,
+footer .footer-links .footer-cookie-settings:hover {
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--accent2) !important;
+  text-shadow: 0 0 12px rgba(20,184,255,.32);
+  transform: none !important;
+}
+footer .footer-desktop-social > a {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+footer .footer-desktop-social > a:hover {
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
 </style>
 
 </head>
