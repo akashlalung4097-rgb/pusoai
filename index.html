@@ -1628,7 +1628,127 @@ body.ai-gen-lock{overflow:hidden;}
 </style>
 
 <style id="pusoai-desktop-footer-glass">
-/* Desktop-only glassmorphism for the homepage footer. Mobile and tablet are unchanged. */
+/* Shared glassmorphism across desktop, tablet and mobile */
+footer {
+  isolation: isolate;
+  border-top: 1px solid rgba(148, 163, 255, .18);
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(108, 99, 255, .15), transparent 42%),
+    radial-gradient(ellipse at 92% 18%, rgba(20, 184, 255, .09), transparent 38%),
+    rgba(15, 19, 32, .76);
+  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(22px);
+}
+body.light footer {
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(108, 99, 255, .075), transparent 42%),
+    radial-gradient(ellipse at 92% 18%, rgba(20, 184, 255, .055), transparent 38%),
+    rgba(247, 248, 252, .84);
+  border-top-color: rgba(98, 88, 232, .14);
+}
+footer .footer-grid > div {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid rgba(167, 179, 220, .16);
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(255,255,255,.075), rgba(255,255,255,.025));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 12px 30px rgba(0,0,0,.13);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+body.light footer .footer-grid > div {
+  border-color: rgba(98, 88, 232, .14);
+  background: linear-gradient(145deg, rgba(255,255,255,.9), rgba(239,242,252,.68));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.92), 0 12px 28px rgba(35,45,85,.06);
+}
+footer .footer-links { min-width: 0; gap: 7px; }
+footer .footer-links a,
+footer .footer-links .footer-cookie-settings {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 9px 10px;
+  border: 1px solid rgba(160, 175, 220, .14);
+  border-radius: 11px;
+  background: rgba(255,255,255,.05);
+  color: #e4e9ff;
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: left;
+  text-decoration: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  transition: color .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+footer .footer-links .footer-cookie-settings { font: inherit; font-size: 12px; cursor: pointer; }
+body.light footer .footer-links a,
+body.light footer .footer-links .footer-cookie-settings {
+  color: #252b42;
+  border-color: rgba(98, 88, 232, .12);
+  background: rgba(255,255,255,.76);
+}
+footer .footer-links a:hover,
+footer .footer-links .footer-cookie-settings:hover {
+  color: var(--text);
+  border-color: rgba(137, 127, 255, .42);
+  background: linear-gradient(105deg, rgba(108,99,255,.17), rgba(20,184,255,.08));
+  box-shadow: 0 5px 18px rgba(108,99,255,.12), inset 0 1px 0 rgba(255,255,255,.08);
+  transform: translateY(-1px);
+}
+footer .footer-links a:focus-visible,
+footer .footer-links .footer-cookie-settings:focus-visible,
+footer .footer-desktop-social > a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+footer .footer-desktop-social {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin-top: 12px;
+}
+footer .footer-desktop-social > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 6px;
+  border: 1px solid rgba(160, 175, 220, .16);
+  border-radius: 12px;
+  background: rgba(255,255,255,.055);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition: transform .2s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease;
+}
+footer .footer-desktop-social > a:hover {
+  transform: translateY(-2px);
+  border-color: rgba(137, 127, 255, .42);
+  background: rgba(108,99,255,.12);
+  box-shadow: 0 8px 20px rgba(108,99,255,.13);
+}
+footer .footer-desktop-social .gmail-icon,
+footer .footer-desktop-social .instagram-icon { width: 26px; height: 26px; }
+@media (max-width: 700px) {
+  footer .footer-grid > div { padding: 12px; border-radius: 14px; }
+  footer .footer-links { gap: 6px; }
+  footer .footer-links a,
+  footer .footer-links .footer-cookie-settings {
+    min-height: 42px;
+    padding: 10px;
+    border-radius: 10px;
+  }
+}
+
+
+/* Shared footer glassmorphism, with desktop layout refinements below. */
 @media (min-width: 1024px) {
   footer {
     padding: 48px 0 52px;
