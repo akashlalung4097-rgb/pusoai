@@ -2030,6 +2030,14 @@ footer .footer-desktop-social > a:hover {
   box-shadow: none !important;
   transform: none !important;
 }
+
+/* Hide the duplicate contact links in the brand column on mobile and tablet only. */
+@media (max-width: 1023px) {
+  footer .footer-grid > div:first-child .gmail-inline,
+  footer .footer-grid > div:first-child .footer-instagram {
+    display: none !important;
+  }
+}
 </style>
 
 </head>
