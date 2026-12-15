@@ -2562,6 +2562,47 @@ body.light #prompt-inspiration .pg-prompt-card textarea{
 }
 
 </style>
+
+<style id="pusoai-photo-caption-copy">
+/* Caption box below the gallery photo actions, styled for both site themes. */
+#photoModal .caption-copy-box{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  margin-top:14px;
+  padding:13px 14px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:var(--panel2);
+}
+#photoModal .caption-copy-content{flex:1;min-width:0}
+#photoModal .caption-copy-label{
+  display:block;
+  margin-bottom:5px;
+  color:var(--muted);
+  font-size:11px;
+  font-weight:750;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+#photoModal #modalCaption{
+  margin:0;
+  color:var(--text);
+  font-size:14px;
+  line-height:1.55;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+#photoModal #modalCopyCaption{flex:0 0 auto;white-space:nowrap}
+#photoModal #modalCopyCaption:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:520px){
+  #photoModal .caption-copy-box{gap:8px;padding:11px}
+  #photoModal #modalCaption{font-size:13px}
+  #photoModal #modalCopyCaption{padding:9px 11px;font-size:12px}
+}
+</style>
+
 </head>
 <body>
 <div id="aiGenerationOverlay" class="ai-generation-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="aiGenTitle" aria-describedby="aiGenDetail" aria-live="polite">
@@ -2741,8 +2782,8 @@ body.light #prompt-inspiration .pg-prompt-card textarea{
 </div></div></div></footer>
 <div class="mobile-nav"><button data-nav="home">⌂<br>Home</button><button data-nav="explore">▦<br>Explore</button><button id="mobileSearch">⌕<br>Search</button></div>
 <!-- photo modal -->
-<div class="modal hidden" id="photoModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modalbox"><div class="modal-top"><b id="modalTitle">Photo</b><button class="iconbtn" id="closePhoto" type="button" aria-label="Close photo" title="Close photo">×</button></div><div class="photo-view"><button class="side prev" id="prevPhoto" type="button" aria-label="Previous photo" title="Previous photo">‹</button><img id="modalImage" alt="Full-size photo"><video id="modalVideo" controls playsinline style="display:none;max-width:100%;max-height:76vh;width:auto;height:auto"></video><button class="side next" id="nextPhoto" type="button" aria-label="Next photo" title="Next photo">›</button><div class="zoom-controls"><button id="fullscreenPhoto" title="View full screen" aria-label="View photo full screen">⛶</button></div></div><div class="modal-info"><p id="modalCaption" style="color:var(--muted)"></p><div class="modal-actions"><button class="secondary" id="modalShare">↗ Share</button><button class="secondary" id="modalCopy">⌁ Copy link</button><button class="secondary" id="modalDownload">↓ Download</button><button class="secondary" id="modalReport">⚑ Report</button></div>
-<div class="share-menu hidden" id="shareMenu"><a id="shareWhatsApp" target="_blank" rel="noopener noreferrer">WhatsApp</a><a id="shareFacebook" target="_blank" rel="noopener noreferrer">Facebook</a><a id="shareX" target="_blank" rel="noopener noreferrer">X</a><a id="shareTelegram" target="_blank" rel="noopener noreferrer">Telegram</a></div><div id="modalTags" style="color:var(--muted);font-size:12px;margin-top:12px"></div><div id="commentsBox" style="margin-top:16px"><h3 style="margin:0 0 10px">Comments</h3><div id="commentsList"></div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><input id="commentName" maxlength="40" placeholder="Your name" style="max-width:180px"><input id="commentInput" maxlength="500" placeholder="Write a comment..." style="flex:1;min-width:180px"><button class="primary" id="commentSend">Post</button></div></div></div></div></div>
+<div class="modal hidden" id="photoModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modalbox"><div class="modal-top"><b id="modalTitle">Photo</b><button class="iconbtn" id="closePhoto" type="button" aria-label="Close photo" title="Close photo">×</button></div><div class="photo-view"><button class="side prev" id="prevPhoto" type="button" aria-label="Previous photo" title="Previous photo">‹</button><img id="modalImage" alt="Full-size photo"><video id="modalVideo" controls playsinline style="display:none;max-width:100%;max-height:76vh;width:auto;height:auto"></video><button class="side next" id="nextPhoto" type="button" aria-label="Next photo" title="Next photo">›</button><div class="zoom-controls"><button id="fullscreenPhoto" title="View full screen" aria-label="View photo full screen">⛶</button></div></div><div class="modal-info"><div class="modal-actions"><button class="secondary" id="modalShare">↗ Share</button><button class="secondary" id="modalCopy">⌁ Copy link</button><button class="secondary" id="modalDownload">↓ Download</button><button class="secondary" id="modalReport">⚑ Report</button></div>
+<div class="share-menu hidden" id="shareMenu"><a id="shareWhatsApp" target="_blank" rel="noopener noreferrer">WhatsApp</a><a id="shareFacebook" target="_blank" rel="noopener noreferrer">Facebook</a><a id="shareX" target="_blank" rel="noopener noreferrer">X</a><a id="shareTelegram" target="_blank" rel="noopener noreferrer">Telegram</a></div><div class="caption-copy-box" role="group" aria-label="Photo caption"><div class="caption-copy-content"><span class="caption-copy-label">Caption</span><p id="modalCaption">No caption available for this photo.</p></div><button class="secondary" id="modalCopyCaption" type="button">Copy Text</button></div><div id="modalTags" style="color:var(--muted);font-size:12px;margin-top:12px"></div><div id="commentsBox" style="margin-top:16px"><h3 style="margin:0 0 10px">Comments</h3><div id="commentsList"></div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><input id="commentName" maxlength="40" placeholder="Your name" style="max-width:180px"><input id="commentInput" maxlength="500" placeholder="Write a comment..." style="flex:1;min-width:180px"><button class="primary" id="commentSend">Post</button></div></div></div></div></div>
 <!-- full-size visitor submission preview -->
 <div class="submission-preview-modal hidden" id="submissionPreviewModal" role="dialog" aria-modal="true" aria-label="Full-size submitted photo">
   <div class="submission-preview-box">
