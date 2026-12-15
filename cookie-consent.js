@@ -3,7 +3,18 @@
   'use strict';
   const KEY='pusoai_cookie_consent_v1';
   const read=()=>{try{const value=JSON.parse(localStorage.getItem(KEY)||'null');return value&&value.version===1?value:null;}catch(_){return null;}};
-  const write=value=>{try{localStorage.setItem(KEY,JSON.stringify({version:1,essential:true,analytics:!!value.analytics,advertising:!!value.advertising,updatedAt:new Date().toISOString()}));}catch(error){console.warn('Cookie preference could not be saved:',error);}};
+  const write=value=>{
+    const preferences={version:1,essential:true,analytics:!!value.analytics,advertising:!!value.advertising,updatedAt:new Date().toISOString()};
+    try{localStorage.setItem(KEY,JSON.stringify(preferences));}catch(error){console.warn('Cookie preference could not be saved:',error);}
+    if(!preferences.analytics){
+      try{
+        localStorage.removeItem('pg_analytics_visitor_uuid');
+        localStorage.removeItem('pg_visitor_id');
+        sessionStorage.removeItem('pg_analytics_session_uuid');
+        sessionStorage.removeItem('pg_session_counted');
+      }catch(error){console.warn('Analytics identifiers could not be cleared:',error);}
+    }
+  };
   const api={
     getPreferences:read,
     canUseAdvertising:()=>read()?.advertising===true,
@@ -31,10 +42,10 @@
     panel.innerHTML=`
       <div class="pusoai-cookie-card">
         <div class="pusoai-cookie-kicker">PusoAI · Privacy choices</div>
-        <h2 id="pusoaiCookieTitle">Your cookie preferences</h2>
+        <h2 id="pusoaiCookieTitle">Manage your cookie preferences</h2>
         <div data-cookie-view="summary">
           <p>We use essential browser storage to keep the website working. With your permission, optional cookies or similar technologies may be used for analytics and advertising, including Google AdSense.</p>
-          <p>Choose “Accept all” to allow optional categories, or “Reject optional” to keep them off. You can change your choice anytime in Cookie Settings.</p>
+          <p>Choose “Accept all” to allow optional categories, or “Reject optional” to keep them off. You can change your choice anytime in Cookie Preferences.</p>
           <div class="pusoai-cookie-actions">
             <button type="button" class="pusoai-cookie-secondary" data-cookie-action="reject">Reject optional</button>
             <button type="button" class="pusoai-cookie-secondary" data-cookie-action="preferences">Customize</button>
@@ -48,19 +59,23 @@
           <label class="pusoai-cookie-choice"><span><b>Advertising</b><small>Optional advertising technologies, including Google AdSense.</small></span><input id="pusoaiCookieAdvertising" type="checkbox"></label>
           <div class="pusoai-cookie-actions">
             <button type="button" class="pusoai-cookie-secondary" data-cookie-action="reject">Reject optional</button>
-            <button type="button" class="pusoai-cookie-primary" data-cookie-action="save">Save preferences</button>
+            <button type="button" class="pusoai-cookie-secondary" data-cookie-action="cancel">Cancel</button>
+            <button type="button" class="pusoai-cookie-primary" data-cookie-action="save">Save my choices</button>
           </div>
         </div>
         <p class="pusoai-cookie-foot">Read our <a href="/cookie-policy.html">Cookie Policy</a> and <a href="/privacy-policy.html">Privacy Policy</a>.</p>
       </div>`;
     document.body.appendChild(panel);
+    panel.addEventListener('keydown',event=>{if(event.key==='Escape'){panel.hidden=true;}});
     panel.addEventListener('click',event=>{
+      if(event.target===panel){panel.hidden=true;return;}
       const action=event.target.closest('[data-cookie-action]')?.dataset.cookieAction;
       if(!action)return;
       if(action==='accept')closeWith({analytics:true,advertising:true});
       if(action==='reject')closeWith({analytics:false,advertising:false});
       if(action==='preferences'){panel.querySelector('[data-cookie-view="summary"]').hidden=true;panel.querySelector('[data-cookie-view="preferences"]').hidden=false;}
       if(action==='save')closeWith({analytics:panel.querySelector('#pusoaiCookieAnalytics').checked,advertising:panel.querySelector('#pusoaiCookieAdvertising').checked});
+      if(action==='cancel')panel.hidden=true;
     });
     document.getElementById('pusoaiCookieSettingsLink')?.addEventListener('click',()=>show(true));
     show(false);
