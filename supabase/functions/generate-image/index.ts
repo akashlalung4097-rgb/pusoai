@@ -323,11 +323,25 @@ Deno.serve(async (request: Request) => {
       ? result.errors.map((e: { message?: string }) => e?.message).filter(Boolean).join("; ")
       : "";
     console.error("Cloudflare Workers AI returned an error:", providerMessage || cloudflareResponse.status);
+
+    // Respect provider safety decisions: never route a prompt blocked for NSFW
+    // or other policy reasons to another provider as a way around moderation.
+    const safetyBlocked = /nsfw|content.?policy|safety.?filter|moderation|unsafe.?prompt|prompt.*blocked|blocked.*prompt/i.test(providerMessage);
+    if (safetyBlocked) {
+      return json({
+        error: "Cloudflare's content-safety filter blocked this prompt. Please revise it to a safe, non-explicit image description.",
+        code: "CONTENT_POLICY_BLOCKED",
+        provider: PROVIDER,
+      }, 422, origin);
+    }
+
     return json({
       error: providerMessage
         ? `Cloudflare AI error: ${providerMessage.slice(0, 300)}`
         : `Cloudflare Workers AI request failed (HTTP ${cloudflareResponse.status}). Check token permissions and Workers AI availability.`,
-    }, cloudflareResponse.status >= 500 ? 502 : 400, origin);
+      code: cloudflareResponse.status === 429 ? "CLOUDFLARE_RATE_LIMITED" : "CLOUDFLARE_REQUEST_FAILED",
+      provider: PROVIDER,
+    }, cloudflareResponse.status >= 500 ? 502 : cloudflareResponse.status === 429 ? 429 : 400, origin);
   }
 
   const image = result?.result?.image || result?.image;
