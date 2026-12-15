@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Google AdSense verification and Auto ads loader. -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="preload" as="script" href="/app.js?v=20261214-gemini-test-api">
+<!-- app.js is already deferred below; avoid an early high-priority preload competing with the first viewport. -->
 <meta name="theme-color" content="#050505">
 <meta name="author" content="PusoAI">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
@@ -2472,7 +2472,7 @@ footer .footer-desktop-social > a {
     <div class="hero-actions pg-hero-actions"><a class="pg-hero-primary" href="#explore">Explore gallery <span aria-hidden="true">↗</span></a><a class="pg-hero-outline" href="#user-upload">Generate with AI <span aria-hidden="true">✦</span></a><button class="secondary pg-visually-hidden" id="heroSearch" type="button">Search photos</button></div>
   </div>
   <div class="container pg-hero-bottom"><div class="pg-wallpaper-info"><span class="pg-scenery-icon" aria-hidden="true">◉</span><div><strong>A little moment of wonder</strong><small>Discover something beautiful today</small></div></div>
-    <div class="hero-card pg-featured-card" tabindex="0" role="button" aria-label="Open featured photo full size"><img id="heroImage" alt="Featured photo" loading="lazy" decoding="async" fetchpriority="low" width="245" height="130"><div class="pg-featured-eyebrow">✦ Featured photo</div><div class="hero-caption" id="heroCaption">Featured on PusoAI</div><span class="pg-featured-arrow" aria-hidden="true">↗</span></div>
+    <div class="hero-card pg-featured-card" tabindex="0" role="button" aria-label="Open featured photo full size"><img id="heroImage" alt="Featured photo" loading="eager" decoding="async" fetchpriority="high" width="245" height="130"><div class="pg-featured-eyebrow">✦ Featured photo</div><div class="hero-caption" id="heroCaption">Featured on PusoAI</div><span class="pg-featured-arrow" aria-hidden="true">↗</span></div>
   </div>
   <div class="pg-hero-scroll" aria-hidden="true">SCROLL TO DISCOVER <span>↓</span></div>
 </section>
