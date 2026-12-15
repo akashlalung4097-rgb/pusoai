@@ -3460,7 +3460,8 @@ async function applyAdSenseSettings(settings=data.settings||{}){
   const host=document.getElementById('pusoaiAdUnitHost');
   // Fail closed: a stale browser cache must not activate ads when the shared
   // owner-controlled settings did not load successfully from Supabase.
-  const enabled=settings.adsenseEnabled===true&&CLOUD_ENABLED&&!!sbClient&&!sharedSettingsLoadError;
+  const consentAllowsAds=window.PusoAICookieConsent?.canUseAdvertising?.()===true;
+  const enabled=settings.adsenseEnabled===true&&CLOUD_ENABLED&&!!sbClient&&!sharedSettingsLoadError&&consentAllowsAds;
   const publisher=String(settings.adsensePublisher||'').trim();
   const slot=String(settings.adsenseSlot||'').trim();
   if(!enabled){
@@ -3468,7 +3469,7 @@ async function applyAdSenseSettings(settings=data.settings||{}){
     if(host)host.replaceChildren();
     const message=settings.adsenseEnabled===true
       ?'AdSense is paused until shared Supabase settings load successfully.'
-      :'AdSense is disabled. Refresh the public page after saving to stop any previously injected Auto ads.';
+      :(!consentAllowsAds?'Optional advertising is paused until the visitor accepts advertising cookies.':'AdSense is disabled. Refresh the public page after saving to stop any previously injected Auto ads.');
     setAdSenseStatus(message);
     return;
   }
@@ -3519,6 +3520,8 @@ async function applyAdSenseSettings(settings=data.settings||{}){
     setAdSenseStatus(error?.message||'AdSense could not be initialized.',true);
   }
 }
+
+window.addEventListener('pusoai:cookie-consent-changed',()=>applyAdSenseSettings(data.settings||{}));
 
 function applySiteSettings(){
   const settings=data.settings||{};
