@@ -2437,9 +2437,9 @@ footer .footer-desktop-social > a {
 .pg-prompt-art:after{width:210px;height:210px;opacity:.4}
 .pg-prompt-art span{position:relative;z-index:1;font-size:36px;filter:drop-shadow(0 4px 12px #0008)}
 .pg-prompt-art img{position:relative;z-index:1;display:block;width:100%;height:100%;object-fit:cover}
-/* Keep the complete square inspiration photo visible without cropping. */
-.pg-art-landscape{height:auto;aspect-ratio:1/1}
-.pg-art-landscape img{object-fit:contain}
+/* Keep the full inspiration photo visible inside the 628x174-style banner without cropping. */
+.pg-art-landscape{height:174px;aspect-ratio:auto;background:#080d19}
+.pg-art-landscape img{object-fit:contain;width:100%;height:100%}
 .pg-art-landscape:before,.pg-art-landscape:after{display:none}
 .pg-art-portrait{background:linear-gradient(135deg,#714d65,#263f66)}.pg-art-product{background:linear-gradient(135deg,#566474,#162e47)}.pg-art-anime{background:linear-gradient(135deg,#804a97,#2b5d8f)}.pg-art-wildlife{background:linear-gradient(135deg,#536b53,#253c4a)}.pg-art-abstract{background:linear-gradient(135deg,#365dbe,#7541b5)}
 .pg-prompt-card-body{padding:16px}
