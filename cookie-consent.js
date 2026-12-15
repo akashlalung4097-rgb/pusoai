@@ -119,7 +119,30 @@
     body.light .pusoai-cookie-secondary:hover{background:#e2e9f8;border-color:#8ea1c8}
     body.light .pusoai-cookie-foot{color:#46536b}
     body.light .pusoai-cookie-foot a{color:#174fb5;text-decoration:underline}
-    @media(max-width:560px){.pusoai-cookie-backdrop{padding:10px}.pusoai-cookie-card{padding:20px;border-radius:18px}.pusoai-cookie-actions button{flex-basis:100%}}
+    @media(max-width:560px){
+      .pusoai-cookie-backdrop{
+        padding:8px;
+        background:rgba(2,5,15,.56);
+        -webkit-backdrop-filter:none;
+        backdrop-filter:none;
+      }
+      .pusoai-cookie-card{
+        width:100%;
+        max-height:min(72vh,560px);
+        overflow-y:auto;
+        overscroll-behavior:contain;
+        padding:14px;
+        border-radius:15px;
+        box-shadow:0 12px 36px rgba(0,0,0,.28);
+      }
+      .pusoai-cookie-kicker{font-size:10px}
+      .pusoai-cookie-card h2{margin:6px 0 8px;font-size:20px;line-height:1.25}
+      .pusoai-cookie-card p{margin:7px 0;font-size:12px;line-height:1.45}
+      .pusoai-cookie-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:11px}
+      .pusoai-cookie-actions button{min-width:0;min-height:38px;padding:8px 9px;font-size:12px;border-radius:9px}
+      .pusoai-cookie-actions button:last-child{grid-column:1/-1}
+      .pusoai-cookie-foot{font-size:11px!important}
+    }
   `;
   document.head.appendChild(css);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build,{once:true});else build();
