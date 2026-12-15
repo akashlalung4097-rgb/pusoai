@@ -707,6 +707,36 @@ body.light .admin hr{border-color:#d8dfec!important}
   #pgPreviewStage #userPhotoPreview.user-upload-preview{max-height:58vh!important;object-fit:contain!important}
 }
 
+
+/* Remove the unused black area below the Gmail and Instagram icons on
+   phones and tablets, while leaving desktop footer spacing unchanged. */
+@media (max-width: 1023px) {
+  footer {
+    height: auto !important;
+    min-height: 0 !important;
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+  }
+  footer .container.footer-grid {
+    height: auto !important;
+    min-height: 0 !important;
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+    align-content: start !important;
+    row-gap: 0 !important;
+  }
+  footer .container.footer-grid > .footer-links {
+    min-height: 0 !important;
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+  }
+  footer .footer-links .footer-desktop-social {
+    height: auto !important;
+    min-height: 0 !important;
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+  }
+}
 </style>
 <style id="modern-ui-refresh">
 /* PusoAI modern UI refresh: light-first, calm contrast, responsive layout. */
