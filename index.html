@@ -1650,41 +1650,25 @@ body.ai-gen-lock{overflow:hidden;}
     border-top-color: rgba(98, 88, 232, .14);
   }
 
-  footer .footer-grid {
-    align-items: stretch;
-    gap: 26px;
-  }
-
-
-  /* Remove the entire desktop brand/tagline column and reclaim its space. */
-  footer .footer-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   footer .footer-grid > div:first-child {
     display: none !important;
   }
 
-  /* Compact desktop footer brand section */
+
+  /* Keep the two visible navigation columns exactly equal and fully visible. */
   footer .footer-grid {
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 22px;
+    align-items: stretch;
+    width: 100%;
   }
 
-  footer .footer-grid > div:first-child {
-    padding: 18px;
-  }
-
-  footer .footer-grid > div:first-child > p {
-    max-width: 30ch;
-    margin: 6px 0;
-    font-size: 12px;
-    line-height: 1.5;
-  }
-
-  footer .footer-grid > div:first-child .brand {
-    font-size: 21px;
-    line-height: 1.2;
+  footer .footer-grid > .footer-links {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    align-self: stretch;
   }
 
   footer .footer-grid > div {
