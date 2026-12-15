@@ -736,8 +736,8 @@ function renderGallery(cat='All',q='',mode='latest'){
     const mediaSrc=typeof p.src==='string'?p.src.trim():'';
     const isSkylinePanorama=p.id==='p_skyline_clouds_20261215';
     const media=p.mediaType==='video'
-      ? `<video class="gallery-media" loading="lazy" ${mediaSrc?`src="${esc(mediaSrc)}"`:''} muted playsinline preload="metadata"></video><span class="badge" style="left:auto;right:10px">VIDEO</span>`
-      : `<img class="gallery-media${isSkylinePanorama?' gallery-media-panoramic':''}" loading="lazy" decoding="async" fetchpriority="low" ${mediaSrc?`src="${esc(mediaSrc)}"`:''} alt="${esc(photoAltText(p))}">`;
+      ? `<video class="gallery-media" data-src="${esc(mediaSrc)}" muted playsinline preload="metadata"></video><span class="badge" style="left:auto;right:10px">VIDEO</span>`
+      : `<img class="gallery-media${isSkylinePanorama?' gallery-media-panoramic':''}" data-src="${esc(mediaSrc)}" loading="${i<4?'eager':'lazy'}" decoding="async" fetchpriority="${i<2?'high':'low'}" alt="${esc(photoAltText(p))}">`;
     return `<article class="photo-card${isSkylinePanorama?' photo-card-panoramic':''}" style="--card-delay:${Math.min(i,12)*45}ms"><div class="thumb${isSkylinePanorama?' thumb-panoramic':''}" data-photo-open="${esc(p.id)}" role="button" tabindex="0" aria-label="Open full-size photo: ${esc(p.name)}">${media}<span class="badge">${esc(p.category)}</span>${p.featured?'<span class="badge" style="left:auto;right:10px">Featured</span>':''}${p.overlay?`<span style="position:absolute;left:50%;bottom:12px;transform:translateX(-50%);color:${esc(p.overlayColor||'#fff')};font-weight:800;background:#0008;padding:6px 12px;border-radius:999px;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis">${esc(p.overlay)}</span>`:''}</div><div class="photo-metrics" role="group" aria-label="Photo views"><span class="glass-metric view-metric" role="img" aria-label="${Number(p.views)||0} views"><span class="metric-icon" aria-hidden="true">👁</span><span class="metric-count">${Number(p.views)||0}</span></span></div><div class="card-actions" role="group" aria-label="Photo actions"><button type="button" data-act="share" data-id="${esc(p.id)}" aria-label="Share photo" title="Share">↗</button><button type="button" data-act="comment" data-id="${esc(p.id)}" aria-label="Open photo comments" title="Comments">💬</button></div><div class="photo-caption"><a href="${esc(photoPublicUrl(p))}" title="Open ${esc(p.name)} on PusoAI">${esc(p.name)}</a><span>${esc(p.category)}</span></div></article>`
   }).join(''):(CLOUD_ENABLED&&remotePhotoLoadError&&!photos.length
     ? `<div class="empty cloud-load-error" style="grid-column:1/-1"><b>Photos could not load from cloud.</b><p style="margin:8px 0">${esc(remotePhotoLoadError)}</p><button class="primary" id="retryCloudPhotos">Retry loading photos</button></div>`
@@ -760,15 +760,20 @@ function renderGallery(cat='All',q='',mode='latest'){
         thumb.appendChild(label);
       }
     };
-    if(!media.getAttribute('src')){failed();return;}
+    const source=media.getAttribute('data-src')||'';
+    if(!source){failed();return;}
     if(media.tagName==='VIDEO'){
       media.addEventListener('loadedmetadata',ready,{once:true});
       media.addEventListener('loadeddata',ready,{once:true});
       media.addEventListener('error',failed,{once:true});
+      media.src=source;
       if(media.readyState>=1)ready();
     }else{
       media.addEventListener('load',ready,{once:true});
       media.addEventListener('error',failed,{once:true});
+      // Register listeners before starting the request. This handles fast or
+      // cached media without leaving gallery cards stuck in the dark placeholder.
+      media.src=source;
       if(media.complete){if(media.naturalWidth>0)ready();else failed();}
     }
   });
