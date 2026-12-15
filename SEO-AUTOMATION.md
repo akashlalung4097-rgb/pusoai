@@ -9,10 +9,13 @@ This repository includes a lightweight technical SEO audit.
 - On demand from GitHub Actions → **PusoAI Technical SEO Audit** → **Run workflow**.
 
 The workflow checks:
-- XML syntax and public-host URLs in `sitemap.xml` and `image-sitemap.xml`.
-- Sitemap declarations in `robots.txt`.
-- Root-level HTML page titles, meta descriptions and canonical URLs.
-- Accidental `noindex` directives.
+- XML syntax, duplicate URLs, canonical hosts and page coverage in `sitemap.xml`.
+- Image sitemap structure, supported image fields, URL validity and external image hosts.
+- Sitemap declarations and the explicit GPTBot crawler policy in `robots.txt`.
+- Root and generated photo-page titles, descriptions, canonical URLs and indexability.
+- Duplicate canonical URLs, image alt attributes, responsive viewport and H1 presence.
+- Open Graph / Twitter metadata and JSON-LD JSON syntax.
+- Noindex photo pages are excluded from the main sitemap.
 
 The report appears in the GitHub Actions run summary. Warnings need human review; the audit deliberately does not rewrite page content or publish low-quality SEO text automatically.
 
