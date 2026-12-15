@@ -1826,3 +1826,41 @@ body.light #studio .pg-empty-tip{background:#f3f7ff!important;border-color:#d9e4
   .pg-generator-orb:before { inset: -3px; }
   .pg-generator-orb:after { inset: -5px; }
 }
+
+
+/* Compact the full "Create your image" header card on tablets and phones only. */
+@media (max-width: 1050px) {
+  .pg-generator-panel {
+    padding: 12px 12px 10px !important;
+  }
+  .pg-generator-heading {
+    gap: 9px !important;
+    padding: 0 0 10px !important;
+    margin-bottom: 10px !important;
+  }
+  .pg-generator-heading h2 {
+    font-size: 14px !important;
+    line-height: 1.25 !important;
+    margin: 2px 0 !important;
+  }
+  .pg-generator-heading p {
+    font-size: 10px !important;
+    line-height: 1.35 !important;
+  }
+}
+@media (max-width: 600px) {
+  .pg-generator-panel {
+    padding: 10px 10px 9px !important;
+  }
+  .pg-generator-heading {
+    gap: 8px !important;
+    padding-bottom: 8px !important;
+    margin-bottom: 8px !important;
+  }
+  .pg-generator-heading h2 {
+    font-size: 13px !important;
+  }
+  .pg-generator-heading p {
+    font-size: 9px !important;
+  }
+}
