@@ -392,18 +392,20 @@ Deno.serve(async (request: Request) => {
           ? result.errors.map((e: { message?: string }) => e?.message).filter(Boolean).join("; ")
           : "";
         cloudflareFailure = providerMessage || `Cloudflare request failed (HTTP ${cloudflareResponse.status}).`;
-        // Do not send a prompt blocked by Cloudflare's safety system to Gemini.
-        // Provider moderation decisions must not be bypassed by automatic fallback.
-        if (/nsfw|content.?policy|safety.?filter|moderation|unsafe.?prompt|prompt.*blocked|blocked.*prompt/i.test(cloudflareFailure)) {
-          return json({
-            error: "Cloudflare's content-safety filter blocked this prompt. Please revise it to a safe, non-explicit image description.",
-            code: "CONTENT_POLICY_BLOCKED",
-            provider: "cloudflare_workers_ai",
-          }, 422, origin);
-        }
       }
     } catch (error) {
       cloudflareFailure = error instanceof Error ? error.message : "Cloudflare network request failed.";
+    }
+
+    // Apply the moderation guard to both HTTP error responses and thrown AiError
+    // exceptions. Cloudflare can report NSFW prompts through either path; never
+    // send a moderation-blocked prompt to Gemini as an automatic fallback.
+    if (/nsfw|content.?policy|safety.?filter|moderation|unsafe.?prompt|prompt.*blocked|blocked.*prompt/i.test(cloudflareFailure)) {
+      return json({
+        error: "Cloudflare's content-safety filter blocked this prompt. Please revise it to a safe, non-explicit image description.",
+        code: "CONTENT_POLICY_BLOCKED",
+        provider: "cloudflare_workers_ai",
+      }, 422, origin);
     }
     console.warn("Cloudflare generation failed; checking Gemini fallback:", cloudflareFailure);
   }
