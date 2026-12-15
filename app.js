@@ -1345,6 +1345,23 @@ function updateHeroFeatured(){
 function setupUserUpload(){
   const form=document.getElementById('userPhotoForm');
   const fileInput=document.getElementById('userPhotoFile');
+  if(!form||!fileInput)return;
+  const generateButton=document.getElementById('generateAiImage');
+  const retryButton=document.getElementById('retryAiGeneration');
+  if(generateButton&&generateButton.dataset.aiGenerateBound!=='1'){
+    generateButton.dataset.aiGenerateBound='1';
+    generateButton.addEventListener('click',event=>{
+      event.preventDefault();
+      if(!generateButton.disabled)void generateAiImage();
+    });
+  }
+  if(retryButton&&retryButton.dataset.aiRetryBound!=='1'){
+    retryButton.dataset.aiRetryBound='1';
+    retryButton.addEventListener('click',event=>{
+      event.preventDefault();
+      if(!retryButton.disabled)void generateAiImage();
+    });
+  }
   const preview=document.getElementById('userPhotoPreview');
   const status=document.getElementById('userPhotoStatus');
   const cancelGenerationBtn=document.getElementById('cancelAiGeneration');
@@ -1369,7 +1386,6 @@ function setupUserUpload(){
   previewShareBtn?.addEventListener('click',async()=>{const file=generatedImageFile||fileInput.files?.[0];try{if(file&&navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){await navigator.share({title:'PusoAI image',files:[file]});}else if(navigator.share){await navigator.share({title:'PusoAI Live Preview',text:'View my image on PusoAI',url:location.href});}else if(navigator.clipboard){await navigator.clipboard.writeText(location.href);status.textContent='PusoAI page link copied. To share the image file, download it first.';}else{status.textContent='Sharing is not supported by this browser. Download the image to share it.';}}catch(error){if(error?.name!=='AbortError')status.textContent='Could not share from this browser. Download the image and share it manually.';}});
   document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.getElementById('pgPreviewStage')?.classList.remove('preview-fullscreen-fallback');});
   const modeHint=document.getElementById('aiModeHint');
-  if(!form||!fileInput)return;
   const userAgent=String(navigator.userAgent||'');
   const isAppleTablet=navigator.platform==='MacIntel'&&Number(navigator.maxTouchPoints||0)>1;
   const isMobileOrTablet=/Android|iPhone|iPad|iPod/i.test(userAgent)||isAppleTablet;
@@ -1658,8 +1674,6 @@ function setupUserUpload(){
       option.setAttribute('aria-pressed',selected?'true':'false');
     });
   });
-  document.getElementById('generateAiImage')?.addEventListener('click',generateAiImage);
-  document.getElementById('retryAiGeneration')?.addEventListener('click',generateAiImage);
   document.getElementById('aiGenCancel')?.addEventListener('click',()=>cancelGenerationBtn?.click());
   cancelGenerationBtn?.addEventListener('click',()=>{
     if(aiGenerationController){
@@ -1850,9 +1864,38 @@ async function generateAiImage(){
   const modeHint=document.getElementById('aiModeHint');
   const errorPanel=document.getElementById('aiGenerationError');
   const selectedReference=fileInput?.files?.[0]||null;
-  if(!CLOUD_ENABLED||!sbClient){status.textContent='AI image generation is not configured. Please contact the site owner.';showAiGenerationError('AI generation is not configured. Check the Supabase connection and deployed generate-image function.');return;}
-  if(basePromptText.length<5||basePromptText.length>1500){status.textContent='Enter a prompt between 5 and 1,500 characters.';return;}
-  if(aiGenerationController){status.textContent='AI image generation is already running.';return;}
+  if(!CLOUD_ENABLED){
+    const message='AI image generation is not configured. Check the Supabase project URL and publishable key.';
+    status.textContent=message;
+    showAiGenerationError(message);
+    return;
+  }
+  if(basePromptText.length<5||basePromptText.length>1500){
+    status.textContent='Enter a prompt between 5 and 1,500 characters.';
+    document.getElementById('userPhotoPrompt')?.focus();
+    return;
+  }
+  if(aiGenerationController){
+    status.textContent='AI image generation is already running.';
+    return;
+  }
+  if(!sbClient){
+    const connectingLabel=btn?.textContent||'Generate image';
+    if(btn){btn.disabled=true;btn.textContent='Connecting…';}
+    status.textContent='Connecting to the AI service…';
+    try{
+      await loadSupabaseLibrary();
+      initializeSupabaseClient();
+      if(!sbClient)throw new Error('Supabase client could not be initialized. Please refresh and try again.');
+    }catch(connectionError){
+      const message=connectionError?.message||'Could not connect to the AI service. Check your internet connection and refresh.';
+      status.textContent='AI service connection failed: '+message;
+      showAiGenerationError(message);
+      return;
+    }finally{
+      if(btn){btn.disabled=false;btn.textContent=connectingLabel;}
+    }
+  }
   // Never allow a previous result to be submitted after a new generation fails.
   // Keep the selected reference preview visible; only clear a previous generated result.
   generatedImageFile=null;
