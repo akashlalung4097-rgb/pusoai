@@ -998,8 +998,6 @@ function showModal(){
   document.getElementById('modalTitle').textContent=p.name;
   document.getElementById('modalCaption').textContent=p.caption||'';
   document.getElementById('modalTags').textContent=p.tags||'';
-  const photoTextField=document.getElementById('photoTextContent');
-  if(photoTextField)photoTextField.value=[p.name||'',p.caption||'',p.tags||''].map(v=>String(v).trim()).filter(Boolean).join('\n\n');
   renderComments(p);if(CLOUD_ENABLED&&sbClient)loadSharedCommentsForPhoto(p).then(()=>{if(!document.getElementById('photoModal').classList.contains('hidden')&&currentList[currentIndex]?.id===p.id)renderComments(p)});zoom=1;applyZoom();
   document.getElementById('modalDownload').disabled=!p.download;
   document.getElementById('modalDownload').textContent=p.download?'↓ Download':'Download disabled';
@@ -1010,47 +1008,7 @@ function showModal(){
   document.getElementById('shareTelegram').href='https://t.me/share/url?url='+encodeURIComponent(u)+'&text='+encodeURIComponent(p.name);
   updateStats();
 }
-function copyCurrentPhotoText(){
-  const p=currentList[currentIndex];
-  if(!p)return;
-  const text=[p.name||'',p.caption||'',p.tags||''].map(v=>String(v).trim()).filter(Boolean).join('\n\n');
-  if(!text)return toast('No photo text to copy.');
-  const panel=document.getElementById('photoTextPanel');
-  const field=document.getElementById('photoTextContent');
-  const trigger=document.getElementById('modalCopyText');
-  if(!panel||!field)return;
-  field.value=text;
-  panel.classList.remove('hidden');
-  trigger?.setAttribute('aria-expanded','true');
-  const status=document.getElementById('photoTextCopyStatus');
-  if(status)status.textContent='Full photo text is ready. Use Copy Full Text to copy everything.';
-  panel.scrollIntoView({behavior:'smooth',block:'nearest'});
-}
-async function copyPhotoTextFromBox(){
-  const field=document.getElementById('photoTextContent');
-  const status=document.getElementById('photoTextCopyStatus');
-  if(!field||!field.value.trim())return toast('No photo text to copy.');
-  try{
-    if(navigator.clipboard&&window.isSecureContext){
-      await navigator.clipboard.writeText(field.value);
-    }else{
-      field.focus();
-      field.select();
-      const copied=document.execCommand('copy');
-      field.setSelectionRange(0,0);
-      if(!copied)throw new Error('Clipboard access was blocked.');
-    }
-    if(status)status.textContent='Copied successfully. The complete photo text is on your clipboard.';
-    toast('Photo text copied!');
-  }catch(error){
-    console.warn('Copy photo text failed:',error);
-    field.focus();
-    field.select();
-    if(status)status.textContent='Select the highlighted text and copy it manually using Ctrl+C or your device copy command.';
-    toast('Could not copy automatically. The text is selected for manual copying.');
-  }
-}
-async function togglePhotoFullscreen(){
+
   const view=document.querySelector('#photoModal .photo-view');
   const btn=document.getElementById('fullscreenPhoto');
   if(!view||!btn)return;
@@ -2390,7 +2348,7 @@ const submissionPreviewModal=document.getElementById('submissionPreviewModal');
 const closeSubmissionPreview=()=>{submissionPreviewModal?.classList.add('hidden');const image=document.getElementById('submissionPreviewImage');if(image)image.removeAttribute('src')};
 document.getElementById('closeSubmissionPreview')?.addEventListener('click',closeSubmissionPreview);
 submissionPreviewModal?.addEventListener('click',e=>{if(e.target===submissionPreviewModal)closeSubmissionPreview()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&submissionPreviewModal&&!submissionPreviewModal.classList.contains('hidden'))closeSubmissionPreview()});document.getElementById('prevPhoto').onclick=()=>{currentIndex=(currentIndex-1+currentList.length)%currentList.length;showModal()};document.getElementById('nextPhoto').onclick=()=>{currentIndex=(currentIndex+1)%currentList.length;showModal()};document.getElementById('modalShare').onclick=()=>document.getElementById('shareMenu').classList.toggle('hidden');document.getElementById('modalCopy').onclick=async()=>{const p=currentList[currentIndex];if(!p)return;const url=location.href.split('#')[0]+'#photo='+encodeURIComponent(p.id);try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(url);else{const a=document.createElement('textarea');a.value=url;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)throw new Error('Clipboard unavailable')}toast('Link copied!')}catch(e){toast('Could not copy link. Check browser permission.')}};document.getElementById('modalCopyText').onclick=copyCurrentPhotoText;document.getElementById('photoTextCopyAll').onclick=copyPhotoTextFromBox;document.getElementById('fullscreenPhoto').onclick=togglePhotoFullscreen;document.addEventListener('fullscreenchange',syncFullscreenButton);document.addEventListener('webkitfullscreenchange',syncFullscreenButton);document.getElementById('modalDownload').onclick=downloadPhoto;document.getElementById('modalReport').onclick=reportCurrent;document.getElementById('commentName').value=visitor.userName||'Anonymous';document.getElementById('commentName').onchange=e=>{visitor.userName=e.target.value.trim().slice(0,40)||'Anonymous';saveVisitor()};document.getElementById('commentSend').onclick=addComment;document.getElementById('commentInput').onkeydown=e=>{if(e.key==='Enter')addComment()};const adminBtn=document.getElementById('adminOpen');const updateOwnerAdminVisibility=()=>{const ownerRoute=location.hash.toLowerCase()==='#owner';const owner=isAdmin();adminBtn.style.display=owner&&ownerRoute?'inline-block':'none';const loginModal=document.getElementById('login');if(owner)loginModal.classList.remove('open');else if(ownerRoute)loginModal.classList.add('open');else loginModal.classList.remove('open')};updateOwnerAdminVisibility();window.addEventListener('hashchange',updateOwnerAdminVisibility);adminBtn.onclick=()=>{if(isAdmin())openAdmin();else document.getElementById('login').classList.add('open')};document.getElementById('loginCancel').onclick=()=>{document.getElementById('login').classList.remove('open');if(location.hash.toLowerCase()==='#owner')history.replaceState(history.state,'',location.pathname+location.search);adminBtn.style.display='none'};document.getElementById('loginSubmit').onclick=login;document.getElementById('adminPass').onkeydown=e=>{if(e.key==='Enter')login()};document.getElementById('showPassword').onclick=()=>{const i=document.getElementById('adminPass');const b=document.getElementById('showPassword');const show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'Hide':'Show'};document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePhoto();document.getElementById('login').classList.remove('open')}})}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&submissionPreviewModal&&!submissionPreviewModal.classList.contains('hidden'))closeSubmissionPreview()});document.getElementById('prevPhoto').onclick=()=>{currentIndex=(currentIndex-1+currentList.length)%currentList.length;showModal()};document.getElementById('nextPhoto').onclick=()=>{currentIndex=(currentIndex+1)%currentList.length;showModal()};document.getElementById('modalShare').onclick=()=>document.getElementById('shareMenu').classList.toggle('hidden');document.getElementById('modalCopy').onclick=async()=>{const p=currentList[currentIndex];if(!p)return;const url=location.href.split('#')[0]+'#photo='+encodeURIComponent(p.id);try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(url);else{const a=document.createElement('textarea');a.value=url;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)throw new Error('Clipboard unavailable')}toast('Link copied!')}catch(e){toast('Could not copy link. Check browser permission.')}};document.getElementById('fullscreenPhoto').onclick=togglePhotoFullscreen;document.addEventListener('fullscreenchange',syncFullscreenButton);document.addEventListener('webkitfullscreenchange',syncFullscreenButton);document.getElementById('modalDownload').onclick=downloadPhoto;document.getElementById('modalReport').onclick=reportCurrent;document.getElementById('commentName').value=visitor.userName||'Anonymous';document.getElementById('commentName').onchange=e=>{visitor.userName=e.target.value.trim().slice(0,40)||'Anonymous';saveVisitor()};document.getElementById('commentSend').onclick=addComment;document.getElementById('commentInput').onkeydown=e=>{if(e.key==='Enter')addComment()};const adminBtn=document.getElementById('adminOpen');const updateOwnerAdminVisibility=()=>{const ownerRoute=location.hash.toLowerCase()==='#owner';const owner=isAdmin();adminBtn.style.display=owner&&ownerRoute?'inline-block':'none';const loginModal=document.getElementById('login');if(owner)loginModal.classList.remove('open');else if(ownerRoute)loginModal.classList.add('open');else loginModal.classList.remove('open')};updateOwnerAdminVisibility();window.addEventListener('hashchange',updateOwnerAdminVisibility);adminBtn.onclick=()=>{if(isAdmin())openAdmin();else document.getElementById('login').classList.add('open')};document.getElementById('loginCancel').onclick=()=>{document.getElementById('login').classList.remove('open');if(location.hash.toLowerCase()==='#owner')history.replaceState(history.state,'',location.pathname+location.search);adminBtn.style.display='none'};document.getElementById('loginSubmit').onclick=login;document.getElementById('adminPass').onkeydown=e=>{if(e.key==='Enter')login()};document.getElementById('showPassword').onclick=()=>{const i=document.getElementById('adminPass');const b=document.getElementById('showPassword');const show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'Hide':'Show'};document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePhoto();document.getElementById('login').classList.remove('open')}})}
 async function login(){
   const u=document.getElementById('adminUser').value.trim().toLowerCase();
   const password=document.getElementById('adminPass').value;
