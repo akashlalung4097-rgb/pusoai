@@ -1,5 +1,5 @@
 # PusoAI crawler policy
-# All compliant crawlers may access publicly available website pages.
+# Public search crawlers may access the website. GPTBot is blocked by owner preference.
 # robots.txt is a crawl preference, not a security or access-control mechanism.
 
 User-agent: *
@@ -13,9 +13,7 @@ User-agent: ChatGPT-User
 Allow: /
 
 User-agent: GPTBot
-Allow: /
-
-# Anthropic: Claude search, user-requested fetches and crawler
+Disallow: /# Anthropic: Claude search, user-requested fetches and crawler
 User-agent: Claude-SearchBot
 Allow: /
 
