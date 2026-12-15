@@ -13,7 +13,9 @@ User-agent: ChatGPT-User
 Allow: /
 
 User-agent: GPTBot
-Disallow: /# Anthropic: Claude search, user-requested fetches and crawler
+Disallow: /
+
+# Anthropic: Claude search, user-requested fetches and crawler
 User-agent: Claude-SearchBot
 Allow: /
 
@@ -32,6 +34,10 @@ Allow: /
 
 # Google: Search and generative-AI content-use token
 User-agent: Googlebot
+Allow: /
+
+# Google AdSense advertising crawler
+User-agent: Mediapartners-Google
 Allow: /
 
 User-agent: Google-Extended
