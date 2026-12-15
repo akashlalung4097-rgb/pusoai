@@ -1923,12 +1923,21 @@ async function generateAiImage(){
     }
     if(!response.ok){
       const errorData=await response.json().catch(()=>({}));
+      const rawError=String(errorData?.error||`AI service HTTP ${response.status}.`);
+      const safetyBlocked=errorData?.code==='CONTENT_POLICY_BLOCKED'||
+        /input prompt contains nsfw content|content.?policy|safety.?filter|moderation.*blocked/i.test(rawError);
+      const geminiQuotaExceeded=/gemini.{0,80}(quota|rate.?limit|http 429)|(?:quota|rate.?limit).{0,80}gemini|you exceeded your current quota|resource_exhausted/i.test(rawError);
+      const friendlyError=safetyBlocked
+        ? 'Cloudflare blocked this prompt with its content-safety filter. Please rewrite it as a safe, non-explicit image description. The safety filter cannot be bypassed.'
+        : geminiQuotaExceeded
+          ? 'Google Gemini backup is temporarily unavailable because its API quota or rate limit has been reached. Check Google AI Studio → Usage & Billing, then wait for the quota reset or enable billing if appropriate.'
+          : rawError;
       const hint=response.status===404?' Deploy the Supabase Edge Function named generate-image.':
         response.status===401?' Check the Edge Function authorization and publishable key.':
         response.status===503&&!errorData?.error?' Check the Supabase Edge Function secrets and deployment.':'';
       const resetHint=response.status===429&&errorData?.reset_at
         ? ' Reset: '+new Date(errorData.reset_at).toLocaleString()+'.':'';
-      throw new Error((errorData?.error||`AI service HTTP ${response.status}.`)+resetHint+hint);
+      throw new Error(friendlyError+resetHint+hint);
     }
     const data=await readAiGenerationResponse(response,progress=>{
       if(controller.signal.aborted){if(timedOut)throw new Error('AI image generation timed out after 120 seconds. Please retry.');throw new DOMException('AI image generation canceled.','AbortError');}
