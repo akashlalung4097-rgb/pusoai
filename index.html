@@ -1303,6 +1303,76 @@ body.ai-gen-lock{overflow:hidden;}
 @media(max-width:520px){.ai-generation-overlay{padding:14px}.ai-gen-card{border-radius:23px;padding:25px 20px}.ai-gen-icon-wrap{width:108px;height:108px;margin-bottom:18px}.ai-gen-core{width:67px;height:67px;border-radius:21px}.ai-gen-core svg{width:37px;height:37px}.ai-gen-detail{font-size:12px;min-height:38px;margin-bottom:19px}.ai-gen-error{align-items:stretch;flex-direction:column}.ai-gen-retry{width:100%}}
 @media(prefers-reduced-motion:reduce){.ai-gen-card:before,.ai-gen-ring,.ai-gen-orbit,.ai-gen-core,.ai-gen-progress-track.is-indeterminate .ai-gen-progress-bar{animation:none!important}.ai-gen-progress-track.is-indeterminate .ai-gen-progress-bar{width:65%;opacity:.8}}
 
+
+/* High-contrast AI generation overlay for Light Mode. */
+body.light .ai-generation-overlay{
+  background:radial-gradient(circle at 50% 42%,rgba(108,99,255,.10),transparent 45%),rgba(20,30,52,.42);
+}
+body.light .ai-gen-card{
+  color:#182230;
+  border-color:#c7d2e5;
+  background:linear-gradient(148deg,#ffffff 0%,#f7f9ff 58%,#f3f0ff 100%);
+  box-shadow:0 24px 80px rgba(20,35,65,.22),0 0 35px rgba(65,105,210,.08),inset 0 1px rgba(255,255,255,.95);
+}
+body.light .ai-gen-card:before{
+  opacity:.28;
+}
+body.light .ai-gen-eyebrow{
+  color:#175cd3;
+}
+body.light .ai-gen-title{
+  color:#101828;
+  text-shadow:none;
+}
+body.light .ai-gen-detail{
+  color:#475467;
+}
+body.light .ai-gen-progress-head{
+  color:#344054;
+}
+body.light .ai-gen-percent{
+  color:#172b4d;
+}
+body.light .ai-gen-progress-track{
+  background:#e7ecf5;
+  border-color:#cbd5e1;
+  box-shadow:inset 0 1px 3px rgba(16,24,40,.10);
+}
+body.light .ai-gen-footnote{
+  color:#475467;
+}
+body.light .ai-gen-footnote strong{
+  color:#182230;
+  font-weight:800;
+}
+body.light .ai-gen-cancel{
+  color:#24324a;
+  background:#eef2ff;
+  border-color:#c4cde0;
+}
+body.light .ai-gen-cancel:hover{
+  color:#123a78;
+  border-color:#6b8fd6;
+  background:#e3ebff;
+}
+body.light .ai-gen-error{
+  border-color:#fda4af;
+  background:linear-gradient(120deg,#fff1f2,#fff7f8);
+}
+body.light .ai-gen-error-copy{
+  color:#7f1d1d;
+}
+body.light .ai-gen-error-copy strong{
+  color:#b42318;
+}
+body.light .ai-gen-retry{
+  color:#fff;
+  border-color:#c2415b;
+  background:#c83252;
+}
+body.light .ai-gen-retry:hover{
+  background:#a91f3d;
+}
 </style>
 
 <style id="pusoai-admin-switch-polish">
