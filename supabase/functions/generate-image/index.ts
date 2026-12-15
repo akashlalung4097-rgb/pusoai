@@ -6,6 +6,8 @@ const ALLOWED_ORIGINS = new Set([
   "https://akashlalung4097-rgb.github.io",
   "http://localhost:5500",
   "http://127.0.0.1:5500",
+  "http://localhost:3000",
+  "http://127.0.0.1:3000",
 ]);
 
 const PROVIDER = "cloudflare_workers_ai";
@@ -119,6 +121,55 @@ async function decryptCredentials(ciphertext: string, iv: string): Promise<{ acc
   return { accountId: parsed.accountId, apiToken: parsed.apiToken };
 }
 
+
+function bytesToBase64(bytes: Uint8Array): string {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
+
+async function decryptGeminiApiKey(ciphertext: string, iv: string): Promise<string> {
+  const secret = Deno.env.get("AI_KEY_ENCRYPTION_SECRET") || "";
+  if (secret.length < 32) throw new Error("AI_KEY_ENCRYPTION_SECRET is missing or too short.");
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(secret));
+  const key = await crypto.subtle.importKey("raw", digest, { name: "AES-GCM" }, false, ["decrypt"]);
+  const plain = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: base64ToBytes(iv) },
+    key,
+    base64ToBytes(ciphertext),
+  );
+  return new TextDecoder().decode(plain).trim();
+}
+
+async function generateWithGemini(apiKey: string, prompt: string, imageBytes: Uint8Array | null): Promise<{ image: string; mimeType: string }> {
+  const parts: Record<string, unknown>[] = [{ text: prompt }];
+  if (imageBytes) {
+    parts.push({ inlineData: { mimeType: "image/jpeg", data: bytesToBase64(imageBytes) } });
+  }
+  const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent", {
+    method: "POST",
+    headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
+    body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseModalities: ["IMAGE", "TEXT"] } }),
+  });
+  const payload = await response.json().catch(() => null);
+  if (!response.ok) {
+    const message = String(payload?.error?.message || "Google Gemini image generation failed.");
+    throw new Error("Gemini API error (HTTP " + response.status + "): " + message.slice(0, 320));
+  }
+  const candidates = Array.isArray(payload?.candidates) ? payload.candidates : [];
+  for (const candidate of candidates) {
+    const candidateParts = Array.isArray(candidate?.content?.parts) ? candidate.content.parts : [];
+    for (const part of candidateParts) {
+      const data = part?.inlineData?.data || part?.inline_data?.data;
+      const mimeType = part?.inlineData?.mimeType || part?.inline_data?.mime_type || "image/png";
+      if (typeof data === "string" && data.length > 100 && String(mimeType).startsWith("image/")) {
+        return { image: data, mimeType: String(mimeType) };
+      }
+    }
+  }
+  throw new Error("Gemini returned no image. Try a different prompt or check Gemini image-model availability.");
+}
+
 function safeImageDimensions(width: unknown, height: unknown): { width: number; height: number } {
   const w = Number(width);
   const h = Number(height);
@@ -217,16 +268,36 @@ Deno.serve(async (request: Request) => {
     console.error("Cloudflare credential lookup failed:", readError.message);
     return json({ error: "Could not read the saved AI provider configuration." }, 503, origin);
   }
-  if (!saved?.ciphertext || !saved?.iv) {
-    return json({ error: "Cloudflare Workers AI is not configured. Ask the website owner to save API 2 credentials." }, 503, origin);
-  }
 
-  let credentials: { accountId: string; apiToken: string };
-  try {
-    credentials = await decryptCredentials(saved.ciphertext, saved.iv);
-  } catch (error) {
-    console.error("Cloudflare credential decryption failed:", error instanceof Error ? error.message : "unknown error");
-    return json({ error: "Could not unlock saved Cloudflare credentials. The encryption secret may have changed." }, 503, origin);
+  let credentials: { accountId: string; apiToken: string } | null = null;
+  let cloudflareSetupError = "";
+  if (saved?.ciphertext && saved?.iv) {
+    try {
+      credentials = await decryptCredentials(saved.ciphertext, saved.iv);
+    } catch (error) {
+      cloudflareSetupError = "Cloudflare credentials could not be unlocked.";
+      console.error("Cloudflare credential decryption failed:", error instanceof Error ? error.message : "unknown error");
+    }
+  }
+  const { data: geminiSaved, error: geminiReadError } = await admin
+    .from("ai_provider_secrets")
+    .select("ciphertext,iv")
+    .eq("provider", "google_gemini")
+    .maybeSingle();
+  if (geminiReadError) {
+    console.error("Gemini credential lookup failed:", geminiReadError.message);
+    return json({ error: "Could not read the saved Gemini provider configuration." }, 503, origin);
+  }
+  let geminiApiKey = "";
+  if (geminiSaved?.ciphertext && geminiSaved?.iv) {
+    try {
+      geminiApiKey = await decryptGeminiApiKey(geminiSaved.ciphertext, geminiSaved.iv);
+    } catch (error) {
+      console.error("Gemini credential decryption failed:", error instanceof Error ? error.message : "unknown error");
+    }
+  }
+  if (!credentials && !geminiApiKey) {
+    return json({ error: "No image provider is configured. Save Cloudflare Workers AI or Google Gemini in the owner Admin Panel." }, 503, origin);
   }
 
   // Consume quota in PostgreSQL before making any paid Cloudflare request.
@@ -288,67 +359,84 @@ Deno.serve(async (request: Request) => {
   }
 
   const dimensions = safeImageDimensions(body.outputWidth, body.outputHeight);
-  const model = imageB64 ? EDIT_MODEL : TEXT_MODEL;
-  const endpoint = `https://api.cloudflare.com/client/v4/accounts/${credentials.accountId}/ai/run/${model}`;
-
-  let cloudflareResponse: Response;
-  try {
-    const headers = { Authorization: `Bearer ${credentials.apiToken}` };
-
-    if (imageBytes) {
-      // Reference-photo edits use FLUX.2 Klein 9B, which accepts multipart input.
-      const form = new FormData();
-      form.append("prompt", prompt);
-      form.append("input_image_0", new Blob([imageBytes], { type: "image/jpeg" }), "reference.jpg");
-      form.append("width", String(dimensions.width));
-      form.append("height", String(dimensions.height));
-      cloudflareResponse = await fetch(endpoint, { method: "POST", headers, body: form });
-    } else {
-      // Text-only prompts use FLUX.1 Schnell. This model accepts prompt + steps;
-      // its API does not accept custom width/height fields.
-      cloudflareResponse = await fetch(endpoint, {
-        method: "POST",
-        headers: { ...headers, "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt, steps: 4 }),
-      });
+  let cloudflareFailure = cloudflareSetupError;
+  if (credentials) {
+    const model = imageB64 ? EDIT_MODEL : TEXT_MODEL;
+    const endpoint = `https://api.cloudflare.com/client/v4/accounts/${credentials.accountId}/ai/run/${model}`;
+    try {
+      const headers = { Authorization: `Bearer ${credentials.apiToken}` };
+      let cloudflareResponse: Response;
+      if (imageBytes) {
+        const form = new FormData();
+        form.append("prompt", prompt);
+        form.append("input_image_0", new Blob([imageBytes], { type: "image/jpeg" }), "reference.jpg");
+        form.append("width", String(dimensions.width));
+        form.append("height", String(dimensions.height));
+        cloudflareResponse = await fetch(endpoint, { method: "POST", headers, body: form });
+      } else {
+        cloudflareResponse = await fetch(endpoint, {
+          method: "POST",
+          headers: { ...headers, "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt, steps: 4 }),
+        });
+      }
+      const result = await cloudflareResponse.json().catch(() => null);
+      if (cloudflareResponse.ok && result?.success !== false) {
+        const image = result?.result?.image || result?.image;
+        if (typeof image === "string" && image.length > 100) {
+          return json({ b64_json: image, mime_type: "image/jpeg", provider: "cloudflare_workers_ai" }, 200, origin);
+        }
+        cloudflareFailure = "Cloudflare returned no image.";
+      } else {
+        const providerMessage = Array.isArray(result?.errors)
+          ? result.errors.map((e: { message?: string }) => e?.message).filter(Boolean).join("; ")
+          : "";
+        cloudflareFailure = providerMessage || `Cloudflare request failed (HTTP ${cloudflareResponse.status}).`;
+        // Do not send a prompt blocked by Cloudflare's safety system to Gemini.
+        // Provider moderation decisions must not be bypassed by automatic fallback.
+        if (/nsfw|content.?policy|safety.?filter|moderation|unsafe.?prompt|prompt.*blocked|blocked.*prompt/i.test(cloudflareFailure)) {
+          return json({
+            error: "Cloudflare's content-safety filter blocked this prompt. Please revise it to a safe, non-explicit image description.",
+            code: "CONTENT_POLICY_BLOCKED",
+            provider: "cloudflare_workers_ai",
+          }, 422, origin);
+        }
+      }
+    } catch (error) {
+      cloudflareFailure = error instanceof Error ? error.message : "Cloudflare network request failed.";
     }
-  } catch (error) {
-    console.error("Cloudflare request failed:", error instanceof Error ? error.message : "network error");
-    return json({ error: "Could not connect to Cloudflare Workers AI. Please try again." }, 502, origin);
+    console.warn("Cloudflare generation failed; checking Gemini fallback:", cloudflareFailure);
   }
 
-  const result = await cloudflareResponse.json().catch(() => null);
-  if (!cloudflareResponse.ok || result?.success === false) {
-    const providerMessage = Array.isArray(result?.errors)
-      ? result.errors.map((e: { message?: string }) => e?.message).filter(Boolean).join("; ")
-      : "";
-    console.error("Cloudflare Workers AI returned an error:", providerMessage || cloudflareResponse.status);
-
-    // Respect provider safety decisions: never route a prompt blocked for NSFW
-    // or other policy reasons to another provider as a way around moderation.
-    const safetyBlocked = /nsfw|content.?policy|safety.?filter|moderation|unsafe.?prompt|prompt.*blocked|blocked.*prompt/i.test(providerMessage);
-    if (safetyBlocked) {
+  if (geminiApiKey) {
+    try {
+      const generated = await generateWithGemini(geminiApiKey, prompt, imageBytes);
       return json({
-        error: "Cloudflare's content-safety filter blocked this prompt. Please revise it to a safe, non-explicit image description.",
-        code: "CONTENT_POLICY_BLOCKED",
-        provider: PROVIDER,
-      }, 422, origin);
+        b64_json: generated.image,
+        mime_type: generated.mimeType,
+        provider: "google_gemini",
+        fallback: Boolean(credentials),
+      }, 200, origin);
+    } catch (error) {
+      const geminiMessage = error instanceof Error ? error.message : "Gemini image generation failed.";
+      console.error("Gemini fallback failed:", geminiMessage);
+      const quotaExceeded = /HTTP 429|quota|rate.?limit|resource_exhausted/i.test(geminiMessage);
+      const userMessage = quotaExceeded
+        ? "Google Gemini backup is temporarily unavailable because its API quota or rate limit has been reached. Check Google AI Studio Usage & Billing, then wait for the quota reset or enable billing if appropriate."
+        : cloudflareFailure
+          ? `Cloudflare failed: ${cloudflareFailure.slice(0, 180)} Gemini fallback failed: ${geminiMessage.slice(0, 260)}`
+          : geminiMessage;
+      return json({
+        error: userMessage,
+        code: quotaExceeded ? "GEMINI_QUOTA_EXCEEDED" : "GEMINI_FALLBACK_FAILED",
+        provider: "google_gemini",
+      }, quotaExceeded ? 429 : 502, origin);
     }
-
-    return json({
-      error: providerMessage
-        ? `Cloudflare AI error: ${providerMessage.slice(0, 300)}`
-        : `Cloudflare Workers AI request failed (HTTP ${cloudflareResponse.status}). Check token permissions and Workers AI availability.`,
-      code: cloudflareResponse.status === 429 ? "CLOUDFLARE_RATE_LIMITED" : "CLOUDFLARE_REQUEST_FAILED",
-      provider: PROVIDER,
-    }, cloudflareResponse.status >= 500 ? 502 : cloudflareResponse.status === 429 ? 429 : 400, origin);
   }
 
-  const image = result?.result?.image || result?.image;
-  if (typeof image !== "string" || image.length < 100) {
-    console.error("Cloudflare response did not contain an image.");
-    return json({ error: "Cloudflare returned no image. Please try again." }, 502, origin);
-  }
-
-  return json({ b64_json: image, mime_type: "image/jpeg" }, 200, origin);
+  return json({
+    error: cloudflareFailure
+      ? `Cloudflare Workers AI failed: ${cloudflareFailure.slice(0, 300)} Gemini is not configured as a fallback.`
+      : "No image provider is configured.",
+  }, 502, origin);
 });
