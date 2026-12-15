@@ -1015,6 +1015,7 @@ function showModal(){
   updateStats();
 }
 
+async function togglePhotoFullscreen(){
   const view=document.querySelector('#photoModal .photo-view');
   const btn=document.getElementById('fullscreenPhoto');
   if(!view||!btn)return;
