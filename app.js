@@ -2223,6 +2223,7 @@ async function submitUserPhoto(event){
 
 const PUSOAI_NOTIFICATIONS_KEY='pusoai_notifications_v1';
 const PUSOAI_NOTIFICATION_RETENTION_MS=5*24*60*60*1000;
+const PUSOAI_NOTIFICATION_MAX_ITEMS=5;
 let pusoaiNotifications=[];
 function prunePusoaiNotifications(){
   const cutoff=Date.now()-PUSOAI_NOTIFICATION_RETENTION_MS;
@@ -2230,7 +2231,7 @@ function prunePusoaiNotifications(){
   pusoaiNotifications=pusoaiNotifications.filter(item=>{
     const createdAt=Number(item&&item.createdAt);
     return Number.isFinite(createdAt)&&createdAt>cutoff;
-  }).slice(0,60);
+  }).slice(0,PUSOAI_NOTIFICATION_MAX_ITEMS);
   return pusoaiNotifications.length!==previousCount;
 }
 function loadPusoaiNotifications(){
@@ -2243,7 +2244,7 @@ function loadPusoaiNotifications(){
 }
 function savePusoaiNotifications(){
   prunePusoaiNotifications();
-  const serialized=JSON.stringify(pusoaiNotifications.slice(0,60));
+  const serialized=JSON.stringify(pusoaiNotifications.slice(0,PUSOAI_NOTIFICATION_MAX_ITEMS));
   // Fall back to tab-session storage when local storage is blocked or full.
   // This keeps the bell functional without pretending that private-mode data
   // will sync to other tabs or devices.
@@ -2267,7 +2268,7 @@ function renderPusoaiNotifications(){
 }
 function addPusoaiNotification(type,title,message,options={}){
   const item={id:'notice_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),type,title,message:String(message||'').slice(0,220),createdAt:Date.now(),read:false};
-  pusoaiNotifications.unshift(item);pusoaiNotifications=pusoaiNotifications.slice(0,60);savePusoaiNotifications();renderPusoaiNotifications();
+  pusoaiNotifications.unshift(item);pusoaiNotifications=pusoaiNotifications.slice(0,PUSOAI_NOTIFICATION_MAX_ITEMS);savePusoaiNotifications();renderPusoaiNotifications();
   if(options.browserAlert&&'Notification'in window&&Notification.permission==='granted'){try{new Notification(title,{body:item.message,icon:'/favicon.ico'});}catch(_error){}}
 }
 function setupPusoaiNotificationCenter(){
