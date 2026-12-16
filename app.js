@@ -200,8 +200,8 @@ function setSharedSettingsStatus(message,isError=false){
 }
 function sharedSettingsErrorMessage(error){
   const message=String(error?.message||error||'Unknown Supabase error');
-  if(/relation .* does not exist|could not find the table|schema cache/i.test(message))return 'Supabase table "site_settings" is missing. Run SUPABASE_FULL_SETUP_FINAL.sql in the Supabase SQL Editor, then refresh this page.';
-  if(/row.level security|permission denied|not authorized|unauthorized|403|policy/i.test(message))return 'Supabase blocked this settings request. Check the SELECT/UPDATE RLS policies from SUPABASE_FULL_SETUP_FINAL.sql and confirm the owner is signed in.';
+  if(/relation .* does not exist|could not find the table|schema cache/i.test(message))return 'The Supabase site_settings table is missing. Check that the public database schema and its migrations are applied, then refresh this page.';
+  if(/row.level security|permission denied|not authorized|unauthorized|403|policy/i.test(message))return 'Supabase blocked this settings request. Confirm the website owner is signed in and that site_settings has the required SELECT, INSERT and UPDATE owner policies.';
   if(/failed to fetch|networkerror|load failed/i.test(message))return 'Could not reach Supabase. Check the network and Supabase project status.';
   return message;
 }
@@ -212,9 +212,9 @@ async function loadSharedSettings(){
       .select('settings').eq('id','global').maybeSingle();
     if(error)throw error;
     if(!row||!row.settings||typeof row.settings!=='object'||Array.isArray(row.settings)){
-      sharedSettingsLoadError='No shared settings row exists yet. Run SUPABASE_FULL_SETUP_FINAL.sql in Supabase SQL Editor.';
+      sharedSettingsLoadError='Shared settings have not been initialized yet. Sign in as the website owner and save any setting to create the shared settings record.';
       data.settings={...normalizeSiteSettings(data.settings),adsenseEnabled:false};
-      setSharedSettingsStatus(sharedSettingsLoadError,true);
+      setSharedSettingsStatus(sharedSettingsLoadError,false);
       return false;
     }
     data.settings=normalizeSiteSettings(row.settings);
@@ -484,9 +484,9 @@ async function syncRemotePhoto(p){
 }
 function uploadErrorMessage(error,area='photo upload'){
   const raw=String(error?.message||error||'Unknown error');
-  if(/bucket not found/i.test(raw))return `Supabase Storage bucket is missing. Run SUPABASE_FULL_SETUP_FINAL.sql in your Supabase SQL Editor (for ${area}).`;
-  if(/row.level security|permission denied|not authorized|unauthorized|403|policy/i.test(raw))return `Upload permission denied. Run SUPABASE_FULL_SETUP_FINAL.sql, verify owner login and Storage policies. (${raw})`;
-  if(/relation .* does not exist|could not find the table|schema cache/i.test(raw))return `Database table is missing. Run SUPABASE_FULL_SETUP_FINAL.sql and refresh. (${raw})`;
+  if(/bucket not found/i.test(raw))return `The Supabase Storage bucket needed for ${area} was not found. Check the configured bucket name and create or restore that bucket in Supabase Storage.`;
+  if(/row.level security|permission denied|not authorized|unauthorized|403|policy/i.test(raw))return `Supabase denied this ${area}. Verify the owner session and the relevant Storage upload policies. (${raw})`;
+  if(/relation .* does not exist|could not find the table|schema cache/i.test(raw))return `A required Supabase table is missing. Check the applied database migrations and refresh the Supabase schema cache. (${raw})`;
   if(/payload too large|size.*exceed|maximum file size|413/i.test(raw))return 'File exceeds the Supabase Storage size limit. Use an image under 10 MB or video under 20 MB.';
   if(/failed to fetch|networkerror|load failed/i.test(raw))return 'Network connection failed. Check internet, Supabase project status and browser extensions.';
   return raw;
@@ -1189,7 +1189,7 @@ async function syncPhotoInteraction(photo,action){
   if(error)throw error;
   return counts;
 }
-function showAnalyticsSetupHint(){if(isAdmin()&&analyticsMode!=='ready'){const el=document.getElementById('analyticsStatus');if(el)el.textContent='Run SUPABASE_FULL_SETUP_FINAL.sql to enable shared metrics';}}
+function showAnalyticsSetupHint(){if(isAdmin()&&analyticsMode!=='ready'){const el=document.getElementById('analyticsStatus');if(el)el.textContent='Shared analytics are unavailable. Check visitor_events access and the pg_analytics_dashboard function in Supabase.';}}
 function fmtAnalytics(value){return Number(value||0).toLocaleString()}
 function normalizeAnalyticsData(raw){
   const empty={pageViews:0,photoViews:0,downloads:0,likes:0,uniqueVisitors:0,sessions:0,today:0};
@@ -1292,7 +1292,7 @@ function renderAnalyticsDashboard(){
   const remote=analyticsMode==='ready'||(analyticsMode==='loading'&&!!analyticsData);
   const payload=remote?analyticsData:localAnalyticsFallback();const s=payload.summary;
   const realtimeLabel=analyticsRealtimeState==='connected'?' · Realtime connected':analyticsRealtimeState==='connecting'?' · Realtime connecting (15s backup)':' · 15s auto-refresh';
-  const statusMsg=remote?(analyticsMode==='loading'?'Updating Supabase data':'Live Supabase data')+realtimeLabel:analyticsMode==='loading'?'Updating traffic…':'Local browser data only — run SUPABASE_FULL_SETUP_FINAL.sql';
+  const statusMsg=remote?(analyticsMode==='loading'?'Updating Supabase data':'Live Supabase data')+realtimeLabel:analyticsMode==='loading'?'Updating traffic…':'Local browser data only — shared analytics are unavailable';
   for(const id of ['analyticsStatus','usersTrafficStatus']){const el=document.getElementById(id);if(!el)continue;el.textContent=statusMsg;el.classList.remove('ready','error');if(remote)el.classList.add('ready');else if(analyticsMode==='unavailable')el.classList.add('error');el.title=analyticsError||(analyticsLastLoaded?'Last updated '+new Date(analyticsLastLoaded).toLocaleString():'Waiting for the first cloud refresh');}
   for(const [id,value] of Object.entries({dVisitors:s.uniqueVisitors,dPageViews:s.pageViews,dSessions:s.sessions,dToday:s.today,uVisitors:s.uniqueVisitors,uPageViews:s.pageViews,uPhotoViews:s.photoViews,uSessions:s.sessions})){
     const el=document.getElementById(id);if(el)el.textContent=fmtAnalytics(value);
