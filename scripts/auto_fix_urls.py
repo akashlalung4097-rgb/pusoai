@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Safely normalize PusoAI sitemap URLs and internal links."""
+# Uses only Python standard-library modules so GitHub Actions needs no package install.
 from __future__ import annotations
 import argparse
 import concurrent.futures
