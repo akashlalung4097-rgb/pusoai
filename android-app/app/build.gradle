@@ -1,0 +1,35 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.pusoai.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.pusoai.app'
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.1'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// Kotlin 1.8+ bundles the JDK 7/8 extensions in kotlin-stdlib.
+// Older transitive AndroidX dependencies can otherwise pull the legacy
+// split artifacts alongside the merged stdlib and cause duplicate classes.
+configurations.configureEach {
+    exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'
+    exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.activity:activity:1.9.3'
+    implementation 'androidx.core:core:1.15.0'
+}
