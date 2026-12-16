@@ -1,0 +1,4 @@
+{
+  "_comment": "Add the exact old Search Console URL and its real replacement under redirects. Targets must be live HTTPS pages on pusoai.online. Keep empty when no verified replacement is known.",
+  "redirects": {}
+}
