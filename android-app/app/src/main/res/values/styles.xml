@@ -1,5 +1,7 @@
 <resources>
-    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <!-- AppCompatActivity requires an AppCompat theme; using a platform-only
+         Theme.Material parent causes an immediate startup crash. -->
+    <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>
         <item name="android:colorAccent">#7C5CFF</item>
         <item name="android:navigationBarColor">#080B16</item>
