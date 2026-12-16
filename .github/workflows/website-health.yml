@@ -58,6 +58,10 @@ jobs:
           node --check app.js
           node --check studio.js
           node --check cookie-consent.js
+          node --check photo-name-generator.js
+
+      - name: Test automatic photo-name generation
+        run: node scripts/test_photo_name_generator.js
 
       - name: Check inline JavaScript in homepage
         run: |
