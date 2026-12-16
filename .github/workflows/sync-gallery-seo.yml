@@ -57,7 +57,8 @@ jobs:
           const fs = require('node:fs');
           const path = require('node:path');
 
-          const html = fs.readFileSync('index.html', 'utf8');
+          let html = fs.readFileSync('index.html', 'utf8');
+          const originalIndexHtml = html;
           const appSource = fs.existsSync('app.js') ? fs.readFileSync('app.js', 'utf8') : '';
           const configSource = `${html}\n${appSource}`;
           const urlMatch = configSource.match(/const SUPABASE_URL\s*=\s*['"]([^'"]+)['"]/);
@@ -100,7 +101,7 @@ jobs:
             const pageSize = 1000;
             for (let offset = 0; ; offset += pageSize) {
               const query = new URLSearchParams({
-                select: 'id,name,category,caption,tags,src,media_type,created',
+                select: 'id,name,category,caption,tags,src,media_type,created,featured',
                 order: 'created.desc,id.asc'
               });
               const response = await fetch(`${supabaseUrl}/rest/v1/photos?${query}`, {
@@ -397,10 +398,38 @@ jobs:
               catch { return false; }
             });
 
+            // Match app.js: prefer the featured non-video photo, otherwise the
+            // newest available non-video photo. Preload it from the document head
+            // so the browser starts the image request before deferred JS/Supabase.
+            const heroPhoto = images.find(photo => photo.featured === true) || images[0] || null;
+            let heroImageUrl = '';
+            if (heroPhoto?.src) {
+              try {
+                const candidate = new URL(String(heroPhoto.src));
+                if (candidate.protocol === 'https:') heroImageUrl = candidate.href;
+              } catch (_) {
+                // An invalid or non-HTTPS image URL is not eligible for preload.
+              }
+            }
+
+            const preloadMarker = '<!-- PusoAI featured image preload is managed by the gallery SEO sync workflow. -->';
+            if (!html.includes(preloadMarker)) {
+              throw new Error('Missing PusoAI featured-image preload marker in index.html.');
+            }
+            // Replace only this workflow-owned link; leave every other preload intact.
+            html = html.replace(/\s*<link\b(?=[^>]*\bid=["']pusoai-featured-image-preload["'])[^>]*>\s*/gi, '\n');
+            if (heroImageUrl) {
+              const preloadTag = '<link rel="preload" as="image" href="' + escapeHtml(heroImageUrl) + '" fetchpriority="high" id="pusoai-featured-image-preload">';
+              html = html.replace(preloadMarker, preloadMarker + '\n' + preloadTag);
+            }
+            const heroPreloadChanged = html !== originalIndexHtml;
+            if (heroPreloadChanged) fs.writeFileSync('index.html', html);
+
             const photoRoot = path.join(process.cwd(), 'photos');
             fs.mkdirSync(photoRoot, { recursive: true });
             const desiredPaths = new Set();
             const changedUrls = [];
+            if (heroPreloadChanged) changedUrls.push(`${site}/`);
             const imageUrls = [];
             const sitemapUrls = [];
 
@@ -502,6 +531,7 @@ jobs:
 
             fs.writeFileSync('/tmp/pusoai-indexnow-urls.json', JSON.stringify([...new Set(changedUrls)]));
             console.log(`Public images found: ${images.length}`);
+            console.log(`Featured image preload: ${heroImageUrl ? 'updated' : 'not available'}`);
             console.log(`Photo pages changed: ${changedUrls.length}`);
             console.log(`Image sitemap entries: ${imageUrls.length}`);
           }
@@ -661,7 +691,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add photos sitemap.xml image-sitemap.xml
+          git add index.html photos sitemap.xml image-sitemap.xml
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "No SEO page or sitemap changes."

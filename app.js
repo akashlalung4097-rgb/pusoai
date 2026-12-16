@@ -1336,13 +1336,16 @@ function updateHeroFeatured(){
   const heroImage=document.getElementById('heroImage');
   const heroCaption=document.getElementById('heroCaption');
   if(!heroImage||!heroCaption)return;
-  heroImage.classList.remove('hero-loaded');
-  heroImage.onload=()=>heroImage.classList.add('hero-loaded');
-  heroImage.onerror=()=>{
-    heroImage.onerror=null;
-    heroImage.src=fallbackImg;
-  };
-  heroImage.src=(hero&&hero.mediaType!=='video'&&hero.src)||fallbackImg;
+  const nextSrc=(hero&&hero.mediaType!=='video'&&hero.src)||fallbackImg;
+  if(heroImage.getAttribute('src')!==nextSrc){
+    heroImage.classList.remove('hero-loaded');
+    heroImage.onload=()=>heroImage.classList.add('hero-loaded');
+    heroImage.onerror=()=>{
+      heroImage.onerror=null;
+      heroImage.src=fallbackImg;
+    };
+    heroImage.src=nextSrc;
+  }
   heroImage.alt=hero?photoAltText(hero):'Featured photo on PusoAI';
   heroCaption.textContent=hero?.name||'Featured on PusoAI';
   if(heroImage.complete&&heroImage.naturalWidth>0)heroImage.classList.add('hero-loaded');
