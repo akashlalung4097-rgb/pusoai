@@ -20,6 +20,14 @@ android {
     }
 }
 
+// Kotlin 1.8+ bundles the JDK 7/8 extensions in kotlin-stdlib.
+// Older transitive AndroidX dependencies can otherwise pull the legacy
+// split artifacts alongside the merged stdlib and cause duplicate classes.
+configurations.configureEach {
+    exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'
+    exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
+}
+
 dependencies {
     implementation 'androidx.appcompat:appcompat:1.7.0'
     implementation 'androidx.activity:activity:1.9.3'
