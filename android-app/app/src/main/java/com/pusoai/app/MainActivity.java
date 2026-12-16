@@ -28,17 +28,37 @@ import androidx.core.view.WindowCompat;
 public class MainActivity extends AppCompatActivity {
     private static final int FILE_CHOOSER_REQUEST = 1001;
     private static final int MEDIA_PERMISSION_REQUEST = 1002;
+    private static final String APP_HOST = "pusoai.online";
+
     private WebView webView;
     private ValueCallback<Uri[]> fileCallback;
     private PermissionRequest pendingWebPermission;
 
+    private static boolean isAppUrl(Uri uri) {
+        String host = uri.getHost();
+        return "https".equalsIgnoreCase(uri.getScheme())
+                && host != null
+                && (APP_HOST.equalsIgnoreCase(host)
+                || host.toLowerCase(java.util.Locale.ROOT).endsWith("." + APP_HOST));
+    }
+
+    private static boolean isSafeExternalUrl(Uri uri) {
+        String scheme = uri.getScheme();
+        return "https".equalsIgnoreCase(scheme)
+                || "http".equalsIgnoreCase(scheme)
+                || "mailto".equalsIgnoreCase(scheme)
+                || "tel".equalsIgnoreCase(scheme);
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // Use the standard Android system-window layout so the WebView starts
-        // below the status bar and ends above the navigation bar. The previous
-        // edge-to-edge setup allowed the PusoAI page header to sit behind system icons.
+
+        // Keep WebView content inside the Android system bars. This is important
+        // for Android 15/16 devices so the website header cannot sit under icons.
         WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
+        getWindow().setStatusBarColor(android.graphics.Color.rgb(8, 11, 22));
+        getWindow().setNavigationBarColor(android.graphics.Color.rgb(8, 11, 22));
 
         webView = new WebView(this);
         setContentView(webView);
@@ -47,12 +67,12 @@ public class MainActivity extends AppCompatActivity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
-        // Remote HTTPS content does not need access to local file:// URLs.
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(true);
         settings.setMediaPlaybackRequiresUserGesture(true);
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
         settings.setSupportMultipleWindows(false);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
 
         CookieManager cookies = CookieManager.getInstance();
         cookies.setAcceptCookie(true);
@@ -62,15 +82,17 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
-                String host = uri.getHost();
-                if ("https".equalsIgnoreCase(uri.getScheme()) && host != null
-                        && (host.equals("pusoai.online") || host.endsWith(".pusoai.online"))) {
-                    return false;
-                }
+                if (isAppUrl(uri)) return false;
+
+                // Never hand javascript:, file:, content:, or unknown schemes to
+                // another application. Only normal web links and contact links
+                // may leave the PusoAI WebView.
+                if (!isSafeExternalUrl(uri)) return true;
                 try {
                     startActivity(new Intent(Intent.ACTION_VIEW, uri));
-                } catch (ActivityNotFoundException ignored) {
-                    Toast.makeText(MainActivity.this, "No app can open this link", Toast.LENGTH_SHORT).show();
+                } catch (ActivityNotFoundException | SecurityException error) {
+                    Toast.makeText(MainActivity.this,
+                            "No app can open this link", Toast.LENGTH_SHORT).show();
                 }
                 return true;
             }
@@ -83,49 +105,20 @@ public class MainActivity extends AppCompatActivity {
                 if (fileCallback != null) fileCallback.onReceiveValue(null);
                 fileCallback = callback;
                 try {
-                    startActivityForResult(params.createIntent(), FILE_CHOOSER_REQUEST);
-                } catch (ActivityNotFoundException | SecurityException error) {
+                    Intent chooser = params.createIntent();
+                    startActivityForResult(chooser, FILE_CHOOSER_REQUEST);
+                } catch (ActivityNotFoundException | SecurityException | IllegalArgumentException error) {
                     fileCallback = null;
                     callback.onReceiveValue(null);
-                    Toast.makeText(MainActivity.this, "Unable to open file picker", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(MainActivity.this,
+                            "Unable to open file picker", Toast.LENGTH_SHORT).show();
                 }
-                // We always complete the callback, including the unavailable-picker case.
                 return true;
             }
 
             @Override
             public void onPermissionRequest(PermissionRequest request) {
-                runOnUiThread(() -> {
-                    Uri origin = request.getOrigin();
-                    String host = origin == null ? null : origin.getHost();
-                    if (!"https".equalsIgnoreCase(origin == null ? null : origin.getScheme())
-                            || host == null || !(host.equals("pusoai.online") || host.endsWith(".pusoai.online"))) {
-                        request.deny();
-                        return;
-                    }
-
-                    boolean needsCamera = false;
-                    boolean needsMic = false;
-                    for (String resource : request.getResources()) {
-                        if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)) needsCamera = true;
-                        if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resource)) needsMic = true;
-                    }
-                    boolean cameraOk = !needsCamera || ContextCompat.checkSelfPermission(
-                            MainActivity.this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
-                    boolean micOk = !needsMic || ContextCompat.checkSelfPermission(
-                            MainActivity.this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
-                    if (cameraOk && micOk) {
-                        request.grant(request.getResources());
-                        return;
-                    }
-
-                    pendingWebPermission = request;
-                    java.util.ArrayList<String> permissions = new java.util.ArrayList<>();
-                    if (needsCamera && !cameraOk) permissions.add(Manifest.permission.CAMERA);
-                    if (needsMic && !micOk) permissions.add(Manifest.permission.RECORD_AUDIO);
-                    ActivityCompat.requestPermissions(MainActivity.this,
-                            permissions.toArray(new String[0]), MEDIA_PERMISSION_REQUEST);
-                });
+                runOnUiThread(() -> handleWebPermissionRequest(request));
             }
 
             @Override
@@ -136,17 +129,28 @@ public class MainActivity extends AppCompatActivity {
 
         webView.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
             try {
-                DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
+                Uri downloadUri = Uri.parse(url);
+                String scheme = downloadUri.getScheme();
+                if (!("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme))) {
+                    Toast.makeText(this, "This download link is not supported", Toast.LENGTH_LONG).show();
+                    return;
+                }
+
+                DownloadManager.Request request = new DownloadManager.Request(downloadUri);
                 if (mimeType != null && !mimeType.isEmpty()) request.setMimeType(mimeType);
                 String cookie = CookieManager.getInstance().getCookie(url);
                 if (cookie != null && !cookie.isEmpty()) request.addRequestHeader("Cookie", cookie);
-                if (userAgent != null) request.addRequestHeader("User-Agent", userAgent);
+                if (userAgent != null && !userAgent.isEmpty()) request.addRequestHeader("User-Agent", userAgent);
+
                 String fileName = URLUtil.guessFileName(url, contentDisposition, mimeType);
                 if (fileName == null || fileName.trim().isEmpty()) fileName = "PusoAI-download";
+                fileName = fileName.replace("/", "_").replace("\\", "_");
                 request.setTitle(fileName);
                 request.setDescription("Downloading from PusoAI");
-                request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                request.setNotificationVisibility(
+                        DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
                 request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName);
+
                 DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
                 if (manager == null) throw new IllegalStateException("Download service unavailable");
                 manager.enqueue(request);
@@ -156,18 +160,65 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        if (savedInstanceState == null) {
-            webView.loadUrl("https://pusoai.online/");
-        } else if (webView.restoreState(savedInstanceState) == null) {
+        if (savedInstanceState == null || webView.restoreState(savedInstanceState) == null) {
             webView.loadUrl("https://pusoai.online/");
         }
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-            @Override public void handleOnBackPressed() {
+            @Override
+            public void handleOnBackPressed() {
                 if (webView != null && webView.canGoBack()) webView.goBack();
                 else finish();
             }
         });
+    }
+
+    private void handleWebPermissionRequest(PermissionRequest request) {
+        Uri origin = request.getOrigin();
+        if (origin == null || !isAppUrl(origin)) {
+            request.deny();
+            return;
+        }
+
+        boolean needsCamera = false;
+        boolean needsMic = false;
+        for (String resource : request.getResources()) {
+            if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)) {
+                needsCamera = true;
+            } else if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resource)) {
+                needsMic = true;
+            } else {
+                // Do not grant unknown WebView capabilities by accident.
+                request.deny();
+                return;
+            }
+        }
+
+        if (pendingWebPermission != null && pendingWebPermission != request) {
+            try {
+                pendingWebPermission.deny();
+            } catch (IllegalStateException ignored) {
+                // The previous web request may already have been cancelled.
+            }
+            pendingWebPermission = null;
+        }
+
+        boolean cameraOk = !needsCamera || ContextCompat.checkSelfPermission(
+                this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
+        boolean micOk = !needsMic || ContextCompat.checkSelfPermission(
+                this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+
+        if (cameraOk && micOk) {
+            request.grant(request.getResources());
+            return;
+        }
+
+        pendingWebPermission = request;
+        java.util.ArrayList<String> permissions = new java.util.ArrayList<>();
+        if (needsCamera && !cameraOk) permissions.add(Manifest.permission.CAMERA);
+        if (needsMic && !micOk) permissions.add(Manifest.permission.RECORD_AUDIO);
+        ActivityCompat.requestPermissions(this,
+                permissions.toArray(new String[0]), MEDIA_PERMISSION_REQUEST);
     }
 
     @Override
@@ -187,6 +238,7 @@ public class MainActivity extends AppCompatActivity {
         if (requestCode == MEDIA_PERMISSION_REQUEST && pendingWebPermission != null) {
             boolean granted = grantResults.length > 0;
             for (int result : grantResults) granted &= result == PackageManager.PERMISSION_GRANTED;
+
             PermissionRequest request = pendingWebPermission;
             pendingWebPermission = null;
             try {
@@ -211,7 +263,11 @@ public class MainActivity extends AppCompatActivity {
             fileCallback = null;
         }
         if (pendingWebPermission != null) {
-            pendingWebPermission.deny();
+            try {
+                pendingWebPermission.deny();
+            } catch (IllegalStateException ignored) {
+                // Permission request already completed or was cancelled.
+            }
             pendingWebPermission = null;
         }
         if (webView != null) {
