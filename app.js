@@ -615,7 +615,7 @@ async function deleteCloudPhotoFiles(originalPath,galleryUrl){
   }
 }
 async function optimizeExistingGalleryImages(){
-  if(!requireAdmin())return;
+  if(!requireAdmin())return toast('Admin sign-in is required to optimize gallery images. Please log in again.');
   if(!CLOUD_ENABLED||!sbClient)return toast('Cloud Storage is unavailable. Refresh and try again.');
   const candidates=photos.filter(photo=>
     photo&&photo.mediaType!=='video'&&(photo.storagePath||photo.storage_path)&&photo.src
@@ -627,10 +627,14 @@ async function optimizeExistingGalleryImages(){
   }
   if(!confirm('Create smaller WebP gallery thumbnails for '+candidates.length+' existing photos? Original Storage files will remain untouched. Fullscreen and downloads will continue using the original files.'))return;
   const button=document.getElementById('optimizeGalleryImages');
-  let optimized=0,skipped=0,failed=0;
+  let optimized=0,skipped=0,failed=0,stopReason='';
   if(button){button.disabled=true;button.textContent='Optimizing…';}
   try{
     for(let index=0;index<candidates.length;index++){
+      if(!requireAdmin()){
+        stopReason='The 10-minute owner session expired. Please log in again before continuing.';
+        break;
+      }
       const photo=candidates[index];
       const path=photo.storagePath||photo.storage_path;
       let uploadedThumbnail=null;
@@ -657,13 +661,25 @@ async function optimizeExistingGalleryImages(){
         if(uploadedThumbnail?.path)await deleteCloudFile(uploadedThumbnail.path);
         failed++;
         console.warn('Existing gallery image optimization failed for '+photo.id+':',error);
+        const message=String(error?.message||error||'');
+        if(!requireAdmin()){
+          stopReason='The owner session expired during the batch. Sign in again; unprocessed photos were left unchanged.';
+          break;
+        }
+        if(/row.level security|supabase denied|permission denied|not authorized|unauthorized|\b403\b|jwt.*expired/i.test(message)){
+          stopReason='Supabase denied a thumbnail upload. The batch was stopped to avoid repeated failures. Check the owner session and Storage permissions before retrying.';
+          break;
+        }
       }finally{
         if(status)status.textContent='Processing '+(index+1)+' of '+candidates.length+' · Optimized '+optimized+' · Skipped '+skipped+' · Failed '+failed;
       }
     }
     try{save()}catch(error){console.warn('Optimized gallery cache could not be saved:',error);}
     renderGallery();renderAdminPhotos();updateHeroFeatured();
-    const summary='Finished: '+optimized+' optimized, '+skipped+' safely skipped, '+failed+' failed. Original files were preserved.';
+    const notAttempted=Math.max(0,candidates.length-optimized-skipped-failed);
+    const summary=stopReason
+      ?'Stopped safely: '+optimized+' optimized, '+skipped+' skipped, '+failed+' failed, '+notAttempted+' not attempted. '+stopReason+' Original media files were preserved.'
+      :'Finished: '+optimized+' optimized, '+skipped+' safely skipped, '+failed+' failed. Original files were preserved.';
     if(status)status.textContent=summary;
     toast(summary);
   }finally{

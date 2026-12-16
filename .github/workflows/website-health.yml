@@ -9,6 +9,12 @@ on:
       - "studio.js"
       - "cookie-consent.js"
       - "**.html"
+      - "**.css"
+      - "**.js"
+      - "**.ts"
+      - "**.sql"
+      - ".github/workflows/**"
+      - "supabase/**"
       - "scripts/**"
       - "sitemap.xml"
       - "image-sitemap.xml"
@@ -21,6 +27,12 @@ on:
       - "studio.js"
       - "cookie-consent.js"
       - "**.html"
+      - "**.css"
+      - "**.js"
+      - "**.ts"
+      - "**.sql"
+      - ".github/workflows/**"
+      - "supabase/**"
       - "scripts/**"
       - "sitemap.xml"
       - "image-sitemap.xml"
@@ -63,27 +75,42 @@ jobs:
       - name: Test automatic photo-name generation
         run: node scripts/test_photo_name_generator.js
 
-      - name: Check inline JavaScript in homepage
+      - name: Audit HTML and CSS resource integrity
+        run: python scripts/site_integrity_audit.py
+
+      - name: Check inline JavaScript in every HTML page
         run: |
           node <<'NODE'
           const fs = require("node:fs");
+          const path = require("node:path");
           const vm = require("node:vm");
-          const html = fs.readFileSync("index.html", "utf8");
-          const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
-          let checked = 0;
-          for (const [index, match] of scripts.entries()) {
-            const attrs = match[1];
-            const source = match[2].trim();
-            if (!source || /\bsrc\s*=/i.test(attrs) || /\btype\s*=\s*["']application\/ld\+json["']/i.test(attrs)) continue;
-            new vm.Script(source, { filename: `index.html:inline-script-${index + 1}` });
-            checked++;
+          function listHtml(dir) {
+            return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+              if (entry.name === ".git" || entry.name === "node_modules") return [];
+              const full = path.join(dir, entry.name);
+              if (entry.isDirectory()) return listHtml(full);
+              return entry.isFile() && entry.name.endsWith(".html") ? [full] : [];
+            });
           }
-          console.log(`Validated ${checked} inline JavaScript block(s).`);
+          const pages = listHtml(".");
+          let checked = 0;
+          for (const file of pages) {
+            const html = fs.readFileSync(file, "utf8");
+            const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
+            for (const [index, match] of scripts.entries()) {
+              const attrs = match[1];
+              const source = match[2].trim();
+              const type = attrs.match(/\btype\s*=\s*["']([^"']+)/i)?.[1]?.toLowerCase() || "";
+              if (!source || /\bsrc\s*=/i.test(attrs) || type === "application/ld+json" || type === "module") continue;
+              new vm.Script(source, { filename: file + ":inline-script-" + (index + 1) });
+              checked++;
+            }
+          }
+          console.log("Validated " + checked + " inline JavaScript block(s) across " + pages.length + " HTML page(s).");
           NODE
-
       - name: Compile Python automation scripts
         run: |
-          python -m py_compile scripts/auto_fix_urls.py scripts/seo_audit.py
+          python -m py_compile scripts/auto_fix_urls.py scripts/seo_audit.py scripts/site_integrity_audit.py
 
       - name: Run technical SEO audit
         run: python scripts/seo_audit.py
