@@ -144,7 +144,7 @@ public class MainActivity extends AppCompatActivity {
 
                 String fileName = URLUtil.guessFileName(url, contentDisposition, mimeType);
                 if (fileName == null || fileName.trim().isEmpty()) fileName = "PusoAI-download";
-                fileName = fileName.replace("/", "_").replace("\\\\", "_");
+                fileName = fileName.replace("/", "_").replace("\\", "_");
                 request.setTitle(fileName);
                 request.setDescription("Downloading from PusoAI");
                 request.setNotificationVisibility(
