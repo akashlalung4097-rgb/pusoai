@@ -9,6 +9,7 @@ on:
       - "app.js"
       - "about-us.html"
       - "contact.html"
+      - "features.html"
       - "cookie-policy.html"
       - "blog.html"
       - "how-to-write-better-ai-image-prompts.html"
@@ -449,6 +450,7 @@ jobs:
               '/privacy-policy.html',
               '/terms.html',
               '/disclaimer.html',
+              '/features.html',
               '/ai-prompt-guide.html',
               '/ai-image-creation-workflow.html',
               '/ai-image-prompt-examples.html',
