@@ -17,6 +17,7 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
@@ -24,6 +25,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 
 public class MainActivity extends AppCompatActivity {
     private static final int FILE_CHOOSER_REQUEST = 1001;
@@ -54,14 +56,23 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Keep WebView content inside the Android system bars. This is important
-        // for Android 15/16 devices so the website header cannot sit under icons.
+        // Keep the app's WebView below the status bar and above the navigation bar.
+        // targetSdk 34 also avoids Android 15's forced edge-to-edge behavior.
         WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
         getWindow().setStatusBarColor(android.graphics.Color.rgb(8, 11, 22));
         getWindow().setNavigationBarColor(android.graphics.Color.rgb(8, 11, 22));
+        WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(
+                getWindow(), getWindow().getDecorView());
+        bars.setAppearanceLightStatusBars(false);
+        bars.setAppearanceLightNavigationBars(false);
 
         webView = new WebView(this);
-        setContentView(webView);
+        FrameLayout root = new FrameLayout(this);
+        root.setFitsSystemWindows(true);
+        root.addView(webView, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT));
+        setContentView(root);
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -73,6 +84,9 @@ public class MainActivity extends AppCompatActivity {
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
         settings.setSupportMultipleWindows(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            settings.setSafeBrowsingEnabled(true);
+        }
 
         CookieManager cookies = CookieManager.getInstance();
         cookies.setAcceptCookie(true);
@@ -84,9 +98,7 @@ public class MainActivity extends AppCompatActivity {
                 Uri uri = request.getUrl();
                 if (isAppUrl(uri)) return false;
 
-                // Never hand javascript:, file:, content:, or unknown schemes to
-                // another application. Only normal web links and contact links
-                // may leave the PusoAI WebView.
+                // Only normal web/contact links may leave the PusoAI WebView.
                 if (!isSafeExternalUrl(uri)) return true;
                 try {
                     startActivity(new Intent(Intent.ACTION_VIEW, uri));
@@ -144,7 +156,7 @@ public class MainActivity extends AppCompatActivity {
 
                 String fileName = URLUtil.guessFileName(url, contentDisposition, mimeType);
                 if (fileName == null || fileName.trim().isEmpty()) fileName = "PusoAI-download";
-                fileName = fileName.replace("/", "_").replace("\\", "_");
+                fileName = fileName.replace("/", "_").replace("\\\\", "_");
                 request.setTitle(fileName);
                 request.setDescription("Downloading from PusoAI");
                 request.setNotificationVisibility(
@@ -188,7 +200,6 @@ public class MainActivity extends AppCompatActivity {
             } else if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resource)) {
                 needsMic = true;
             } else {
-                // Do not grant unknown WebView capabilities by accident.
                 request.deny();
                 return;
             }
@@ -248,6 +259,18 @@ public class MainActivity extends AppCompatActivity {
                 // The page may have navigated away while Android's permission dialog was open.
             }
         }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (webView != null) webView.onResume();
+    }
+
+    @Override
+    protected void onPause() {
+        if (webView != null) webView.onPause();
+        super.onPause();
     }
 
     @Override
