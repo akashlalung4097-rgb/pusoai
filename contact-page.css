@@ -154,3 +154,13 @@ body.light .section.container>.panel,body.light .section.container .panel{backgr
 body.light .section.container h3{color:#171b2e!important}
 body.light .section.container p{color:#555f75!important}
 .semantic-page-title{display:block;margin:0 0 18px;font-size:26px;line-height:1.2;font-weight:800;letter-spacing:-.04em}
+
+
+/* PusoAI social profile and share icons */
+.pusoai-social-links{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.youtube-link,.facebook-link{display:inline-flex;align-items:center;justify-content:center;gap:0;text-decoration:none!important;vertical-align:middle}
+.youtube-icon,.facebook-icon{width:30px;height:30px;display:inline-grid;place-items:center;flex:0 0 auto;transition:transform .18s ease,filter .18s ease}
+.youtube-icon svg,.facebook-icon svg{width:100%;height:100%;display:block}
+.youtube-link:hover .youtube-icon,.facebook-link:hover .facebook-icon{transform:translateY(-1px) scale(1.05);filter:brightness(1.05)}
+.youtube-link:focus-visible,.facebook-link:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:10px}
+@media(prefers-reduced-motion:reduce){.youtube-icon,.facebook-icon{transition:none}.youtube-link:hover .youtube-icon,.facebook-link:hover .facebook-icon{transform:none}}
