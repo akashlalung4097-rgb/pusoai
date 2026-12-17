@@ -417,7 +417,7 @@ body:not(.reduce-motion) .panel h3{
 }
 
 
-/* Icon-only social/contact links: keep the logos clickable, hide labels and addresses. */
+/* Icon-only social/contact links: consistent hover motion and accessible focus. */
 p:has(a.instagram-link),
 p:has(a.gmail-link) {
   font-size: 0 !important;
@@ -429,35 +429,48 @@ p:has(a.gmail-link) {
   display: none !important;
 }
 .instagram-link,
-.gmail-link {
+.gmail-link,
+.youtube-link,
+.facebook-link {
   gap: 0 !important;
   text-decoration: none !important;
   vertical-align: middle;
 }
 .instagram-icon,
-.gmail-icon {
-  width: 30px;
-  height: 30px;
+.gmail-icon,
+.youtube-icon,
+.facebook-icon {
   cursor: pointer;
   transition: transform .18s ease, filter .18s ease, box-shadow .18s ease;
 }
 .instagram-icon svg,
-.gmail-icon svg { pointer-events: none; }
+.gmail-icon svg,
+.youtube-icon svg,
+.facebook-icon svg { pointer-events: none; }
 .instagram-link:hover .instagram-icon,
-.gmail-link:hover .gmail-icon {
+.gmail-link:hover .gmail-icon,
+.youtube-link:hover .youtube-icon,
+.facebook-link:hover .facebook-icon {
   transform: translateY(-1px) scale(1.05);
   filter: brightness(1.04);
 }
 .instagram-link:focus-visible,
-.gmail-link:focus-visible {
+.gmail-link:focus-visible,
+.youtube-link:focus-visible,
+.facebook-link:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
   border-radius: 10px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .instagram-icon, .gmail-icon { transition: none; }
+  .instagram-icon,
+  .gmail-icon,
+  .youtube-icon,
+  .facebook-icon { transition: none; }
   .instagram-link:hover .instagram-icon,
-  .gmail-link:hover .gmail-icon { transform: none; }
+  .gmail-link:hover .gmail-icon,
+  .youtube-link:hover .youtube-icon,
+  .facebook-link:hover .facebook-icon { transform: none; }
 }
 
 
