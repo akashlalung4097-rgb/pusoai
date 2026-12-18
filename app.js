@@ -379,6 +379,7 @@ function remoteToLocalPhoto(r){
     name:r.name||'Untitled Media',
     category:r.category||'Other',
     caption:r.caption||'',
+    editorialDescription:r.editorial_description||'',
     tags:r.tags||'',
     src:r.src||'',
     storagePath:r.storage_path||'',
@@ -401,6 +402,7 @@ function localToRemotePhoto(p){
     name:p.name||'Untitled Media',
     category:p.category||'Other',
     caption:p.caption||'',
+    editorial_description:p.editorialDescription||p.editorial_description||'',
     tags:p.tags||'',
     src:p.src||'',
     storage_path:p.storagePath||p.storage_path||null,
@@ -737,9 +739,9 @@ function renderCategories(){const ch=document.getElementById('filterChips');ch.i
 function photoSeoSlug(value){return String(value??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,48)||'pusoai-photo';}
 function photoSeoId(value){return String(value??'').toLowerCase().replace(/[^a-z0-9_-]+/g,'-').replace(/-+/g,'-').replace(/^-+|-+$/g,'').slice(0,80)||'item';}
 function photoPublicUrl(photo){return 'https://pusoai.online/photos/'+photoSeoSlug(photo?.name)+'-'+photoSeoId(photo?.id)+'/';}
-function photoAltText(photo){const name=String(photo?.name||'PusoAI photo').replace(/\s+/g,' ').trim();const category=String(photo?.category||'Photography').replace(/\s+/g,' ').trim();const caption=String(photo?.caption||'').replace(/\s+/g,' ').trim();return (' '+name+' — '+category+'. '+(caption||'Explore this '+category.toLowerCase()+' image on PusoAI.')).trim().slice(0,240);}
+function photoAltText(photo){const name=String(photo?.name||'PusoAI photo').replace(/\s+/g,' ').trim();const category=String(photo?.category||'Photography').replace(/\s+/g,' ').trim();const context=String(photo?.editorialDescription||photo?.editorial_description||'').replace(/\s+/g,' ').trim();return (' '+name+' — '+category+'. '+(context||'Explore this '+category.toLowerCase()+' image on PusoAI.')).trim().slice(0,240);}
 function score(p){return (p.likes*4)+(p.views*1)+(p.downloads*2)}
-function matches(p,q){if(!q)return true;q=q.toLowerCase().trim();return [p.name,p.category,p.caption,p.tags].join(' ').toLowerCase().includes(q)}
+function matches(p,q){if(!q)return true;q=q.toLowerCase().trim();return [p.name,p.category,p.caption,p.editorialDescription,p.tags].join(' ').toLowerCase().includes(q)}
 function renderGallery(cat='All',q='',mode='latest'){
   let arr=photos.filter(p=>(cat==='All'||p.category===cat)&&matches(p,q));
   if(mode==='featured')arr=arr.filter(p=>p.featured);
@@ -753,7 +755,7 @@ function renderGallery(cat='All',q='',mode='latest'){
     const media=p.mediaType==='video'
       ? `<video class="gallery-media" data-src="${esc(mediaSrc)}" muted playsinline preload="metadata"></video><span class="badge" style="left:auto;right:10px">VIDEO</span>`
       : `<img class="gallery-media${isSkylinePanorama?' gallery-media-panoramic':''}" data-src="${esc(mediaSrc)}" loading="${i<4?'eager':'lazy'}" decoding="async" fetchpriority="${i<2?'high':'low'}" alt="${esc(photoAltText(p))}">`;
-    return `<article class="photo-card${isSkylinePanorama?' photo-card-panoramic':''}" style="--card-delay:${Math.min(i,12)*45}ms"><div class="thumb${isSkylinePanorama?' thumb-panoramic':''}" data-photo-open="${esc(p.id)}" role="button" tabindex="0" aria-label="Open full-size photo: ${esc(p.name)}">${media}<span class="badge">${esc(p.category)}</span>${p.featured?'<span class="badge" style="left:auto;right:10px">Featured</span>':''}${p.overlay?`<span style="position:absolute;left:50%;bottom:12px;transform:translateX(-50%);color:${esc(p.overlayColor||'#fff')};font-weight:800;background:#0008;padding:6px 12px;border-radius:999px;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis">${esc(p.overlay)}</span>`:''}</div><div class="photo-metrics" role="group" aria-label="Photo views"><span class="glass-metric view-metric" role="img" aria-label="${Number(p.views)||0} views"><span class="metric-icon" aria-hidden="true">👁</span><span class="metric-count">${Number(p.views)||0}</span></span></div><div class="card-actions" role="group" aria-label="Photo actions"><button type="button" data-act="share" data-id="${esc(p.id)}" aria-label="Share photo" title="Share">↗</button><button type="button" data-act="comment" data-id="${esc(p.id)}" aria-label="Open photo comments" title="Comments">💬</button></div><div class="photo-caption"><a href="${esc(photoPublicUrl(p))}" title="Open ${esc(p.name)} on PusoAI">${esc(p.name)}</a><span>${esc(p.category)}</span></div></article>`
+    return `<article class="photo-card${isSkylinePanorama?' photo-card-panoramic':''}" style="--card-delay:${Math.min(i,12)*45}ms"><div class="thumb${isSkylinePanorama?' thumb-panoramic':''}" data-photo-open="${esc(p.id)}" role="button" tabindex="0" aria-label="Open full-size photo: ${esc(p.name)}">${media}<span class="badge">${esc(p.category)}</span>${p.featured?'<span class="badge" style="left:auto;right:10px">Featured</span>':''}${p.overlay?`<span style="position:absolute;left:50%;bottom:12px;transform:translateX(-50%);color:${esc(p.overlayColor||'#fff')};font-weight:800;background:#0008;padding:6px 12px;border-radius:999px;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis">${esc(p.overlay)}</span>`:''}</div><div class="photo-metrics" role="group" aria-label="Photo views"><span class="glass-metric view-metric" role="img" aria-label="${Number(p.views)||0} views"><span class="metric-icon" aria-hidden="true">👁</span><span class="metric-count">${Number(p.views)||0}</span></span></div><div class="card-actions" role="group" aria-label="Photo actions"><button type="button" data-act="share" data-id="${esc(p.id)}" aria-label="Share photo" title="Share">↗</button><button type="button" data-act="comment" data-id="${esc(p.id)}" aria-label="Open photo comments" title="Comments">💬</button></div><div class="photo-caption"><a href="${esc(photoPublicUrl(p))}" title="Open ${esc(p.name)} on PusoAI">${esc(p.name)}</a><span>${esc(p.category)}</span>${p.editorialDescription?`<small>${esc(String(p.editorialDescription).slice(0,112).replace(/\s+\S*$/,""))}…</small>`:""}</div></article>`
   }).join(''):(CLOUD_ENABLED&&remotePhotoLoadError&&!photos.length
     ? `<div class="empty cloud-load-error" style="grid-column:1/-1"><b>Photos could not load from cloud.</b><p style="margin:8px 0">${esc(remotePhotoLoadError)}</p><button class="primary" id="retryCloudPhotos">Retry loading photos</button></div>`
     : `<div class="empty" style="grid-column:1/-1">${photos.length===0?'No photos have been published yet. Admin can upload the first photo.':'No photos match this search or category. Try another name, category or hashtag.'}</div>`);
@@ -1017,7 +1019,8 @@ function showModal(){
     else toast('This photo has no saved media URL.');
   }
   document.getElementById('modalTitle').textContent=p.name;
-  const modalCaptionText=String(p.caption||'').trim();document.getElementById('modalCaption').textContent=modalCaptionText||'No caption available for this photo.';const copyCaptionButton=document.getElementById('modalCopyCaption');if(copyCaptionButton)copyCaptionButton.disabled=!modalCaptionText;
+  const editorialDescription=String(p.editorialDescription||'').trim();const editorialNode=document.getElementById('modalEditorialDescription');if(editorialNode)editorialNode.textContent=editorialDescription||'This gallery entry does not have an additional editorial note.';
+  const modalCaptionText=String(p.caption||'').trim();document.getElementById('modalCaption').textContent=modalCaptionText||'No original caption or prompt is available for this photo.';const copyCaptionButton=document.getElementById('modalCopyCaption');if(copyCaptionButton)copyCaptionButton.disabled=!modalCaptionText;
   document.getElementById('modalTags').textContent=p.tags||'';
   renderComments(p);if(CLOUD_ENABLED&&sbClient)loadSharedCommentsForPhoto(p).then(()=>{if(!document.getElementById('photoModal').classList.contains('hidden')&&currentList[currentIndex]?.id===p.id)renderComments(p)});zoom=1;applyZoom();
   document.getElementById('modalDownload').disabled=!p.download;
