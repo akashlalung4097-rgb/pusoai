@@ -16,6 +16,7 @@ The workflow checks:
 - Duplicate canonical URLs, image alt attributes, responsive viewport and H1 presence.
 - Open Graph / Twitter metadata and JSON-LD JSON syntax.
 - Noindex photo pages are excluded from the main sitemap.
+- The retired short prompt-guide URL is a noindex redirect alias to the complete beginner guide and is excluded from the sitemap.
 
 The report appears in the GitHub Actions run summary. Warnings need human review; the audit deliberately does not rewrite page content or publish low-quality SEO text automatically.
 
