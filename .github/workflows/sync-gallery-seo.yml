@@ -28,7 +28,7 @@ on:
       - "favicon.svg"
       - ".github/workflows/sync-gallery-seo.yml"
   workflow_dispatch:
-  # Poll the public Supabase photos table hourly; newly published photos are picked up automatically.
+  # Poll the public Supabase photos table hourly; a workflow-file push also runs an immediate refresh after metadata updates.
   schedule:
     - cron: "17 * * * *"
 
