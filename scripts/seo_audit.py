@@ -15,6 +15,9 @@ SITE = "https://pusoai.online"
 SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 IMAGE_NS = "http://www.google.com/schemas/sitemap-image/1.1"
 SITEMAPS = ("sitemap.xml", "image-sitemap.xml")
+CANONICAL_REDIRECTS = {
+    "ai-prompt-guide.html": SITE + "/how-to-write-better-ai-image-prompts.html",
+}
 
 
 class SEOParser(HTMLParser):
@@ -90,6 +93,8 @@ def expected_canonical(path):
     relative = path.relative_to(ROOT).as_posix()
     if relative == "index.html":
         return SITE + "/"
+    if relative in CANONICAL_REDIRECTS:
+        return CANONICAL_REDIRECTS[relative]
     if relative.startswith("photos/") and relative.endswith("/index.html"):
         return SITE + "/" + relative[:-len("/index.html")] + "/"
     return SITE + "/" + relative
@@ -131,6 +136,7 @@ def main():
         canonical = canonical_values[0] if canonical_values else ""
         is_noindex = "noindex" in robots
         is_photo_page = relative.startswith("photos/")
+        is_redirect_alias = relative in CANONICAL_REDIRECTS
 
         if not parser.html_lang:
             errors.append(f"{relative}: missing html lang attribute.")
@@ -153,8 +159,17 @@ def main():
             warnings.append(f"{relative}: expected one primary H1, found {parser.h1_count}.")
         if parser.missing_alt:
             warnings.append(f"{relative}: {parser.missing_alt} image(s) are missing alt attributes.")
-        if "noindex" in robots and not is_photo_page:
+        if "noindex" in robots and not is_photo_page and not is_redirect_alias:
             errors.append(f"{relative}: a main site page is marked noindex.")
+        if is_redirect_alias:
+            html_lower = path.read_text(encoding="utf-8", errors="replace").lower()
+            target_path = CANONICAL_REDIRECTS[relative].replace(SITE, "")
+            if not is_noindex:
+                errors.append(f"{relative}: a legacy redirect alias must be noindex.")
+            if 'http-equiv="refresh"' not in html_lower or f"url={target_path}" not in html_lower:
+                errors.append(f"{relative}: legacy redirect is missing its immediate meta refresh.")
+            if f'href="{target_path}"' not in html_lower:
+                errors.append(f"{relative}: legacy redirect is missing its fallback link.")
 
         for meta_key in ("description", "og:title", "og:description", "og:url", "og:image",
                          "twitter:card", "twitter:title", "twitter:description", "twitter:image"):
@@ -172,12 +187,12 @@ def main():
                 errors.append(f"{relative}: Open Graph URL does not match canonical.")
             if parser.first_meta("twitter:card") != "summary_large_image":
                 warnings.append(f"{relative}: Twitter card is missing or is not summary_large_image.")
-            if not is_noindex and canonical:
+            if not is_noindex and not is_redirect_alias and canonical:
                 indexable_root.add(canonical)
-        elif is_noindex and canonical:
+        elif is_noindex and canonical and not is_redirect_alias:
             noindex_pages.add(canonical)
 
-        if canonical:
+        if canonical and not is_redirect_alias:
             if canonical in parsed_pages:
                 errors.append(f"{relative}: duplicate canonical URL also used by {parsed_pages[canonical]}.")
             else:
@@ -227,6 +242,10 @@ def main():
                 if parsed.scheme != "https" or parsed.netloc != "pusoai.online":
                     errors.append(f"sitemap.xml contains a non-canonical URL: {url}")
             sitemap_urls = set(locs)
+            for alias_path in CANONICAL_REDIRECTS:
+                alias_url = SITE + "/" + alias_path
+                if alias_url in sitemap_urls:
+                    errors.append(f"Redirect alias must not appear in sitemap.xml: {alias_url}")
             for url in noindex_pages:
                 if url in sitemap_urls:
                     errors.append(f"Noindex photo page is listed in sitemap.xml: {url}")

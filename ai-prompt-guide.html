@@ -1,174 +1,30 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="/prompt-guide-page.css?v=20261212">
-<link rel="canonical" href="https://pusoai.online/ai-prompt-guide.html">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Organization",
-      "@id": "https://pusoai.online/#organization",
-      "name": "PusoAI",
-      "url": "https://pusoai.online/",
-      "email": "pusoai001@gmail.com",
-      "sameAs": [
-        "https://www.instagram.com/akashlost47/"
-      ]
-    },
-    {
-      "@type": "WebSite",
-      "@id": "https://pusoai.online/#website",
-      "url": "https://pusoai.online/",
-      "name": "PusoAI",
-      "publisher": {
-        "@id": "https://pusoai.online/#organization"
-      },
-      "inLanguage": "en"
-    },
-    {
-      "@type": "WebPage",
-      "@id": "https://pusoai.online/ai-prompt-guide.html#webpage",
-      "url": "https://pusoai.online/ai-prompt-guide.html",
-      "name": "AI Image Prompt Guide",
-      "description": "Learn to write clearer AI image prompts with a reusable structure, task examples, framing advice and practical fixes for common image problems.",
-      "isPartOf": {
-        "@id": "https://pusoai.online/#website"
-      },
-      "publisher": {
-        "@id": "https://pusoai.online/#organization"
-      },
-      "inLanguage": "en",
-      "breadcrumb": {
-        "@id": "https://pusoai.online/ai-prompt-guide.html#breadcrumb"
-      }
-    },
-    {
-      "@type": "BreadcrumbList",
-      "@id": "https://pusoai.online/ai-prompt-guide.html#breadcrumb",
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "name": "Home",
-          "item": "https://pusoai.online/"
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
-          "name": "AI Image Prompt Guide",
-          "item": "https://pusoai.online/ai-prompt-guide.html"
-        }
-      ]
-    }
-  ]
-}
-</script>
-<meta name="description" content="Learn to write clearer AI image prompts with a reusable structure, task examples, framing advice and practical fixes for common image problems.">
-<meta property="og:type" content="article">
-<meta property="og:locale" content="en_US">
-<meta property="og:site_name" content="PusoAI">
-<meta property="og:title" content="AI Image Prompt Writing Guide: Examples & Fixes | PusoAI">
-<meta property="og:description" content="Learn to write clearer AI image prompts with a reusable structure, task examples, framing advice and practical fixes for common image problems.">
-<meta property="og:url" content="https://pusoai.online/ai-prompt-guide.html">
-<meta property="og:image" content="https://pusoai.online/pusoai-social-preview.png">
-<meta property="og:image:alt" content="PusoAI AI image creation workspace and prompt guide">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="AI Image Prompt Writing Guide: Examples & Fixes | PusoAI">
-<meta name="twitter:description" content="Learn to write clearer AI image prompts with a reusable structure, task examples, framing advice and practical fixes for common image problems.">
-<meta name="twitter:image" content="https://pusoai.online/pusoai-social-preview.png">
-<meta name="twitter:image:alt" content="PusoAI AI image creation workspace and practical guide">
-<meta name="robots" content="index,follow">
-<meta name="google-adsense-account" content="ca-pub-6380411063624039">
-<title>AI Image Prompt Writing Guide: Examples & Fixes | PusoAI</title>
-
-
-
-
-
-
-
-
-
-
-
-
-<style id="pusoai-page-nav-style">.pusoai-page-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}.pusoai-page-nav a{padding:8px 11px;border:1px solid rgba(130,145,190,.22);border-radius:999px;text-decoration:none!important;font-size:12px!important;color:inherit;white-space:nowrap}.pusoai-page-nav a:hover{border-color:#8272ff}.pusoai-page-nav a[aria-current=page]{border-color:#8272ff;background:rgba(118,103,255,.14)}@media(max-width:700px){.standalone-top,header{align-items:flex-start!important;flex-wrap:wrap}.pusoai-page-nav{width:100%;margin-left:0}}</style></head><body>
-<header class="standalone-top"><a class="brand" href="/">PusoAI</a><nav class="pusoai-page-nav" aria-label="Main navigation"><a href="/">Home</a><a href="/#prompt-inspiration">Prompt Gallery</a><a href="/blog.html">Blog</a><a href="/about-us.html">About</a><a href="/contact.html">Contact</a></nav></header>
-<section class="section container" id="prompt-guide">
-  <div class="section-head"><div><h1 class="semantic-page-title">AI Image Prompt Guide for Text-to-Image Results</h1><p>A practical method for planning, writing, checking and improving an image prompt.</p><p><small>Maintained by PusoAI · Last reviewed: 13 December 2026 · Examples are illustrative and do not guarantee a specific model output.</small></p></div></div>
-  <div class="panel legal-copy">
-<p>This guide focuses on the words you give an image model. It explains how to make the subject, scene and visual direction clear, then how to diagnose a result that misses the brief. The examples are prompt-writing demonstrations, not claims that PusoAI has generated or tested a particular result.</p>
-
-<h2>1. Build the brief around one focal subject</h2>
-<p>Start by naming the main thing the viewer should notice. Add an action or pose, then describe the setting. Only after that, add lighting, framing and style. This order gives each instruction a clear job and helps prevent a prompt from becoming a loose list of adjectives.</p>
-<table>
-  <thead><tr><th scope="col">Prompt part</th><th scope="col">Question to answer</th><th scope="col">Example detail</th></tr></thead>
-  <tbody>
-    <tr><td>Subject</td><td>What must be visible?</td><td>One red bicycle</td></tr>
-    <tr><td>Action or pose</td><td>What is it doing?</td><td>Leaning against a wooden fence</td></tr>
-    <tr><td>Setting</td><td>Where is it?</td><td>Beside a quiet country road</td></tr>
-    <tr><td>Light and mood</td><td>What is the light like?</td><td>Soft overcast afternoon light</td></tr>
-    <tr><td>Composition</td><td>How should it fit in the frame?</td><td>Three-quarter view with open space</td></tr>
-    <tr><td>Visual treatment</td><td>What visual language fits?</td><td>Natural editorial photography</td></tr>
-  </tbody>
-</table>
-<p><strong>Reusable structure:</strong> subject + action or pose + setting + lighting + composition + visual style + essential details. Treat this as a checklist rather than a compulsory formula. Leave out anything that does not change what the viewer sees.</p>
-
-<h2>2. Turn a broad idea into a specific scene</h2>
-<p>A prompt such as “a mountain” leaves the season, viewpoint, weather, scale and mood undecided. A more useful brief is: “A snow-covered mountain above a still alpine lake, pine trees reflected in the water, thin morning mist, pale sunrise light, wide landscape composition, natural colours, realistic outdoor photography.” The extra details describe visible relationships rather than simply asking for a “better” image.</p>
-<p>For a simpler subject, try “one white ceramic cup on a warm oak table, plain beige studio background, soft light from the left, gentle shadow, three-quarter close-up, clean product photography.” The word “one” establishes the subject count; the background and light direction help keep the scene coherent.</p>
-
-<h2>3. Choose details that support the intended use</h2>
-<h3>Landscape or travel concept</h3>
-<p><strong>Prompt:</strong> “A narrow trail winding through green tea gardens on a misty hillside, distant blue hills, early morning overcast light, eye-level wide landscape view, quiet natural travel photography.”</p>
-<p><strong>Why it is structured this way:</strong> the trail gives the eye a route through the scene, while the distant hills establish depth. Change the weather or viewpoint when you want a different mood; do not change every detail at once.</p>
-<h3>Vehicle or product concept</h3>
-<p><strong>Prompt:</strong> “A single modern commuter bicycle parked beside a concrete wall, side three-quarter view, clean frame silhouette, soft late-afternoon light, uncluttered urban setting, realistic editorial photography.”</p>
-<p><strong>Why it is structured this way:</strong> a clear view and simple background make the overall shape easier to assess. For a real product, verify exact model features, logos and specifications separately; an AI image is not evidence of product accuracy.</p>
-<h3>Animal portrait</h3>
-<p><strong>Prompt:</strong> “A ginger cat sitting beside a bright window and looking toward a garden, soft morning daylight, eye-level close-up, natural fur texture, calm pet portrait photography.”</p>
-<p><strong>Why it is structured this way:</strong> the pose, gaze direction and camera level describe a single moment. Review anatomy and small details at full size because image models can produce errors.</p>
-<h3>Wallpaper or background</h3>
-<p><strong>Prompt:</strong> “A quiet deep-blue night sky above layered mountain silhouettes, subtle stars, a soft teal glow near the horizon, minimal atmospheric digital illustration, broad uncluttered central area, wide composition.”</p>
-<p><strong>Why it is structured this way:</strong> the prompt describes both the visible subject and the need for uncluttered space. State where you need empty space when icons, text or widgets will sit over the wallpaper.</p>
-
-<h2>4. Match framing to the final crop</h2>
-<p>Choose the aspect ratio for the place where the image will be used. A square frame suits balanced thumbnails; a portrait frame leaves more vertical room for a person or mobile post; a wide frame suits landscapes, banners and presentation scenes. The ratio controls the canvas shape, while composition instructions tell the model where to place the subject inside it. Keep important details away from the edges when the image may be cropped again.</p>
-
-<h2>5. Fix one visible problem at a time</h2>
-<table>
-  <thead><tr><th scope="col">What you notice</th><th scope="col">Try changing</th></tr></thead>
-  <tbody>
-    <tr><td>The main subject is hard to identify</td><td>Move it to the beginning of the prompt and reduce competing objects.</td></tr>
-    <tr><td>The scene feels crowded</td><td>Remove secondary props and specify a simpler background.</td></tr>
-    <tr><td>The subject is cropped too tightly</td><td>Ask for a wider view and visible space around the subject.</td></tr>
-    <tr><td>The light feels inconsistent</td><td>Choose one lighting condition, such as soft window light or hard midday sun.</td></tr>
-    <tr><td>Small text or logos look wrong</td><td>Generate the visual without relying on precise lettering, then add verified text in an editor.</td></tr>
-    <tr><td>The style feels mixed</td><td>Choose one main visual treatment and remove conflicting style words.</td></tr>
-  </tbody>
-</table>
-<p>Keep the parts of the prompt that already work. If the subject is right but the background is distracting, change only the background instruction. This makes each new attempt easier to compare.</p>
-
-<h2>6. Use reference images carefully</h2>
-<p>A reference image can help communicate a composition, colour relationship or general visual direction when the PusoAI studio offers that control. Use a file you created or have permission to use. Do not upload confidential documents, private photographs or another person’s likeness without the required permission. Selecting a reference for private image creation does not submit it to the public gallery.</p>
-
-<h2>7. Check the result before using it</h2>
-<ul>
-  <li>Does the image show the subject and action in your brief?</li>
-  <li>Are faces, hands, animal anatomy, product parts and shadows plausible?</li>
-  <li>Is there accidental lettering, a false logo or a misleading detail?</li>
-  <li>Does the crop work at the size and placement where it will appear?</li>
-  <li>Do you have the rights and permissions needed for the source material and intended use?</li>
-</ul>
-<p>AI results can be inaccurate, non-unique or unsuitable for commercial use. Review the relevant copyright, privacy, publicity and platform requirements before publishing or distributing an image.</p>
-
-<h2>8. Continue with a task-specific example</h2>
-<p>For ready-to-adapt prompts across nature, travel, vehicles, technology, fashion, animals and wallpaper concepts, use the <a class="legal-link" href="/ai-image-prompt-examples.html">AI Image Prompt Examples by Category</a> page. For the complete process from planning to final review, read the <a class="legal-link" href="/ai-image-creation-workflow.html">AI Image Creation Workflow</a>. After generation, use the <a class="legal-link" href="/ai-image-quality-checklist.html">AI Image Quality Checklist</a> to inspect the result and plan a focused revision. Open the <a class="legal-link" href="/">PusoAI image studio</a> when you are ready to experiment.</p>
-<p><small>Last reviewed: 12 December 2026. Prompts are illustrative starting points. Output, controls and availability depend on the active generation service.</small></p>
-  </div>
-</section>
-<footer class="standalone-footer"><a href="/">Home</a><a href="/#prompt-inspiration">Prompt Gallery</a><a href="/blog.html">Blog</a><a href="/about-us.html">About Us</a><a href="/contact.html">Contact Us</a><a href="/privacy-policy.html">Privacy Policy</a><a href="/terms.html">Terms of Service</a><a href="/ai-prompt-guide.html">AI Prompt Guide</a><a href="/ai-image-creation-workflow.html">Creation Workflow</a><a href="/ai-image-quality-checklist.html">Image Quality Checklist</a><a href="/disclaimer.html">Disclaimer</a></footer>
-</body></html>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Image Prompt Guide | PusoAI</title>
+  <meta name="description" content="This older PusoAI prompt guide has moved. Open the complete beginner guide for practical examples and prompt-writing advice.">
+  <meta name="robots" content="noindex,follow">
+  <link rel="canonical" href="https://pusoai.online/how-to-write-better-ai-image-prompts.html">
+  <meta http-equiv="refresh" content="0;url=/how-to-write-better-ai-image-prompts.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PusoAI">
+  <meta property="og:title" content="AI Image Prompt Guide | PusoAI">
+  <meta property="og:description" content="The PusoAI prompt guide has moved to the complete beginner guide.">
+  <meta property="og:url" content="https://pusoai.online/how-to-write-better-ai-image-prompts.html">
+  <meta property="og:image" content="https://pusoai.online/pusoai-social-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AI Image Prompt Guide | PusoAI">
+  <meta name="twitter:description" content="The PusoAI prompt guide has moved to the complete beginner guide.">
+  <meta name="twitter:image" content="https://pusoai.online/pusoai-social-preview.png">
+</head>
+<body>
+  <main>
+    <h1>This guide has moved</h1>
+    <p>The complete PusoAI beginner guide includes the full prompt-writing workflow, examples, framing, lighting and revision advice.</p>
+    <p><a href="/how-to-write-better-ai-image-prompts.html">Open the complete AI image prompt guide</a>.</p>
+  </main>
+  <script>window.location.replace("/how-to-write-better-ai-image-prompts.html");</script>
+</body>
+</html>

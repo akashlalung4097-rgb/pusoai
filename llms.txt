@@ -17,7 +17,7 @@
 ## Public discovery
 
 - Homepage: https://pusoai.online/
-- AI Image Prompt Guide: https://pusoai.online/ai-prompt-guide.html
+- AI Image Prompt Writing Guide for Beginners: https://pusoai.online/how-to-write-better-ai-image-prompts.html
 - AI Image Prompt Examples by Category: https://pusoai.online/ai-image-prompt-examples.html
 - AI Image Creation Workflow: https://pusoai.online/ai-image-creation-workflow.html
 - AI Image Quality Checklist: https://pusoai.online/ai-image-quality-checklist.html

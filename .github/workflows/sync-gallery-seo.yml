@@ -480,7 +480,6 @@ jobs:
               '/terms.html',
               '/disclaimer.html',
               '/features.html',
-              '/ai-prompt-guide.html',
               '/ai-image-creation-workflow.html',
               '/ai-image-prompt-examples.html',
               '/ai-image-quality-checklist.html',
