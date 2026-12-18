@@ -21,6 +21,7 @@ on:
       - "ai-prompt-guide.html"
       - "ai-image-creation-workflow.html"
       - "ai-image-prompt-examples.html"
+      - "ai-image-gallery-examples.html"
       - "ai-image-quality-checklist.html"
       - "sitemap.xml"
       - "robots.txt"
@@ -101,7 +102,7 @@ jobs:
             const pageSize = 1000;
             for (let offset = 0; ; offset += pageSize) {
               const query = new URLSearchParams({
-                select: 'id,name,category,caption,tags,src,media_type,created,featured',
+                select: 'id,name,category,caption,editorial_description,tags,src,media_type,created,featured',
                 order: 'created.desc,id.asc'
               });
               const response = await fetch(`${supabaseUrl}/rest/v1/photos?${query}`, {
@@ -238,6 +239,8 @@ jobs:
           }
 
           function buildDescription(photo) {
+            const editorial = cleanText(photo.editorial_description || '');
+            if (editorial) return trimDescription(editorial, 160);
             const title = buildSeoTitle(photo);
             if (title === 'Dog Photo') {
               return 'A clear dog photo from the PusoAI public gallery. Discover more animal photos and creative photography.';
@@ -293,10 +296,10 @@ jobs:
           // substantial, specific context. Generic or thin pages remain accessible
           // to visitors but are excluded from search indexing and XML sitemaps.
           function isIndexablePhoto(photo) {
-            // Generated gallery detail pages currently contain only an image,
-            // an automated caption and topic tags. Keep them public for visitors,
-            // but exclude them from Search until human-curated, image-specific
-            // context adds real value beyond the image and its prompt.
+            // Gallery detail pages include concise editorial context for visitors,
+            // but remain noindex: one image plus a short note is not a complete
+            // standalone article. The long-form, original gallery analysis guide
+            // is the indexable resource that provides wider context.
             return false;
           }
 
@@ -317,6 +320,7 @@ jobs:
             const name = buildSeoTitle(photo);
             const category = cleanText(photo.category) || 'Other';
             const description = buildDescription(photo);
+            const editorialBody = cleanText(photo.editorial_description || '') || description;
             const keywords = buildPhotoKeywords(photo);
             const indexable = isIndexablePhoto(photo);
             const title = `${name} | PusoAI`.slice(0, 70);
@@ -368,6 +372,7 @@ jobs:
             article{background:#151a2a;border:1px solid #2c354b;border-radius:22px;overflow:hidden;box-shadow:0 22px 70px #0005}
             img{display:block;width:100%;max-height:78vh;object-fit:contain;background:#080b12}
             .copy{padding:22px 24px 26px}h1{font-size:clamp(24px,4vw,40px);line-height:1.12;margin:0 0 10px;letter-spacing:-.04em}
+            .context-heading{font-size:15px;margin:18px 0 4px;color:#e5e9ff}
             p{color:#b4bdd1;line-height:1.7;margin:8px 0} .category{display:inline-block;border:1px solid #4b4b83;background:#29274c;color:#d6d2ff;padding:5px 11px;border-radius:99px;font-size:12px;font-weight:700}
             a{color:#a7c9ff} .cta{display:inline-block;margin-top:18px;padding:11px 16px;border-radius:12px;background:#6c63ff;color:white;text-decoration:none;font-weight:700}
             footer{color:#7f8ba5;font-size:12px;text-align:center;margin:22px 0}
@@ -380,7 +385,8 @@ jobs:
               <div class="copy">
                 <span class="category">${escapeHtml(category)}</span>
                 <h1>${escapeHtml(name)}</h1>
-                <p>${escapeHtml(description)}</p>
+                <h2 class="context-heading">About this image</h2>
+                <p>${escapeHtml(editorialBody)}</p>
                 <p class="topic-tags" aria-label="Photo topics">Topics: ${escapeHtml(keywords.join(", "))}</p>
                 <a class="cta" href="${site}/#explore">Explore more on PusoAI</a>
               </div>
@@ -482,6 +488,7 @@ jobs:
               '/features.html',
               '/ai-image-creation-workflow.html',
               '/ai-image-prompt-examples.html',
+              '/ai-image-gallery-examples.html',
               '/ai-image-quality-checklist.html',
               '/blog.html',
               '/how-to-write-better-ai-image-prompts.html',
