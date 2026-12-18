@@ -110,7 +110,7 @@ function persistLocalMigrationBackup(items){
 function defaultData(){
   return {
     photos:[],categories:DEFAULT_CATS.slice(),
-    settings:{siteName:'PusoAI',email:'pusoai001@gmail.com',instagram:'@pusoaionline',hero:'Every image starts with inspiration.',adsenseEnabled:false,adsensePublisher:DEFAULT_ADSENSE_PUBLISHER,adsenseSlot:DEFAULT_ADSENSE_SLOT,customCss:'',textAnimation:true,categories:DEFAULT_CATS.slice()},
+    settings:{siteName:'PusoAI',email:'pusoai001@gmail.com',instagram:'@akashlost47',hero:'Every image starts with inspiration.',adsenseEnabled:false,adsensePublisher:DEFAULT_ADSENSE_PUBLISHER,adsenseSlot:DEFAULT_ADSENSE_SLOT,customCss:'',textAnimation:true,categories:DEFAULT_CATS.slice()},
     traffic:{views:0,days:{},pageViews:0,sessions:0,uniqueVisitors:0,downloadsByDay:{},likesByDay:{},photoViewsByDay:{}},
     users:[]
   };
@@ -3317,7 +3317,7 @@ async function updatePhotoReportStatus(id,status,button){
   }
 }
 function applyTextAnimation(){document.body.classList.toggle('reduce-motion',data.settings?.textAnimation===false)}
-function updateInstagramLinks(handle){const raw=String(handle||'@pusoaionline').trim();const username=raw.replace(/^@+/, '').replace(/[^A-Za-z0-9._]/g,'')||'pusoaionline';const url='https://www.instagram.com/'+encodeURIComponent(username)+'/';const display='@'+username;const contact=document.getElementById('contactInstagram');if(contact)contact.textContent=display;document.querySelectorAll('a.instagram-link').forEach(a=>{a.href=url;a.setAttribute('aria-label','Open Instagram profile '+display);const label=a.querySelector('b');if(label)label.textContent=display;});const footerText=document.getElementById('footerInstagramText');if(footerText)footerText.textContent='Instagram '+display;}
+function updateInstagramLinks(handle){const raw=String(handle||'@akashlost47').trim();const username=raw.replace(/^@+/, '').replace(/[^A-Za-z0-9._]/g,'')||'akashlost47';const url='https://www.instagram.com/'+encodeURIComponent(username)+'/';const display='@'+username;const contact=document.getElementById('contactInstagram');if(contact)contact.textContent=display;document.querySelectorAll('a.instagram-link').forEach(a=>{a.href=url;a.setAttribute('aria-label','Open Instagram profile '+display);const label=a.querySelector('b');if(label)label.textContent=display;});const footerText=document.getElementById('footerInstagramText');if(footerText)footerText.textContent='Instagram '+display;}
 function gmailComposeUrl(email){return 'https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(String(email||'pusoai001@gmail.com').trim())}
 function updateEmailLinks(email){const clean=String(email||'pusoai001@gmail.com').trim()||'pusoai001@gmail.com';const url=gmailComposeUrl(clean);document.querySelectorAll('a.gmail-link').forEach(a=>{a.href=url;a.setAttribute('aria-label','Compose email to '+clean);a.target='_blank';a.rel='noopener noreferrer';a.querySelectorAll('.gmail-address').forEach(label=>label.textContent=clean);});document.querySelectorAll('a[href^="mailto:"]').forEach(a=>{a.href=url;a.setAttribute('aria-label','Compose email to '+clean);});const label=document.getElementById('contactEmailText');if(label)label.textContent=clean;}
 async function invokeCloudflareWorkersAiKeyManager(action,credentials){
@@ -3697,7 +3697,7 @@ function applySiteSettings(){
     customStyle.textContent=String(settings.customCss);
   }else if(customStyle){customStyle.remove();}
   updateEmailLinks(settings.email||'pusoai001@gmail.com');
-  updateInstagramLinks(settings.instagram||'@pusoaionline');
+  updateInstagramLinks(settings.instagram||'@akashlost47');
   applyTextAnimation();
   void applyAdSenseSettings(settings);
 }
