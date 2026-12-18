@@ -109,7 +109,7 @@
 @media(max-width:680px){.standalone-top{align-items:flex-start!important;flex-wrap:wrap}.pusoai-page-nav{width:100%;margin-left:0}.pusoai-contact-fields{grid-template-columns:1fr}.pusoai-contact-wide{grid-column:auto}}
 </style>
 <script>
-(function(){
+document.addEventListener('DOMContentLoaded',function(){
  const form=document.getElementById('pusoaiContactForm');
  if(!form)return;
  form.addEventListener('submit',function(event){
@@ -128,7 +128,7 @@
    document.getElementById('pusoaiContactStatus').textContent='Your email application should open with the message prepared for pusoai001@gmail.com. Review it and press Send.';
    window.location.href=mailto;
  });
-})();
+},{once:true});
 </script>
 </head><body>
 <header class="standalone-top"><a class="brand" href="/">PusoAI</a><nav class="pusoai-page-nav" aria-label="Main navigation"><a href="/">Home</a><a href="/#prompt-inspiration">Prompt Gallery</a><a href="/blog.html">Blog</a><a href="/about-us.html">About</a><a href="/contact.html" aria-current="page">Contact</a></nav></header>
@@ -136,10 +136,10 @@
   <div class="panel legal-copy">
     <h1 class="semantic-page-title">CONTACT US</h1>
     <p>Thank you for visiting PusoAI. We welcome questions, suggestions, technical reports, partnership enquiries, and feedback about the website.</p>
-    <h3>Email support</h3>
+    <h2>Email support</h2>
     <p>For the quickest route to the site team, email us at <a class="gmail-link legal-link" id="contactEmailLink" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=pusoai001%40gmail.com" target="_blank" rel="noopener noreferrer" aria-label="Compose email to pusoai001@gmail.com"><span class="gmail-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="4" width="20" height="16" rx="2.5" fill="#fff" stroke="#dadce0"/><path d="M3.2 6.3 12 13l8.8-6.7" stroke="#EA4335" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.2 6.3v11.2" stroke="#4285F4" stroke-width="2.5" stroke-linecap="round"/><path d="M20.8 6.3v11.2" stroke="#34A853" stroke-width="2.5" stroke-linecap="round"/><path d="M3.3 17.5h17.4" stroke="#FBBC04" stroke-width="1.6" stroke-linecap="round"/></svg></span><span id="contactEmailText" class="gmail-address">pusoai001@gmail.com</span></a>.</p>
     <p>To help us understand your request, include the page or image link and a clear description of the issue. For copyright, privacy, or removal requests, explain what content is involved and why it should be reviewed. Please do not email passwords, payment card details, or other sensitive information.</p>
-    <h3>Send a support message</h3>
+    <h2>Send a support message</h2>
     <form id="pusoaiContactForm" class="pusoai-contact-form">
       <div class="pusoai-contact-fields">
         <label>Your name<input name="name" type="text" maxlength="80" autocomplete="name" required></label>
@@ -150,15 +150,15 @@
       <button type="submit" class="pusoai-contact-submit">Prepare email</button>
       <p id="pusoaiContactStatus" class="pusoai-contact-status" role="status" aria-live="polite">Submitting prepares an email to pusoai001@gmail.com. You will need to review it and press Send in your email application.</p>
     </form>
-    <h3>Social media</h3>
-    <p>Follow PusoAI on YouTube. You can also share the website on Facebook.</p>
+    <h2>Social media</h2>
+    <p>Follow PusoAI on Instagram and YouTube. You can also share the website on Facebook.</p>
 <p class="pusoai-social-links" aria-label="PusoAI social links"><a class="instagram-link" href="https://www.instagram.com/pusoaionline/" target="_blank" rel="noopener noreferrer" aria-label="PusoAI Instagram"><span class="instagram-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="18" height="18" rx="5" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="4" stroke="#fff" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="#fff"/></svg></span></a>
 <a class="youtube-link" href="https://www.youtube.com/@pusoaionline" target="_blank" rel="noopener noreferrer" aria-label="PusoAI YouTube channel"><span class="youtube-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="1" y="4.5" width="22" height="15" rx="4" fill="#FF0033"/><path d="M10 8.4 16 12l-6 3.6V8.4Z" fill="#fff"/></svg></span></a><a class="facebook-link" href="https://www.facebook.com/profile.php?id=61596668593601" target="_blank" rel="noopener noreferrer" aria-label="Share PusoAI on Facebook"><span class="facebook-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="11" fill="#1877F2"/><path d="M13.45 20v-7.25h2.44l.36-2.83h-2.8V8.11c0-.82.23-1.37 1.42-1.37h1.5V4.2c-.26-.04-1.15-.12-2.19-.12-2.17 0-3.66 1.32-3.66 3.75v2.09H8.06v2.83h2.46V20h2.93Z" fill="#fff"/></svg></span></a></p>
     <p>We appreciate your interest in PusoAI.</p>
   
-    <h3>What to include in your message</h3>
+    <h2>What to include in your message</h2>
     <p>For a technical issue, describe what you were doing, what you expected, what happened, and the device or browser you used. Do not include passwords, API keys, payment details, or other sensitive information.</p>
-    <h3>Copyright, privacy, and content requests</h3>
+    <h2>Copyright, privacy, and content requests</h2>
     <p>For a copyright concern, privacy question, or request about a published image, include the page URL and enough detail for us to identify the content. Please contact us from an address where we can reply if follow-up is needed.</p>
     <p>For copyright concerns, privacy requests, or questions about published content, email <a href="mailto:pusoai001@gmail.com">pusoai001@gmail.com</a>. Include the exact page URL and enough detail to identify the content so we can review the request.</p>
     <p>You can also visit our <a href="/privacy-policy.html">Privacy Policy</a> and <a href="/terms.html">Terms of Service</a>.</p>
