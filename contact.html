@@ -125,8 +125,8 @@
      'Message:',
      String(data.get('message')||'').trim()
    ].join('\n');
-   const mailto='mailto:support@pusoai.online?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
-   document.getElementById('pusoaiContactStatus').textContent='Your email application should open with the message prepared. Review it and press Send. If it does not open, email support@pusoai.online directly or use the backup address shown above.';
+   const mailto='mailto:pusoai001@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+   document.getElementById('pusoaiContactStatus').textContent='Your email application should open with the message prepared for pusoai001@gmail.com. Review it and press Send.';
    window.location.href=mailto;
  });
 })();
@@ -149,7 +149,7 @@
         <label class="pusoai-contact-wide">Message<textarea name="message" rows="6" maxlength="5000" required></textarea></label>
       </div>
       <button type="submit" class="pusoai-contact-submit">Prepare email</button>
-      <p id="pusoaiContactStatus" class="pusoai-contact-status" role="status" aria-live="polite">Submitting opens your email application with your message addressed to support@pusoai.online. You will need to press Send in that application.</p>
+      <p id="pusoaiContactStatus" class="pusoai-contact-status" role="status" aria-live="polite">Submitting prepares an email to pusoai001@gmail.com. You will need to review it and press Send in your email application.</p>
     </form>
     <h3>Social media</h3>
     <p>Follow PusoAI on Instagram and YouTube. You can also share the website on Facebook.</p>
@@ -160,7 +160,7 @@
     <p>For a technical issue, describe what you were doing, what you expected, what happened, and the device or browser you used. Do not include passwords, API keys, payment details, or other sensitive information.</p>
     <h3>Copyright, privacy, and content requests</h3>
     <p>For a copyright concern, privacy question, or request about a published image, include the page URL and enough detail for us to identify the content. Please contact us from an address where we can reply if follow-up is needed.</p>
-    <p>Primary support address: <a href="mailto:support@pusoai.online">support@pusoai.online</a>. Backup contact: <a href="mailto:pusoai001@gmail.com">pusoai001@gmail.com</a>. The support address must be configured as a mailbox or forwarding alias by the site owner before it can receive messages.</p>
+    <p>For copyright concerns, privacy requests, or questions about published content, email <a href="mailto:pusoai001@gmail.com">pusoai001@gmail.com</a>. Include the exact page URL and enough detail to identify the content so we can review the request.</p>
     <p>You can also visit our <a href="/privacy-policy.html">Privacy Policy</a> and <a href="/terms.html">Terms of Service</a>.</p>
 </div>
 </section>
