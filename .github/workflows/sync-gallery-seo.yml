@@ -701,7 +701,7 @@ jobs:
           fi
 
       - name: Notify IndexNow about changed public photo URLs
-        if: steps.commit.outputs.changed == 'true'
+        if: steps.commit.outputs.changed == 'true' || github.event_name == 'push'
         shell: bash
         run: |
           KEY_FILENAME="3bb471a4632e682c1ee3ce7ac3044218bc09def9191f8f7679b68.txt"
