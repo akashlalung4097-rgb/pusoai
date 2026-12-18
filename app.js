@@ -110,7 +110,7 @@ function persistLocalMigrationBackup(items){
 function defaultData(){
   return {
     photos:[],categories:DEFAULT_CATS.slice(),
-    settings:{siteName:'PusoAI',email:'pusoai001@gmail.com',instagram:'@akashlost47',hero:'Every image starts with inspiration.',adsenseEnabled:false,adsensePublisher:DEFAULT_ADSENSE_PUBLISHER,adsenseSlot:DEFAULT_ADSENSE_SLOT,customCss:'',textAnimation:true,categories:DEFAULT_CATS.slice()},
+    settings:{siteName:'PusoAI',email:'pusoai001@gmail.com',hero:'Every image starts with inspiration.',adsenseEnabled:false,adsensePublisher:DEFAULT_ADSENSE_PUBLISHER,adsenseSlot:DEFAULT_ADSENSE_SLOT,customCss:'',textAnimation:true,categories:DEFAULT_CATS.slice()},
     traffic:{views:0,days:{},pageViews:0,sessions:0,uniqueVisitors:0,downloadsByDay:{},likesByDay:{},photoViewsByDay:{}},
     users:[]
   };
@@ -182,7 +182,6 @@ function normalizeSiteSettings(value){
   return {
     siteName:cleanText('siteName',80,defaults.siteName).trim()||defaults.siteName,
     email:contactEmail,
-    instagram:cleanText('instagram',80,defaults.instagram).trim(),
     hero:cleanText('hero',180,defaults.hero).trim()||defaults.hero,
     adsenseEnabled:typeof source.adsenseEnabled==='boolean'?source.adsenseEnabled:false,
     adsensePublisher:cleanText('adsensePublisher',100,defaults.adsensePublisher).trim(),
@@ -2591,7 +2590,7 @@ function isAdmin(){
 }
 function requireAdmin(){return isAdmin()}
 function populateAdmin(){updateStats();renderAnalyticsDashboard()}
-function populateAdminSettingsForm(){const s=normalizeSiteSettings(data.settings);document.getElementById('siteName').value=s.siteName;document.getElementById('siteEmail').value=s.email;document.getElementById('siteInstagram').value=s.instagram;document.getElementById('siteHero').value=s.hero;document.getElementById('adsenseEnabled').checked=s.adsenseEnabled;document.getElementById('adsensePublisher').value=s.adsensePublisher;document.getElementById('adsenseSlot').value=s.adsenseSlot;document.getElementById('customCss').value=s.customCss;document.getElementById('textAnimation').checked=s.textAnimation;if(sharedSettingsLoadError)setSharedSettingsStatus(sharedSettingsLoadError,true);else setSharedSettingsStatus('Settings are synchronized with Supabase. Changes are shared with visitors.')}
+function populateAdminSettingsForm(){const s=normalizeSiteSettings(data.settings);document.getElementById('siteName').value=s.siteName;document.getElementById('siteEmail').value=s.email;document.getElementById('siteHero').value=s.hero;document.getElementById('adsenseEnabled').checked=s.adsenseEnabled;document.getElementById('adsensePublisher').value=s.adsensePublisher;document.getElementById('adsenseSlot').value=s.adsenseSlot;document.getElementById('customCss').value=s.customCss;document.getElementById('textAnimation').checked=s.textAnimation;if(sharedSettingsLoadError)setSharedSettingsStatus(sharedSettingsLoadError,true);else setSharedSettingsStatus('Settings are synchronized with Supabase. Changes are shared with visitors.')}
 function populateAdminTab(tab){if(!requireAdmin())return;switch(tab){case'dashboard':updateStats();renderAnalyticsDashboard();void fetchTrafficAnalytics(true);break;case'upload':fillCatSelect();break;case'photos':renderAdminPhotos();break;case'categories':renderAdminCats();break;case'reports':void renderReports();break;case'comments':void renderAdminComments();break;case'submissions':void renderUserSubmissions();break;case'users':renderUsersTraffic();void fetchTrafficAnalytics(true);break;case'settings':populateAdminSettingsForm();void refreshApiStatusMonitor();break;case'cloudflare-ai':break;}}
 function fillCatSelect(){document.getElementById('photoCategory').innerHTML=categories.map(c=>`<option>${esc(c)}</option>`).join('')}
 function clearPhotoEditPreview(){
@@ -3317,7 +3316,6 @@ async function updatePhotoReportStatus(id,status,button){
   }
 }
 function applyTextAnimation(){document.body.classList.toggle('reduce-motion',data.settings?.textAnimation===false)}
-function updateInstagramLinks(handle){const raw=String(handle||'@akashlost47').trim();const username=raw.replace(/^@+/, '').replace(/[^A-Za-z0-9._]/g,'')||'akashlost47';const url='https://www.instagram.com/'+encodeURIComponent(username)+'/';const display='@'+username;const contact=document.getElementById('contactInstagram');if(contact)contact.textContent=display;document.querySelectorAll('a.instagram-link').forEach(a=>{a.href=url;a.setAttribute('aria-label','Open Instagram profile '+display);const label=a.querySelector('b');if(label)label.textContent=display;});const footerText=document.getElementById('footerInstagramText');if(footerText)footerText.textContent='Instagram '+display;}
 function gmailComposeUrl(email){return 'https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(String(email||'pusoai001@gmail.com').trim())}
 function updateEmailLinks(email){const clean=String(email||'pusoai001@gmail.com').trim()||'pusoai001@gmail.com';const url=gmailComposeUrl(clean);document.querySelectorAll('a.gmail-link').forEach(a=>{a.href=url;a.setAttribute('aria-label','Compose email to '+clean);a.target='_blank';a.rel='noopener noreferrer';a.querySelectorAll('.gmail-address').forEach(label=>label.textContent=clean);});document.querySelectorAll('a[href^="mailto:"]').forEach(a=>{a.href=url;a.setAttribute('aria-label','Compose email to '+clean);});const label=document.getElementById('contactEmailText');if(label)label.textContent=clean;}
 async function invokeCloudflareWorkersAiKeyManager(action,credentials){
@@ -3697,7 +3695,6 @@ function applySiteSettings(){
     customStyle.textContent=String(settings.customCss);
   }else if(customStyle){customStyle.remove();}
   updateEmailLinks(settings.email||'pusoai001@gmail.com');
-  updateInstagramLinks(settings.instagram||'@akashlost47');
   applyTextAnimation();
   void applyAdSenseSettings(settings);
 }
@@ -3888,7 +3885,6 @@ function bootAdmin(){
   document.getElementById('addCategory').onclick=addCategory;
   document.getElementById('saveSiteName').onclick=()=>void saveAdminSettingField('siteName','siteName','saveSiteName','siteNameSaveStatus','Site name');
   document.getElementById('saveContactEmail').onclick=()=>void saveAdminSettingField('email','siteEmail','saveContactEmail','contactEmailSaveStatus','Contact email');
-  document.getElementById('saveInstagram').onclick=()=>void saveAdminSettingField('instagram','siteInstagram','saveInstagram','instagramSaveStatus','Instagram');
   document.getElementById('saveHeroTitle').onclick=()=>void saveAdminSettingField('hero','siteHero','saveHeroTitle','heroTitleSaveStatus','Hero title');
   document.getElementById('saveAdSenseEnabled').onclick=()=>void saveAdminSettingField('adsenseEnabled','adsenseEnabled','saveAdSenseEnabled','adsenseEnabledSaveStatus','AdSense status');
   document.getElementById('saveAdSensePublisher').onclick=()=>void saveAdminSettingField('adsensePublisher','adsensePublisher','saveAdSensePublisher','adsensePublisherSaveStatus','AdSense Publisher ID');
