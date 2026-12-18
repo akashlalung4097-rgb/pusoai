@@ -704,11 +704,16 @@ jobs:
         if: steps.commit.outputs.changed == 'true'
         shell: bash
         run: |
-          KEY_FILE="$(find . -maxdepth 1 -type f -name '*.txt' ! -name 'llms.txt' ! -name 'robots.txt' | head -n 1)"
-          if [ -z "$KEY_FILE" ]; then echo "IndexNow verification key file missing."; exit 1; fi
+          KEY_FILENAME="3bb471a4632e682c1ee3ce7ac3044218bc09def9191f8f7679b68.txt"
+          KEY_FILE="./$KEY_FILENAME"
+          if [ ! -f "$KEY_FILE" ]; then echo "IndexNow verification key file missing: $KEY_FILENAME"; exit 1; fi
           KEY="$(tr -d '\r\n' < "$KEY_FILE")"
-          KEY_FILENAME="$(basename "$KEY_FILE")"
-          if [ "${KEY_FILENAME%.txt}" != "$KEY" ]; then echo "IndexNow key file name and contents do not match."; exit 1; fi
+          EXPECTED_KEY="${KEY_FILENAME%.txt}"
+          if [ "$EXPECTED_KEY" != "$KEY" ]; then
+            echo "IndexNow verification key filename and file contents do not match."
+            echo "Filename key length: ${#EXPECTED_KEY}; content key length: ${#KEY}"
+            exit 1
+          fi
           node <<'NODE'
           const fs = require('node:fs');
           const file = '/tmp/pusoai-indexnow-urls.json';
