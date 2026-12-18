@@ -40,6 +40,10 @@ Allow: /
 User-agent: Mediapartners-Google
 Allow: /
 
+# AdSense site-verification crawler
+User-agent: Google-Display-Ads-Bot
+Allow: /
+
 User-agent: Google-Extended
 Allow: /
 
