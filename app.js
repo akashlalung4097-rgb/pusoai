@@ -3748,9 +3748,19 @@ async function applyAdsterraSettings(settings=data.settings||{}){
     const h320=document.getElementById('pusoaiAdsterra320Host');
     if(!nativeHost||!h300||!h728||!h320)throw new Error('Adsterra placement containers are missing.');
     section?.classList.remove('hidden');
-    await loadAdsterraUnit(ADSTERRA_UNITS.native,nativeHost);
-    for(const [unit,host] of [[ADSTERRA_UNITS.banner300,h300],[ADSTERRA_UNITS.banner728,h728],[ADSTERRA_UNITS.banner320,h320]])await loadAdsterraUnit(unit,host);
-    setAdsterraStatus('Adsterra units configured. Ad delivery and earnings depend on advertiser demand, traffic quality and network policy checks.');
+    // Load the generation-popup banner first so unrelated ad-unit failures cannot block it.
+    await loadAdsterraUnit(ADSTERRA_UNITS.banner320,h320);
+    // Other placements are independent; a failure in one must not stop the generation banner.
+    const optionalUnits=[
+      [ADSTERRA_UNITS.native,nativeHost],
+      [ADSTERRA_UNITS.banner300,h300],
+      [ADSTERRA_UNITS.banner728,h728]
+    ];
+    const optionalResults=await Promise.allSettled(optionalUnits.map(([unit,host])=>loadAdsterraUnit(unit,host)));
+    const failedOptional=optionalResults.filter(result=>result.status==='rejected').length;
+    setAdsterraStatus(failedOptional
+      ? 'Generation banner loaded; '+failedOptional+' other Adsterra placement(s) could not load.'
+      : 'Adsterra units initialized. Actual ad display depends on Adsterra delivery and visitor ad-blocking settings.');
   })().catch(error=>{
     console.error('Adsterra setup error:',error);
     section?.classList.add('hidden');
