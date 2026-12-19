@@ -44,7 +44,6 @@
           <p>We use essential browser storage to keep the website working. With your permission, optional cookies or similar technologies may be used for analytics and advertising, including Google AdSense.</p>
           <p>Essential storage keeps the website working. Optional analytics and advertising technologies are used only if you choose to allow them.</p>
           <div class="pusoai-cookie-actions">
-            <button type="button" class="pusoai-cookie-secondary" data-cookie-action="reject">Reject optional</button>
             <button type="button" class="pusoai-cookie-primary" data-cookie-action="accept">Accept all</button>
           </div>
         </div>
