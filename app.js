@@ -1800,7 +1800,6 @@ function updateAiGenerationOverlay({title,detail,progress=null,indeterminate=fal
   if(!overlay)return;
   if(aiGenerationOverlayHideTimer){clearTimeout(aiGenerationOverlayHideTimer);aiGenerationOverlayHideTimer=null;}
   overlay.classList.remove('hidden');
-  moveAdsterraGenerationBanner(true);
   overlay.classList.toggle('is-success',!!success);
   document.body.classList.add('ai-gen-lock');
   if(titleEl&&title)titleEl.textContent=title;
@@ -1821,7 +1820,6 @@ function hideAiGenerationOverlay(){
   const overlay=document.getElementById('aiGenerationOverlay');
   if(aiGenerationOverlayHideTimer){clearTimeout(aiGenerationOverlayHideTimer);aiGenerationOverlayHideTimer=null;}
   overlay?.classList.add('hidden');
-  moveAdsterraGenerationBanner(false);
   overlay?.classList.remove('is-success');
   document.body.classList.remove('ai-gen-lock');
 }
@@ -3676,25 +3674,6 @@ const ADSTERRA_UNITS={
   banner320:{kind:'iframe',key:'aa9db3feb1f19fd13fc48bd2365afd47',width:320,height:50,src:'https://bicea.org/22/aa9db3feb1f19fd13fc48bd2365afd47'}
 };
 let adsterraLoadPromise=null;
-const adsterraGenerationBannerOrigins={};
-function moveAdsterraGenerationBanner(show){
-  // Keep approved Adsterra banners in their normal page placements, not in the generation overlay.
-  const placements=[
-    {hostId:'pusoaiAdsterra300Host',slotId:'aiGenerationAdSlotPrimary'},
-    {hostId:'pusoaiAdsterra320Host',slotId:'aiGenerationAdSlot'}
-  ];
-  placements.forEach(({hostId,slotId})=>{
-    const host=document.getElementById(hostId);
-    const slot=document.getElementById(slotId);
-    if(!host||!slot)return;
-    const origin=adsterraGenerationBannerOrigins[hostId];
-    if(origin?.parent){
-      origin.parent.insertBefore(host,origin.next&&origin.next.parentNode===origin.parent?origin.next:null);
-      delete adsterraGenerationBannerOrigins[hostId];
-    }
-    slot.hidden=true;
-  });
-}
 function setAdsterraStatus(message,isError=false){
   const status=document.getElementById('adsterraStatus');
   if(status){status.textContent=message;status.style.color=isError?'var(--danger)':'var(--muted)';}
@@ -3708,7 +3687,7 @@ function loadAdsterraUnit(unit,host){
     script.async=unit.kind==='native';
     script.setAttribute('data-cfasync','false');
     script.src=unit.src;
-    script.onload=()=>{host.dataset.loaded='true';host.dataset.loading='false';if((host.id==='pusoaiAdsterra320Host'||host.id==='pusoaiAdsterra300Host')&&!document.getElementById('aiGenerationOverlay')?.classList.contains('hidden'))moveAdsterraGenerationBanner(true);resolve();};
+    script.onload=()=>{host.dataset.loaded='true';host.dataset.loading='false';resolve();};
     script.onerror=()=>{host.dataset.loading='false';reject(new Error('An Adsterra ad script could not load. Check the network or content blocker.'));};
     if(unit.kind==='native'){
       const container=document.createElement('div');
@@ -3747,10 +3726,9 @@ async function applyAdsterraSettings(settings=data.settings||{}){
     const h320=document.getElementById('pusoaiAdsterra320Host');
     if(!nativeHost||!h300||!h728||!h320)throw new Error('Adsterra placement containers are missing.');
     section?.classList.remove('hidden');
-    // Load the generation-popup banner first so unrelated ad-unit failures cannot block it.
-    await loadAdsterraUnit(ADSTERRA_UNITS.banner320,h320);
-    // Other placements are independent; a failure in one must not stop the generation banner.
+    // Load only normal page placements. No Adsterra unit is inserted into the AI generation overlay.
     const optionalUnits=[
+      [ADSTERRA_UNITS.banner320,h320],
       [ADSTERRA_UNITS.native,nativeHost],
       [ADSTERRA_UNITS.banner300,h300],
       [ADSTERRA_UNITS.banner728,h728]
@@ -3758,7 +3736,7 @@ async function applyAdsterraSettings(settings=data.settings||{}){
     const optionalResults=await Promise.allSettled(optionalUnits.map(([unit,host])=>loadAdsterraUnit(unit,host)));
     const failedOptional=optionalResults.filter(result=>result.status==='rejected').length;
     setAdsterraStatus(failedOptional
-      ? 'Generation banner loaded; '+failedOptional+' other Adsterra placement(s) could not load.'
+      ? failedOptional+' Adsterra placement(s) could not load.'
       : 'Adsterra units initialized. Actual ad display depends on Adsterra delivery and visitor ad-blocking settings.');
   })().catch(error=>{
     console.error('Adsterra setup error:',error);
