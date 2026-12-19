@@ -2638,6 +2638,16 @@ body.light #prompt-inspiration .pg-prompt-card textarea{
 }
 </style>
 
+<style id="pusoai-generation-ad-layout">
+.ai-generation-ad-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;margin:12px auto 8px;padding:8px;width:100%;max-width:340px;min-height:66px;border:1px solid rgba(145,160,205,.22);border-radius:12px;background:rgba(255,255,255,.045);overflow:hidden}
+.ai-generation-ad-slot[hidden]{display:none!important}
+.ai-generation-ad-slot>span{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#9aa8c8}
+#aiGenerationAdSlotPrimary{min-height:266px}
+#aiGenerationAdSlotPrimary #pusoaiAdsterra300Host{display:flex!important;align-items:center;justify-content:center;width:100%;min-width:300px;min-height:250px;max-width:100%;flex:0 0 250px}
+#aiGenerationAdSlot #pusoaiAdsterra320Host{display:flex!important;align-items:center;justify-content:center;width:100%;min-width:300px;min-height:50px;max-width:100%;flex:0 0 50px}
+.ai-generation-ad-slot iframe{display:block!important;max-width:100%;border:0}
+@media(max-height:760px){#aiGenerationAdSlotPrimary{min-height:220px}#aiGenerationAdSlotPrimary #pusoaiAdsterra300Host{transform:scale(.84);transform-origin:top center;margin-bottom:-40px}}
+</style>
 </head>
 <body>
 <div id="aiGenerationOverlay" class="ai-generation-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="aiGenTitle" aria-describedby="aiGenDetail" aria-live="polite">
