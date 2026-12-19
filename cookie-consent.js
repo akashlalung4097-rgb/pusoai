@@ -22,6 +22,21 @@
     open:()=>show(true)
   };
   window.PusoAICookieConsent=api;
+  // Load the Adcash client library only after explicit advertising consent.
+  let adcashLibraryRequested=false;
+  function loadAdcashLibrary(){
+    if(adcashLibraryRequested || !api.canUseAdvertising())return;
+    adcashLibraryRequested=true;
+    const script=document.createElement('script');
+    script.id='aclib';
+    script.type='text/javascript';
+    script.src='https://acscdn.com/script/aclib.js';
+    script.async=true;
+    script.onerror=()=>{adcashLibraryRequested=false;console.warn('Adcash library could not be loaded.');};
+    document.head.appendChild(script);
+  }
+  window.addEventListener('pusoai:cookie-consent-changed',loadAdcashLibrary);
+  if(api.canUseAdvertising())loadAdcashLibrary();
   let panel;
   function show(force){
     if(!panel)return;
