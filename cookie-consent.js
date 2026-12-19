@@ -32,6 +32,17 @@
     script.type='text/javascript';
     script.src='https://acscdn.com/script/aclib.js';
     script.async=true;
+    script.onload=()=>{
+      const host=document.getElementById('pusoaiAdcashBannerHost');
+      const section=document.getElementById('pusoaiAdcashBannerSection');
+      if(!host || !section || host.dataset.loaded==='true' || !window.aclib || typeof window.aclib.runBanner!=='function')return;
+      host.dataset.loaded='true';
+      const runner=document.createElement('script');
+      runner.type='text/javascript';
+      runner.text='aclib.runBanner({zoneId: \'12576970\'});';
+      host.appendChild(runner);
+      section.classList.remove('hidden');
+    };
     script.onerror=()=>{adcashLibraryRequested=false;console.warn('Adcash library could not be loaded.');};
     document.head.appendChild(script);
   }
