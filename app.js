@@ -3678,7 +3678,7 @@ const ADSTERRA_UNITS={
 let adsterraLoadPromise=null;
 const adsterraGenerationBannerOrigins={};
 function moveAdsterraGenerationBanner(show){
-  // Show two already-approved banner units in the generation overlay.
+  // Keep approved Adsterra banners in their normal page placements, not in the generation overlay.
   const placements=[
     {hostId:'pusoaiAdsterra300Host',slotId:'aiGenerationAdSlotPrimary'},
     {hostId:'pusoaiAdsterra320Host',slotId:'aiGenerationAdSlot'}
@@ -3687,12 +3687,6 @@ function moveAdsterraGenerationBanner(show){
     const host=document.getElementById(hostId);
     const slot=document.getElementById(slotId);
     if(!host||!slot)return;
-    if(show){
-      if(!adsterraGenerationBannerOrigins[hostId])adsterraGenerationBannerOrigins[hostId]={parent:host.parentNode,next:host.nextSibling};
-      slot.hidden=false;
-      if(host.parentNode!==slot)slot.appendChild(host);
-      return;
-    }
     const origin=adsterraGenerationBannerOrigins[hostId];
     if(origin?.parent){
       origin.parent.insertBefore(host,origin.next&&origin.next.parentNode===origin.parent?origin.next:null);
