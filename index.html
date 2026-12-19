@@ -1419,7 +1419,8 @@ body.light .ai-gen-progress-head{
 body.light .ai-gen-percent{
   color:#172b4d;
 }
-body.light .ai-gen-progress-track{
+body.light .ai-generation-ad-slot{display:flex;flex-direction:column;align-items:center;gap:5px;margin:14px auto 10px;padding:8px;width:100%;max-width:340px;min-height:66px;border:1px solid rgba(145,160,205,.18);border-radius:12px;background:rgba(255,255,255,.035);overflow:hidden}.ai-generation-ad-slot[hidden]{display:none!important}.ai-generation-ad-slot>span{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#9aa8c8}.ai-generation-ad-slot #pusoaiAdsterra320Host{min-height:50px;width:100%;display:flex;justify-content:center;align-items:center}.ai-generation-ad-slot #pusoaiAdsterra320Host iframe{max-width:100%;border:0}
+ .ai-gen-progress-track{
   background:#e7ecf5;
   border-color:#cbd5e1;
   box-shadow:inset 0 1px 3px rgba(16,24,40,.10);
@@ -2652,6 +2653,7 @@ body.light #prompt-inspiration .pg-prompt-card textarea{
     <p class="ai-gen-detail" id="aiGenDetail">Your prompt is being prepared. Please keep this window open.</p>
     <div class="ai-gen-progress-head"><span id="aiGenProgressLabel">Progress</span><span class="ai-gen-percent" id="aiGenPercent">0%</span></div>
     <div class="ai-gen-progress-track" id="aiGenProgressTrack" role="progressbar" aria-label="AI image generation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="ai-gen-progress-bar" id="aiGenProgressBar"></div></div>
+    <div class="ai-generation-ad-slot" id="aiGenerationAdSlot" aria-label="Advertisement" hidden><span>Advertisement</span></div>
     <p class="ai-gen-footnote" id="aiGenFootnote"><strong>AI can make mistakes.</strong> Review generated images for errors before sharing or using them. <span id="aiGenProgressFootnote">Progress reaches 100% only after a successful API response.</span></p>
     <button class="ai-gen-cancel" id="aiGenCancel" type="button">Cancel generation</button>
   </div>
