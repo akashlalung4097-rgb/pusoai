@@ -1800,6 +1800,7 @@ function updateAiGenerationOverlay({title,detail,progress=null,indeterminate=fal
   if(!overlay)return;
   if(aiGenerationOverlayHideTimer){clearTimeout(aiGenerationOverlayHideTimer);aiGenerationOverlayHideTimer=null;}
   overlay.classList.remove('hidden');
+  moveAdsterraGenerationBanner(true);
   overlay.classList.toggle('is-success',!!success);
   document.body.classList.add('ai-gen-lock');
   if(titleEl&&title)titleEl.textContent=title;
@@ -1820,6 +1821,7 @@ function hideAiGenerationOverlay(){
   const overlay=document.getElementById('aiGenerationOverlay');
   if(aiGenerationOverlayHideTimer){clearTimeout(aiGenerationOverlayHideTimer);aiGenerationOverlayHideTimer=null;}
   overlay?.classList.add('hidden');
+  moveAdsterraGenerationBanner(false);
   overlay?.classList.remove('is-success');
   document.body.classList.remove('ai-gen-lock');
 }
@@ -3674,6 +3676,26 @@ const ADSTERRA_UNITS={
   banner320:{kind:'iframe',key:'aa9db3feb1f19fd13fc48bd2365afd47',width:320,height:50,src:'https://bicea.org/22/aa9db3feb1f19fd13fc48bd2365afd47'}
 };
 let adsterraLoadPromise=null;
+let adsterraGenerationBannerOrigin=null;
+function moveAdsterraGenerationBanner(show){
+  const host=document.getElementById('pusoaiAdsterra320Host');
+  const slot=document.getElementById('aiGenerationAdSlot');
+  if(!host||!slot)return;
+  if(show){
+    if(!adsterraGenerationBannerOrigin)adsterraGenerationBannerOrigin={parent:host.parentNode,next:host.nextSibling};
+    if(host.dataset.loaded==='true'&&host.querySelector('iframe')){
+      slot.hidden=false;
+      slot.appendChild(host);
+    }else slot.hidden=true;
+    return;
+  }
+  if(adsterraGenerationBannerOrigin?.parent){
+    const {parent,next}=adsterraGenerationBannerOrigin;
+    parent.insertBefore(host,next&&next.parentNode===parent?next:null);
+    adsterraGenerationBannerOrigin=null;
+  }
+  slot.hidden=true;
+}
 function setAdsterraStatus(message,isError=false){
   const status=document.getElementById('adsterraStatus');
   if(status){status.textContent=message;status.style.color=isError?'var(--danger)':'var(--muted)';}
