@@ -3676,25 +3676,30 @@ const ADSTERRA_UNITS={
   banner320:{kind:'iframe',key:'aa9db3feb1f19fd13fc48bd2365afd47',width:320,height:50,src:'https://bicea.org/22/aa9db3feb1f19fd13fc48bd2365afd47'}
 };
 let adsterraLoadPromise=null;
-let adsterraGenerationBannerOrigin=null;
+const adsterraGenerationBannerOrigins={};
 function moveAdsterraGenerationBanner(show){
-  const host=document.getElementById('pusoaiAdsterra320Host');
-  const slot=document.getElementById('aiGenerationAdSlot');
-  if(!host||!slot)return;
-  if(show){
-    if(!adsterraGenerationBannerOrigin)adsterraGenerationBannerOrigin={parent:host.parentNode,next:host.nextSibling};
-    // Show the placement as soon as generation starts. Adsterra may inject its iframe
-    // asynchronously after the loader script's onload event, so never wait for iframe detection.
-    slot.hidden=false;
-    if(host.parentNode!==slot)slot.appendChild(host);
-    return;
-  }
-  if(adsterraGenerationBannerOrigin?.parent){
-    const {parent,next}=adsterraGenerationBannerOrigin;
-    parent.insertBefore(host,next&&next.parentNode===parent?next:null);
-    adsterraGenerationBannerOrigin=null;
-  }
-  slot.hidden=true;
+  // Show two already-approved banner units in the generation overlay.
+  const placements=[
+    {hostId:'pusoaiAdsterra300Host',slotId:'aiGenerationAdSlotPrimary'},
+    {hostId:'pusoaiAdsterra320Host',slotId:'aiGenerationAdSlot'}
+  ];
+  placements.forEach(({hostId,slotId})=>{
+    const host=document.getElementById(hostId);
+    const slot=document.getElementById(slotId);
+    if(!host||!slot)return;
+    if(show){
+      if(!adsterraGenerationBannerOrigins[hostId])adsterraGenerationBannerOrigins[hostId]={parent:host.parentNode,next:host.nextSibling};
+      slot.hidden=false;
+      if(host.parentNode!==slot)slot.appendChild(host);
+      return;
+    }
+    const origin=adsterraGenerationBannerOrigins[hostId];
+    if(origin?.parent){
+      origin.parent.insertBefore(host,origin.next&&origin.next.parentNode===origin.parent?origin.next:null);
+      delete adsterraGenerationBannerOrigins[hostId];
+    }
+    slot.hidden=true;
+  });
 }
 function setAdsterraStatus(message,isError=false){
   const status=document.getElementById('adsterraStatus');
@@ -3709,7 +3714,7 @@ function loadAdsterraUnit(unit,host){
     script.async=unit.kind==='native';
     script.setAttribute('data-cfasync','false');
     script.src=unit.src;
-    script.onload=()=>{host.dataset.loaded='true';host.dataset.loading='false';if(host.id==='pusoaiAdsterra320Host'&&!document.getElementById('aiGenerationOverlay')?.classList.contains('hidden'))moveAdsterraGenerationBanner(true);resolve();};
+    script.onload=()=>{host.dataset.loaded='true';host.dataset.loading='false';if((host.id==='pusoaiAdsterra320Host'||host.id==='pusoaiAdsterra300Host')&&!document.getElementById('aiGenerationOverlay')?.classList.contains('hidden'))moveAdsterraGenerationBanner(true);resolve();};
     script.onerror=()=>{host.dataset.loading='false';reject(new Error('An Adsterra ad script could not load. Check the network or content blocker.'));};
     if(unit.kind==='native'){
       const container=document.createElement('div');
