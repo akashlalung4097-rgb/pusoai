@@ -28,10 +28,7 @@
     const saved=read();
     if(saved&&!force){panel.hidden=true;return;}
     panel.hidden=false;
-    panel.querySelector('[data-cookie-view="summary"]').hidden=!!(force&&saved);
-    panel.querySelector('[data-cookie-view="preferences"]').hidden=!(force&&saved);
-    panel.querySelector('#pusoaiCookieAnalytics').checked=!!saved?.analytics;
-    panel.querySelector('#pusoaiCookieAdvertising').checked=!!saved?.advertising;
+    panel.querySelector('[data-cookie-view="summary"]').hidden=false;
   }
   function closeWith(value){const previous=read();write(value);panel.hidden=true;window.dispatchEvent(new CustomEvent('pusoai:cookie-consent-changed',{detail:{...read(),previous}}));}
   function build(){
@@ -45,22 +42,10 @@
         <h2 id="pusoaiCookieTitle">Manage your cookie preferences</h2>
         <div data-cookie-view="summary">
           <p>We use essential browser storage to keep the website working. With your permission, optional cookies or similar technologies may be used for analytics and advertising, including Google AdSense.</p>
-          <p>Choose “Accept all” to allow optional categories, or “Reject optional” to keep them off. You can change your choice anytime in Cookie Preferences.</p>
+          <p>Essential storage keeps the website working. Optional analytics and advertising technologies are used only if you choose to allow them.</p>
           <div class="pusoai-cookie-actions">
             <button type="button" class="pusoai-cookie-secondary" data-cookie-action="reject">Reject optional</button>
-            <button type="button" class="pusoai-cookie-secondary" data-cookie-action="preferences">Customize</button>
             <button type="button" class="pusoai-cookie-primary" data-cookie-action="accept">Accept all</button>
-          </div>
-        </div>
-        <div data-cookie-view="preferences" hidden>
-          <p>Essential storage is always active because it is needed for basic website operation.</p>
-          <label class="pusoai-cookie-choice"><span><b>Essential</b><small>Security, core functionality and remembering your consent.</small></span><input type="checkbox" checked disabled></label>
-          <label class="pusoai-cookie-choice"><span><b>Analytics</b><small>Optional measurement to understand site usage.</small></span><input id="pusoaiCookieAnalytics" type="checkbox"></label>
-          <label class="pusoai-cookie-choice"><span><b>Advertising</b><small>Optional advertising technologies, including Google AdSense.</small></span><input id="pusoaiCookieAdvertising" type="checkbox"></label>
-          <div class="pusoai-cookie-actions">
-            <button type="button" class="pusoai-cookie-secondary" data-cookie-action="reject">Reject optional</button>
-            <button type="button" class="pusoai-cookie-secondary" data-cookie-action="cancel">Cancel</button>
-            <button type="button" class="pusoai-cookie-primary" data-cookie-action="save">Save my choices</button>
           </div>
         </div>
         <p class="pusoai-cookie-foot">Read our <a href="/cookie-policy.html">Cookie Policy</a> and <a href="/privacy-policy.html">Privacy Policy</a>.</p>
@@ -73,9 +58,7 @@
       if(!action)return;
       if(action==='accept')closeWith({analytics:true,advertising:true});
       if(action==='reject')closeWith({analytics:false,advertising:false});
-      if(action==='preferences'){panel.querySelector('[data-cookie-view="summary"]').hidden=true;panel.querySelector('[data-cookie-view="preferences"]').hidden=false;}
-      if(action==='save')closeWith({analytics:panel.querySelector('#pusoaiCookieAnalytics').checked,advertising:panel.querySelector('#pusoaiCookieAdvertising').checked});
-      if(action==='cancel')panel.hidden=true;
+
     });
     document.getElementById('pusoaiCookieSettingsLink')?.addEventListener('click',()=>show(true));
     show(false);
