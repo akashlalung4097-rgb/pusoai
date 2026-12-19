@@ -3683,10 +3683,10 @@ function moveAdsterraGenerationBanner(show){
   if(!host||!slot)return;
   if(show){
     if(!adsterraGenerationBannerOrigin)adsterraGenerationBannerOrigin={parent:host.parentNode,next:host.nextSibling};
-    if(host.dataset.loaded==='true'&&host.querySelector('iframe')){
-      slot.hidden=false;
-      slot.appendChild(host);
-    }else slot.hidden=true;
+    // Show the placement as soon as generation starts. Adsterra may inject its iframe
+    // asynchronously after the loader script's onload event, so never wait for iframe detection.
+    slot.hidden=false;
+    if(host.parentNode!==slot)slot.appendChild(host);
     return;
   }
   if(adsterraGenerationBannerOrigin?.parent){
