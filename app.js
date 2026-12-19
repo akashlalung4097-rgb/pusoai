@@ -3693,8 +3693,6 @@ function loadAdsterraUnit(unit,host){
       const container=document.createElement('div');
       container.id=unit.container;
       host.replaceChildren(script,container);
-      host.dataset.loaded='true';
-      resolve();
       return;
     }
     const container=document.createElement('div');
@@ -3712,7 +3710,11 @@ async function applyAdsterraSettings(settings=data.settings||{}){
   const enabled=settings.adsterraEnabled===true&&CLOUD_ENABLED&&!!sbClient&&!sharedSettingsLoadError&&consentAllowsAds;
   if(!enabled){
     section?.classList.add('hidden');
-    ['pusoaiAdsterraNativeHost','pusoaiAdsterra300Host','pusoaiAdsterra728Host','pusoaiAdsterra320Host'].forEach(id=>document.getElementById(id)?.replaceChildren());
+    ['pusoaiAdsterraNativeHost','pusoaiAdsterra300Host','pusoaiAdsterra728Host','pusoaiAdsterra320Host'].forEach(id=>{
+      const host=document.getElementById(id);
+      if(host){host.replaceChildren();host.dataset.loaded='false';host.dataset.loading='false';}
+    });
+    adsterraLoadPromise=null;
     setAdsterraStatus(!consentAllowsAds?'Adsterra is paused until the visitor allows advertising cookies.':(settings.adsterraEnabled===true?'Adsterra is paused until shared Supabase settings load successfully.':'Adsterra is disabled.'));
     return;
   }
