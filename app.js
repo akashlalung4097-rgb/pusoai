@@ -110,7 +110,7 @@ function persistLocalMigrationBackup(items){
 function defaultData(){
   return {
     photos:[],categories:DEFAULT_CATS.slice(),
-    settings:{siteName:'PusoAI',email:'pusoai001@gmail.com',hero:'Every image starts with inspiration.',adsenseEnabled:false,adsensePublisher:DEFAULT_ADSENSE_PUBLISHER,adsenseSlot:DEFAULT_ADSENSE_SLOT,customCss:'',textAnimation:true,categories:DEFAULT_CATS.slice()},
+    settings:{siteName:'PusoAI',email:'pusoai001@gmail.com',hero:'Every image starts with inspiration.',adsenseEnabled:false,adsterraEnabled:false,adsensePublisher:DEFAULT_ADSENSE_PUBLISHER,adsenseSlot:DEFAULT_ADSENSE_SLOT,customCss:'',textAnimation:true,categories:DEFAULT_CATS.slice()},
     traffic:{views:0,days:{},pageViews:0,sessions:0,uniqueVisitors:0,downloadsByDay:{},likesByDay:{},photoViewsByDay:{}},
     users:[]
   };
@@ -184,6 +184,7 @@ function normalizeSiteSettings(value){
     email:contactEmail,
     hero:cleanText('hero',180,defaults.hero).trim()||defaults.hero,
     adsenseEnabled:typeof source.adsenseEnabled==='boolean'?source.adsenseEnabled:false,
+    adsterraEnabled:typeof source.adsterraEnabled==='boolean'?source.adsterraEnabled:false,
     adsensePublisher:cleanText('adsensePublisher',100,defaults.adsensePublisher).trim(),
     adsenseSlot:cleanText('adsenseSlot',30,defaults.adsenseSlot).trim(),
     customCss:cleanText('customCss',30000,defaults.customCss),
@@ -2593,7 +2594,7 @@ function isAdmin(){
 }
 function requireAdmin(){return isAdmin()}
 function populateAdmin(){updateStats();renderAnalyticsDashboard()}
-function populateAdminSettingsForm(){const s=normalizeSiteSettings(data.settings);document.getElementById('siteName').value=s.siteName;document.getElementById('siteEmail').value=s.email;document.getElementById('siteHero').value=s.hero;document.getElementById('adsenseEnabled').checked=s.adsenseEnabled;document.getElementById('adsensePublisher').value=s.adsensePublisher;document.getElementById('adsenseSlot').value=s.adsenseSlot;document.getElementById('customCss').value=s.customCss;document.getElementById('textAnimation').checked=s.textAnimation;if(sharedSettingsLoadError)setSharedSettingsStatus(sharedSettingsLoadError,true);else setSharedSettingsStatus('Settings are synchronized with Supabase. Changes are shared with visitors.')}
+function populateAdminSettingsForm(){const s=normalizeSiteSettings(data.settings);document.getElementById('siteName').value=s.siteName;document.getElementById('siteEmail').value=s.email;document.getElementById('siteHero').value=s.hero;document.getElementById('adsenseEnabled').checked=s.adsenseEnabled;document.getElementById('adsterraEnabled').checked=s.adsterraEnabled;document.getElementById('adsensePublisher').value=s.adsensePublisher;document.getElementById('adsenseSlot').value=s.adsenseSlot;document.getElementById('customCss').value=s.customCss;document.getElementById('textAnimation').checked=s.textAnimation;if(sharedSettingsLoadError)setSharedSettingsStatus(sharedSettingsLoadError,true);else setSharedSettingsStatus('Settings are synchronized with Supabase. Changes are shared with visitors.')}
 function populateAdminTab(tab){if(!requireAdmin())return;switch(tab){case'dashboard':updateStats();renderAnalyticsDashboard();void fetchTrafficAnalytics(true);break;case'upload':fillCatSelect();break;case'photos':renderAdminPhotos();break;case'categories':renderAdminCats();break;case'reports':void renderReports();break;case'comments':void renderAdminComments();break;case'submissions':void renderUserSubmissions();break;case'users':renderUsersTraffic();void fetchTrafficAnalytics(true);break;case'settings':populateAdminSettingsForm();void refreshApiStatusMonitor();break;case'cloudflare-ai':break;}}
 function fillCatSelect(){document.getElementById('photoCategory').innerHTML=categories.map(c=>`<option>${esc(c)}</option>`).join('')}
 function clearPhotoEditPreview(){
@@ -3666,8 +3667,78 @@ async function applyAdSenseSettings(settings=data.settings||{}){
   }
 }
 
+const ADSTERRA_UNITS={
+  native:{kind:'native',src:'https://bicea.org/21/9fe061cca668247221b81121ee23b70d',container:'container-9fe061cca668247221b81121ee23b70d'},
+  banner300:{kind:'iframe',key:'62e8490fe0e32885d75ba15d9cabb7ba',width:300,height:250,src:'https://bicea.org/22/62e8490fe0e32885d75ba15d9cabb7ba'},
+  banner728:{kind:'iframe',key:'1a2a93fc9efd084a5b8917f1528b6458',width:728,height:90,src:'https://bicea.org/22/1a2a93fc9efd084a5b8917f1528b6458'},
+  banner320:{kind:'iframe',key:'aa9db3feb1f19fd13fc48bd2365afd47',width:320,height:50,src:'https://bicea.org/22/aa9db3feb1f19fd13fc48bd2365afd47'}
+};
+let adsterraLoadPromise=null;
+function setAdsterraStatus(message,isError=false){
+  const status=document.getElementById('adsterraStatus');
+  if(status){status.textContent=message;status.style.color=isError?'var(--danger)':'var(--muted)';}
+}
+function loadAdsterraUnit(unit,host){
+  if(!host||host.dataset.loaded==='true')return Promise.resolve();
+  if(host.dataset.loading==='true')return Promise.resolve();
+  host.dataset.loading='true';
+  return new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.async=unit.kind==='native';
+    script.setAttribute('data-cfasync','false');
+    script.src=unit.src;
+    script.onload=()=>{host.dataset.loaded='true';host.dataset.loading='false';resolve();};
+    script.onerror=()=>{host.dataset.loading='false';reject(new Error('An Adsterra ad script could not load. Check the network or content blocker.'));};
+    if(unit.kind==='native'){
+      const container=document.createElement('div');
+      container.id=unit.container;
+      host.replaceChildren(script,container);
+      host.dataset.loaded='true';
+      resolve();
+      return;
+    }
+    const container=document.createElement('div');
+    container.id='pusoai-adsterra-'+unit.key;
+    container.style.width=unit.width+'px';
+    container.style.height=unit.height+'px';
+    host.replaceChildren(container);
+    window.atOptions={key:unit.key,format:'iframe',height:unit.height,width:unit.width,params:{}};
+    host.appendChild(script);
+  });
+}
+async function applyAdsterraSettings(settings=data.settings||{}){
+  const section=document.getElementById('pusoaiAdsterraSection');
+  const consentAllowsAds=window.PusoAICookieConsent?.canUseAdvertising?.()===true;
+  const enabled=settings.adsterraEnabled===true&&CLOUD_ENABLED&&!!sbClient&&!sharedSettingsLoadError&&consentAllowsAds;
+  if(!enabled){
+    section?.classList.add('hidden');
+    ['pusoaiAdsterraNativeHost','pusoaiAdsterra300Host','pusoaiAdsterra728Host','pusoaiAdsterra320Host'].forEach(id=>document.getElementById(id)?.replaceChildren());
+    setAdsterraStatus(!consentAllowsAds?'Adsterra is paused until the visitor allows advertising cookies.':(settings.adsterraEnabled===true?'Adsterra is paused until shared Supabase settings load successfully.':'Adsterra is disabled.'));
+    return;
+  }
+  if(adsterraLoadPromise)return adsterraLoadPromise;
+  adsterraLoadPromise=(async()=>{
+    const nativeHost=document.getElementById('pusoaiAdsterraNativeHost');
+    const h300=document.getElementById('pusoaiAdsterra300Host');
+    const h728=document.getElementById('pusoaiAdsterra728Host');
+    const h320=document.getElementById('pusoaiAdsterra320Host');
+    if(!nativeHost||!h300||!h728||!h320)throw new Error('Adsterra placement containers are missing.');
+    section?.classList.remove('hidden');
+    await loadAdsterraUnit(ADSTERRA_UNITS.native,nativeHost);
+    for(const [unit,host] of [[ADSTERRA_UNITS.banner300,h300],[ADSTERRA_UNITS.banner728,h728],[ADSTERRA_UNITS.banner320,h320]])await loadAdsterraUnit(unit,host);
+    setAdsterraStatus('Adsterra units configured. Ad delivery and earnings depend on advertiser demand, traffic quality and network policy checks.');
+  })().catch(error=>{
+    console.error('Adsterra setup error:',error);
+    section?.classList.add('hidden');
+    setAdsterraStatus(error?.message||'Adsterra could not be initialized.',true);
+    adsterraLoadPromise=null;
+  });
+  return adsterraLoadPromise;
+}
+
 window.addEventListener('pusoai:cookie-consent-changed',event=>{
   applyAdSenseSettings(data.settings||{});
+  applyAdsterraSettings(data.settings||{});
   if(event.detail?.analytics===true&&event.detail?.previous?.analytics!==true)trackVisit();
   // Reload only when a visitor withdraws advertising consent, so previously
   // loaded AdSense code is not kept active in the current page session.
@@ -3700,6 +3771,7 @@ function applySiteSettings(){
   updateEmailLinks(settings.email||'pusoai001@gmail.com');
   applyTextAnimation();
   void applyAdSenseSettings(settings);
+  void applyAdsterraSettings(settings);
 }
 function setAdminSettingStatus(id,message,isError=false){
   const el=document.getElementById(id);
@@ -3890,6 +3962,7 @@ function bootAdmin(){
   document.getElementById('saveContactEmail').onclick=()=>void saveAdminSettingField('email','siteEmail','saveContactEmail','contactEmailSaveStatus','Contact email');
   document.getElementById('saveHeroTitle').onclick=()=>void saveAdminSettingField('hero','siteHero','saveHeroTitle','heroTitleSaveStatus','Hero title');
   document.getElementById('saveAdSenseEnabled').onclick=()=>void saveAdminSettingField('adsenseEnabled','adsenseEnabled','saveAdSenseEnabled','adsenseEnabledSaveStatus','AdSense status');
+  document.getElementById('saveAdsterraEnabled').onclick=()=>void saveAdminSettingField('adsterraEnabled','adsterraEnabled','saveAdsterraEnabled','adsterraEnabledSaveStatus','Adsterra status');
   document.getElementById('saveAdSensePublisher').onclick=()=>void saveAdminSettingField('adsensePublisher','adsensePublisher','saveAdSensePublisher','adsensePublisherSaveStatus','AdSense Publisher ID');
   document.getElementById('saveAdSenseSlot').onclick=()=>void saveAdminSettingField('adsenseSlot','adsenseSlot','saveAdSenseSlot','adsenseSlotSaveStatus','AdSense display slot ID');
   document.getElementById('saveCustomCss').onclick=()=>void saveAdminSettingField('customCss','customCss','saveCustomCss','customCssSaveStatus','Custom CSS');
