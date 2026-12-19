@@ -3709,7 +3709,7 @@ function loadAdsterraUnit(unit,host){
     script.async=unit.kind==='native';
     script.setAttribute('data-cfasync','false');
     script.src=unit.src;
-    script.onload=()=>{host.dataset.loaded='true';host.dataset.loading='false';resolve();};
+    script.onload=()=>{host.dataset.loaded='true';host.dataset.loading='false';if(host.id==='pusoaiAdsterra320Host'&&!document.getElementById('aiGenerationOverlay')?.classList.contains('hidden'))moveAdsterraGenerationBanner(true);resolve();};
     script.onerror=()=>{host.dataset.loading='false';reject(new Error('An Adsterra ad script could not load. Check the network or content blocker.'));};
     if(unit.kind==='native'){
       const container=document.createElement('div');
