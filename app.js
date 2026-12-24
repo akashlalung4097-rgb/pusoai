@@ -2472,13 +2472,13 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&submissionPreviewMo
   }
 };document.getElementById('fullscreenPhoto').onclick=togglePhotoFullscreen;document.addEventListener('fullscreenchange',syncFullscreenButton);document.addEventListener('webkitfullscreenchange',syncFullscreenButton);document.getElementById('modalDownload').onclick=downloadPhoto;document.getElementById('modalReport').onclick=reportCurrent;document.getElementById('commentName').value=visitor.userName||'Anonymous';document.getElementById('commentName').onchange=e=>{visitor.userName=e.target.value.trim().slice(0,40)||'Anonymous';saveVisitor()};document.getElementById('commentSend').onclick=addComment;document.getElementById('commentInput').onkeydown=e=>{if(e.key==='Enter')addComment()};const adminBtn=document.getElementById('adminOpen');const updateOwnerAdminVisibility=()=>{const ownerRoute=location.hash.toLowerCase()==='#owner';const owner=isAdmin();adminBtn.style.display=owner&&ownerRoute?'inline-block':'none';const loginModal=document.getElementById('login');if(owner)loginModal.classList.remove('open');else if(ownerRoute)loginModal.classList.add('open');else loginModal.classList.remove('open')};updateOwnerAdminVisibility();window.addEventListener('hashchange',updateOwnerAdminVisibility);adminBtn.onclick=()=>{if(isAdmin())openAdmin();else document.getElementById('login').classList.add('open')};document.getElementById('loginCancel').onclick=()=>{document.getElementById('login').classList.remove('open');if(location.hash.toLowerCase()==='#owner')history.replaceState(history.state,'',location.pathname+location.search);adminBtn.style.display='none'};document.getElementById('loginSubmit').onclick=login;document.getElementById('adminPass').onkeydown=e=>{if(e.key==='Enter')login()};document.getElementById('showPassword').onclick=()=>{const i=document.getElementById('adminPass');const b=document.getElementById('showPassword');const show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'Hide':'Show'};document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePhoto();document.getElementById('login').classList.remove('open')}})}
 async function login(){
-  // Use the configured owner account internally; never display its email in the login UI.
-  const u=OWNER_EMAIL;
+  const u=document.getElementById('adminUser').value.trim().toLowerCase();
   const password=document.getElementById('adminPass').value;
   const err=document.getElementById('loginError');
   err.textContent='';
   if(!CLOUD_ENABLED||!sbClient){err.textContent='Cloud admin login is not configured. Check the Supabase URL, publishable key, and internet connection.';return;}
-  if(!password){err.textContent='Enter the owner password.';return;}
+  if(!u||!password){err.textContent='Enter admin email and password.';return;}
+  if(u!==OWNER_EMAIL){err.textContent='This email is not configured as the website owner account.';return;}
   try{
     const {data:authData,error}=await sbClient.auth.signInWithPassword({email:u,password});
     if(error){err.textContent=error.message||'Login failed.';return;}
