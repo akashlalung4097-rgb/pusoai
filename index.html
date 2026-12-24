@@ -1183,14 +1183,13 @@ body > header.pg-top-header{position:sticky;top:0;z-index:150;background:#09243b
 @media(prefers-reduced-motion:reduce){.pg-bing-search,.pg-bing-search-btn,.pg-hero-actions a{transition:none!important}}
 </style>
 <style id="pusoai-adsense-style">
-/* Keep the ad frame close to the creative instead of stretching across the page. */
-.pusoai-ad-section{padding-top:8px;padding-bottom:12px}
+.pusoai-ad-section{padding-top:14px;padding-bottom:24px}
 .pusoai-ad-section.hidden{display:none!important}
-.pusoai-ad-card{width:100%;max-width:760px;margin:0 auto;padding:8px 10px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
-.pusoai-ad-label{margin:0 0 4px;color:var(--muted);font-size:9px;font-weight:750;letter-spacing:.12em;text-align:center;text-transform:uppercase}
+.pusoai-ad-card{width:100%;max-width:100%;padding:12px 14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden}
+.pusoai-ad-label{margin:0 0 8px;color:var(--muted);font-size:10px;font-weight:750;letter-spacing:.12em;text-align:center;text-transform:uppercase}
 .pusoai-ad-unit-host{width:100%;min-width:0;min-height:0;overflow:hidden;text-align:center}
 .pusoai-ad-unit-host ins.adsbygoogle{display:block;width:100%;min-width:0}
-.pusoai-adsterra-card{display:flex;flex-direction:column;align-items:center;gap:8px}
+.pusoai-adsterra-card{display:flex;flex-direction:column;align-items:center;gap:18px}
 .pusoai-adsterra-slot{display:flex;justify-content:center;align-items:center;width:100%;max-width:100%;min-height:0;overflow:hidden}
 .pusoai-adsterra-slot iframe{max-width:100%;border:0}
 .pusoai-adsterra-slot[data-format="728x90"]{min-height:90px}
@@ -1198,7 +1197,7 @@ body > header.pg-top-header{position:sticky;top:0;z-index:150;background:#09243b
 .pusoai-adsterra-slot[data-format="320x50"]{min-height:50px}
 @media(max-width:767px){.pusoai-adsterra-slot[data-format="728x90"]{display:none}}
 @media(min-width:768px){.pusoai-adsterra-slot[data-format="320x50"]{display:none}}
-@media(max-width:600px){.pusoai-ad-card{padding:8px 7px;border-radius:10px}}
+@media(max-width:600px){.pusoai-ad-card{padding:10px 8px;border-radius:12px}}
 </style>
 <style id="pusoai-community-card-fix">
 /* Community gallery cards: remove the footer action strip and keep every card the same size. */
@@ -1746,7 +1745,8 @@ body.light .ai-gen-retry:hover{
   height:100%;
   object-fit:cover;
 }
-/* Reserve only the actual responsive ad creative height, not an oversized outer frame. */
+/* Visible ad slots reserve space before the ad response is painted. */
+#pusoaiAdSection:not(.hidden){min-height:280px}
 #pusoaiAdSection:not(.hidden) .pusoai-ad-unit-host{min-height:250px}
 /* The featured card is below the initial studio viewport; don't promote it above LCP. */
 .pg-bing-hero .pg-featured-card{contain:layout paint}
